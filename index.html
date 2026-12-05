@@ -385,7 +385,7 @@ function readSetup(){
   schedule:sched,tools,linkGroups:readLinks(),pinned:[...document.querySelectorAll("#cPins [aria-pressed=true]")].map(b=>b.dataset.pin)};
 }
 function configFile(c){
- const keep={teacherName:c.teacherName,school:c.school,room:c.room,tagline:c.tagline,accentColor:c.accentColor,schedule:c.schedule,tools:c.tools,resourceSheetCsv:c.resourceSheetCsv??"",linkGroups:c.linkGroups,pinned:c.pinned};
+ const keep={teacherName:c.teacherName,school:c.school,room:c.room,tagline:c.tagline,accentColor:c.accentColor,schedule:c.schedule,tools:c.tools,resourceSheetCsv:c.resourceSheetCsv??"",resourceLibraryName:c.resourceLibraryName??"",linkGroups:c.linkGroups,pinned:c.pinned};
  return `/* TEACHER DASH SETTINGS
    Made with the Set up tab on ${new Date().toLocaleDateString()}.
    Upload this file to your repository to replace config.js (Add file > Upload files > Commit changes).
