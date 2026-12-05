@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teacher Dash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<!-- Your settings. Edit config.js (not this file) to make the dash yours. -->
+<script src="config.js"></script>
+<!-- made4u's activity bank and worksheet levels, used to match students to activities -->
+<script>var M4U={bank:[],presets:[],domains:{}};</script>
+<script src="hubs/made4u/data/profiles.js"></script>
+<script src="hubs/made4u/data/bank.js"></script>
+<style>
+/* Same family as made4u: plum header, sunshine yellow, coral, white paper cards with ink borders. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1fb,#17121f);--card:light-dark(#fff,#231b2e);--ink:light-dark(#1d1626,#f3ecfb);--mute:light-dark(#5d5269,#bcaecb);--line:light-dark(#1d1626,#efe6f8);--plum:#5b3c88;--yel:#ffcf3f;--coral:#ff6b4a;--mint:#3fbf8f;--soft:light-dark(#efe6f8,#2e2440)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:is(button,input,select,textarea,a):focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.top{background:var(--plum);color:#fff;padding:16px max(4vw,16px) 0;border-bottom:4px solid #1d1626}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:54px;height:54px;flex:none}
+.brand h1{font-size:clamp(30px,5vw,44px);font-weight:700;letter-spacing:-.5px}
+.brand h1 span{color:var(--yel)}
+.brand p{margin:0;font-weight:700;opacity:.95}
+.who{margin-left:auto;text-align:right;font-weight:900;line-height:1.3}
+.who small{display:block;font-weight:700;opacity:.85}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.tabs a{color:#fff;text-decoration:none;font-weight:900;padding:10px 16px;border-radius:12px 12px 0 0;min-height:44px;display:flex;align-items:center;background:rgba(255,255,255,.12)}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.wrap{max-width:1300px;margin:0 auto;padding:18px max(3vw,14px) 60px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:16px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.g3{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+@media(max-width:900px){.g2{grid-template-columns:1fr}}
+.sect h2{font-size:26px;margin-bottom:4px}
+.sect>p{margin:0 0 14px;font-weight:700;color:var(--mute);max-width:75ch}
+.card h3{font-size:20px;margin-bottom:8px}
+.btn{border:3px solid #1d1626;background:var(--coral);color:#fff;border-radius:12px;padding:8px 14px;min-height:44px;font-weight:900;box-shadow:3px 3px 0 #1d1626;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.alt{background:var(--yel);color:#1d1626}.btn.pl{background:var(--plum)}.btn.mint{background:var(--mint);color:#1d1626}
+.btn.gh{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:none}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.note{color:var(--mute);font-size:14px;font-weight:700;margin:8px 0 0}
+input[type=text],input[type=number],input[type=url],input[type=time],select,textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);min-height:44px;font-size:16px}
+textarea{min-height:110px}
+label>span{display:block;font-weight:900;font-size:14px;margin-bottom:2px}
+.tile{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--card);border:3px solid var(--line);border-radius:16px;padding:14px;box-shadow:4px 4px 0 var(--line);transition:transform .1s}
+.tile:hover{transform:translate(-2px,-2px)}
+.tile .em{font-size:30px;line-height:1;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px;flex:none}
+.tile b{font-family:Fredoka,Nunito,sans-serif;font-size:19px;font-weight:600;display:block}
+.tile small{color:var(--mute);font-weight:700;display:block;line-height:1.35}
+.pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.pins .tile{flex-direction:column;align-items:center;text-align:center}
+.sched{list-style:none;margin:0;padding:0}
+.sched li{display:flex;gap:10px;padding:8px 10px;border-radius:10px;font-weight:700}
+.sched li .t{width:110px;flex:none;color:var(--mute);font-variant-numeric:tabular-nums}
+.sched li.now{background:var(--yel);color:#1d1626;font-weight:900}.sched li.now .t{color:#1d1626}
+.sched li.done{opacity:.5}
+.todo{list-style:none;padding:0;margin:0}
+.todo li{display:flex;gap:8px;align-items:center;min-height:40px;border-bottom:2px dashed var(--soft)}
+.todo li input{width:22px;height:22px}.todo li.ok span{text-decoration:line-through;opacity:.6}
+.todo li span{flex:1}
+.x{border:none;background:none;font-size:18px;color:var(--mute);min-width:36px;min-height:36px}
+.timer{font:700 54px/1 Fredoka,sans-serif;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}
+.timer.end{color:var(--coral)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:4px 11px;font-weight:800;font-size:14px;min-height:34px}
+.chip[aria-pressed=true]{background:var(--yel);color:#1d1626;border-color:#1d1626}
+.tag{display:inline-block;background:var(--soft);border-radius:8px;padding:1px 7px;font-size:12px;font-weight:900;margin:1px}
+.lv{display:inline-block;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:900;border:2px solid #1d1626;color:#1d1626}
+.lv-P{background:#ff9d87}.lv-E{background:#ffcf3f}.lv-D{background:#9fe3c6}.lv-S{background:#b9a6e0}
+.stu-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.area{display:grid;grid-template-columns:28px 1fr 74px;gap:8px;align-items:center;border:2px solid var(--soft);border-radius:12px;padding:6px 8px}
+.area .L{font:700 18px Fredoka,sans-serif;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--soft)}
+.area .nm{font-weight:800;font-size:14px;line-height:1.2}
+.area input{min-height:36px;padding:4px 6px;text-align:center}
+.area .lvs{grid-column:2/4;display:flex;gap:4px;flex-wrap:wrap}
+.area .lvs button{border:2px solid var(--soft);background:var(--card);border-radius:8px;font-size:12px;font-weight:900;padding:2px 7px;min-height:30px}
+.area .lvs button[aria-pressed=true]{border-color:#1d1626;color:#1d1626}
+.area .lvs button[aria-pressed=true].P{background:#ff9d87}.area .lvs button[aria-pressed=true].E{background:#ffcf3f}.area .lvs button[aria-pressed=true].D{background:#9fe3c6}.area .lvs button[aria-pressed=true].S{background:#b9a6e0}
+.match{border-left:6px solid var(--plum);padding:10px 12px;background:var(--soft);border-radius:0 12px 12px 0;margin-top:10px}
+.match h4{margin:0 0 4px;font:600 18px Fredoka,sans-serif}
+.res{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:2px dashed var(--card)}
+.res:last-child{border-bottom:none}
+.res>span>b{display:block}
+.res small{color:var(--mute);font-weight:700}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps>li{counter-increment:s;position:relative;padding:4px 0 14px 52px;font-weight:700}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--yel);color:#1d1626;border:3px solid #1d1626;display:grid;place-items:center;font:700 18px Fredoka,sans-serif}
+.steps code,.mono{font-family:ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 6px;border-radius:6px;font-size:14px}
+.ed-row{display:grid;grid-template-columns:60px 1fr 1.4fr 40px;gap:6px;margin-top:6px}
+.ed-row input{min-height:40px}
+.ed-group{border:2px solid var(--soft);border-radius:12px;padding:10px;margin-top:10px}
+.toast{font-weight:900;color:var(--plum)}
+.empty{text-align:center;color:var(--mute);font-weight:700;padding:24px}
+@media print{.top,.noprint{display:none!important}body{background:#fff;color:#000}.card{border-color:#000}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand">
+  <svg class="logo" viewBox="0 0 60 60" aria-hidden="true"><rect x="5" y="8" width="50" height="40" rx="6" fill="#fff" stroke="#1d1626" stroke-width="3"/><rect x="10" y="14" width="18" height="12" rx="3" fill="#ffcf3f" stroke="#1d1626" stroke-width="2.5"/><rect x="32" y="14" width="18" height="12" rx="3" fill="#ff6b4a" stroke="#1d1626" stroke-width="2.5"/><rect x="10" y="30" width="40" height="12" rx="3" fill="#3fbf8f" stroke="#1d1626" stroke-width="2.5"/><path d="M22 54h16" stroke="#1d1626" stroke-width="4" stroke-linecap="round"/></svg>
+  <div><h1>Teacher <span>Dash</span></h1><p id="tagline"></p></div>
+  <div class="who" id="who"></div>
+ </div>
+ <nav class="tabs" id="tabs"><a href="#today">Today</a><a href="#students">Students</a><a href="#find">Find for a student</a><a href="#tools">My tools</a><a href="#links">School links</a><a href="#setup">Set up</a></nav>
+</header>
+<main class="wrap" id="view"></main>
+
+<script>
+/* ============ Helpers ============ */
+const $=s=>document.querySelector(s), V=()=>$("#view");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const store={get(k,d){try{const v=localStorage.getItem("td:"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("td:"+k,JSON.stringify(v))}catch(e){}}};
+/* Other hubs keep their data in this same browser; Teacher Dash can hand students to them. */
+const ext={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ============ Settings: config.js, plus any changes saved on this device from the Set up tab ============ */
+const FILE_CFG=window.TEACHER_DASH||{};
+let CFG=Object.assign({},FILE_CFG,store.get("cfg",{}));
+CFG.schedule=CFG.schedule||[];CFG.tools=CFG.tools||[];CFG.linkGroups=CFG.linkGroups||[];CFG.pinned=CFG.pinned||[];
+
+/* ============ ABLLS-R areas and levels ============ */
+const AREAS=Object.keys(M4U.domains).length?M4U.domains:{A:"Cooperation and Reinforcer Effectiveness",B:"Visual Performance",C:"Receptive Language",D:"Motor Imitation",E:"Vocal Imitation",F:"Requests",G:"Labeling",H:"Intraverbals",I:"Spontaneous Vocalizations",J:"Syntax and Grammar",K:"Play and Leisure",L:"Social Interaction",M:"Group Instruction",N:"Classroom Routines",P:"Generalized Responding",Q:"Reading",R:"Math",S:"Writing",T:"Spelling",U:"Dressing",V:"Eating",W:"Grooming",X:"Toileting",Y:"Gross Motor",Z:"Fine Motor"};
+/* Same cutoffs as the IEP Goal Bank and the ABLLS-R Profile Builder. */
+const LEVELS={P:{n:"Priority",d:"under 25%",mid:12},E:{n:"Emerging",d:"25 to 49%",mid:37},D:{n:"Developing",d:"50 to 79%",mid:65},S:{n:"Strength",d:"80% and up",mid:90}};
+const levelOf=p=>p===""||p==null||isNaN(+p)?"":(+p>=80?"S":+p>=50?"D":+p>=25?"E":"P");
+const PRESETS=M4U.presets.length?M4U.presets:[{id:"p1",name:"Level 1"},{id:"p2",name:"Level 2"},{id:"p3",name:"Level 3"},{id:"p4",name:"Level 4"},{id:"p5",name:"Level 5"}];
+/* Suggested made4u worksheet level from an average score. */
+const wsFromPct=p=>p<15?"p1":p<35?"p2":p<55?"p3":p<80?"p4":"p5";
+
+/* ============ Students ============
+   Each student: {id, name, grade, notes, areas:{A:{pct:"", lv:""}, ...}, ws:"" (made4u level), tests:[{name, score, outOf, area}]}
+   Saved only in this browser. Use name or initials you are comfortable keeping on this device. */
+let STU=store.get("students",[]);
+const saveStu=()=>store.set("students",STU);
+const stuBy=id=>STU.find(s=>s.id===id);
+let curStu=store.get("cur",STU[0]?.id||null);
+function areaLevel(s,L){const a=s.areas?.[L];if(!a)return"";return a.pct!==""&&a.pct!=null?levelOf(a.pct):(a.lv||"")}
+function areaPct(s,L){const a=s.areas?.[L];if(!a)return null;if(a.pct!==""&&a.pct!=null&&!isNaN(+a.pct))return +a.pct;return a.lv?LEVELS[a.lv].mid:null}
+function rated(s){return Object.keys(AREAS).filter(L=>areaLevel(s,L))}
+function focusAreas(s){return rated(s).filter(L=>areaLevel(s,L)!=="S").sort((a,b)=>areaPct(s,a)-areaPct(s,b))}
+function suggestWs(s){const r=rated(s);if(!r.length)return"";const f=focusAreas(s);const use=f.length?f:r;const avg=use.reduce((t,L)=>t+areaPct(s,L),0)/use.length;return wsFromPct(avg)}
+function wsOf(s){return s.ws||suggestWs(s)||"p3"}
+
+/* ============ Routing ============ */
+const routes={today:todayView,students:studentsView,find:findView,tools:toolsView,links:linksView,setup:setupView};
+function go(){const h=(location.hash||"#today").slice(1).split("/")[0];const r=routes[h]?h:"today";document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+r?"page":"false"));routes[r]();window.scrollTo(0,0)}
+window.addEventListener("hashchange",go);
+function header(){
+ document.documentElement.style.setProperty("--plum",CFG.accentColor||"#5b3c88");
+ $("#tagline").textContent=CFG.tagline||"";
+ $("#who").innerHTML=`${esc(CFG.teacherName||"")}<small>${esc([CFG.school,CFG.room].filter(Boolean).join(" · "))}</small>`;
+ document.title=(CFG.teacherName?CFG.teacherName+"'s ":"")+"Teacher Dash";
+}
+
+/* ============ Today ============ */
+function allItems(){return [...CFG.tools.filter(t=>t.show!==false).map(t=>({...t,kind:"tool"})),...CFG.linkGroups.flatMap(g=>(g.links||[]).map(l=>({...l,kind:"link",group:g.title})))]}
+const ext_=u=>/^https?:/i.test(u||"")?' target="_blank" rel="noopener"':"";
+function tileHTML(t,small){return `<a class="tile" href="${esc(t.url||"#")}"${ext_(t.url)}><span class="em" aria-hidden="true">${esc(t.emoji||"🔗")}</span><span><b>${esc(t.name)}</b>${small&&t.about?`<small>${esc(t.about)}</small>`:""}</span></a>`}
+const hm=d=>d.getHours()*60+d.getMinutes();
+const toMin=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||"");return m?+m[1]*60+ +m[2]:null};
+const nice=t=>{const m=toMin(t);if(m==null)return t||"";let h=Math.floor(m/60),mm=String(m%60).padStart(2,"0");const ap=h>=12?"PM":"AM";h=h%12||12;return `${h}:${mm} ${ap}`};
+function todayView(){
+ const d=new Date(),hr=d.getHours();const hi=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
+ const items=allItems();const pins=(CFG.pinned||[]).map(n=>items.find(i=>i.name===n)).filter(Boolean);
+ V().innerHTML=`<div class="sect"><h2>${hi}${CFG.teacherName?", "+esc(CFG.teacherName):""}!</h2><p>${d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})}</p>
+ <div class="pins" style="margin-bottom:18px">${(pins.length?pins:items.slice(0,6)).map(t=>tileHTML(t)).join("")}</div>
+ <div class="grid g2">
+  <div class="card"><h3>Today's schedule</h3><ul class="sched" id="sched"></ul>${CFG.schedule.length?"":`<p class="note">Add your schedule on the Set up tab.</p>`}</div>
+  <div class="grid" style="align-content:start">
+   <div class="card"><h3>Timer</h3><div class="timer" id="tmr" aria-live="polite">00:00</div>
+    <div class="row" style="justify-content:center">${[1,2,5,10,15].map(m=>`<button class="btn gh sm" data-t="${m}">${m} min</button>`).join("")}</div>
+    <div class="row" style="justify-content:center"><button class="btn" id="tgo">Start</button><button class="btn gh" id="treset">Reset</button></div></div>
+   <div class="card"><h3>To do</h3><ul class="todo" id="todo"></ul>
+    <form class="row" id="todoF"><input type="text" id="todoIn" placeholder="Add a to-do" aria-label="New to-do" style="flex:1"><button class="btn alt">Add</button></form></div>
+   <div class="card"><h3>Sticky note</h3><textarea id="sticky" aria-label="Sticky note" placeholder="Reminders, sub notes, anything...">${esc(store.get("sticky",""))}</textarea><p class="note">Saved on this device as you type.</p></div>
+  </div>
+ </div></div>`;
+ drawSched();drawTodo();
+ $("#sticky").oninput=e=>store.set("sticky",e.target.value);
+ $("#todoF").onsubmit=e=>{e.preventDefault();const v=$("#todoIn").value.trim();if(!v)return;const T=store.get("todo",[]);T.push({id:uid(),t:v,ok:false});store.set("todo",T);$("#todoIn").value="";drawTodo()};
+ TM.bind();
+}
+function drawSched(){const el=$("#sched");if(!el)return;const n=hm(new Date());el.innerHTML=CFG.schedule.map(s=>{const a=toMin(s.start),b=toMin(s.end);const cls=a!=null&&b!=null?(n>=a&&n<b?"now":n>=b?"done":""):"";return `<li class="${cls}"><span class="t">${esc(nice(s.start))}</span><span>${esc(s.what)}${cls==="now"?" ← now":""}</span></li>`}).join("")}
+setInterval(drawSched,30000);
+function drawTodo(){const el=$("#todo");if(!el)return;const T=store.get("todo",[]);el.innerHTML=T.map(t=>`<li class="${t.ok?"ok":""}"><input type="checkbox" data-td="${t.id}" ${t.ok?"checked":""} aria-label="Done"><span>${esc(t.t)}</span><button class="x" data-tdx="${t.id}" aria-label="Remove">✕</button></li>`).join("")||`<li class="note">Nothing yet.</li>`}
+const TM={left:0,end:0,int:null,
+ show(){const el=$("#tmr");if(!el)return;const s=Math.max(0,Math.round(this.end?(this.end-Date.now())/1000:this.left));el.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");el.classList.toggle("end",this.end&&s===0);const b=$("#tgo");if(b)b.textContent=this.end?"Pause":"Start"},
+ tick(){if(this.end&&Date.now()>=this.end){this.end=0;this.left=0;clearInterval(this.int);this.int=null;try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=660;o.start();o.stop(c.currentTime+.6)}catch(e){}const el=$("#tmr");if(el){el.textContent="Time!";el.classList.add("end")}return}this.show()},
+ bind(){this.show();document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{this.end=0;clearInterval(this.int);this.int=null;this.left=+b.dataset.t*60;this.show()});
+  $("#tgo").onclick=()=>{if(this.end){this.left=(this.end-Date.now())/1000;this.end=0;clearInterval(this.int);this.int=null}else if(this.left>0){this.end=Date.now()+this.left*1000;this.int=setInterval(()=>this.tick(),250)}this.show()};
+  $("#treset").onclick=()=>{this.end=0;this.left=0;clearInterval(this.int);this.int=null;this.show()}}};
+
+/* ============ Students ============ */
+function studentsView(){
+ const s=stuBy(curStu)||STU[0];if(s)curStu=s.id;
+ V().innerHTML=`<div class="sect"><h2>Student profiles</h2><p>Give each student scores (type a %) or just pick a level for each area. Teacher Dash uses the profile to suggest a worksheet level, IEP goal levels and matching activities on the Find tab. Profiles stay in this browser only.</p>
+ <div class="stu-list">${STU.map(x=>`<button class="chip" data-stu="${x.id}" aria-pressed="${x.id===curStu}">${esc(x.name)}</button>`).join("")}
+ <form id="addStu" class="row" style="margin:0"><input type="text" id="newStu" placeholder="Initials or nickname" aria-label="New student" style="width:200px"><button class="btn alt sm">+ Add student</button></form></div>
+ ${s?studentCard(s):`<div class="card empty">Add your first student to start. Use initials if you share this computer.</div>`}</div>`;
+ $("#addStu").onsubmit=e=>{e.preventDefault();const v=$("#newStu").value.trim();if(!v)return;const n={id:uid(),name:v,grade:"",notes:"",areas:{},ws:"",tests:[]};STU.push(n);curStu=n.id;saveStu();store.set("cur",curStu);studentsView()};
+ if(s)bindStudent(s);
+}
+function studentCard(s){
+ const sug=suggestWs(s),f=focusAreas(s);
+ return `<div class="grid g2">
+ <div class="card"><div class="row" style="margin:0;justify-content:space-between"><h3 style="margin:0">${esc(s.name)}</h3><span class="note" style="margin:0">${rated(s).length} of ${Object.keys(AREAS).length} areas filled in</span></div>
+  <div class="row"><label style="flex:1"><span>Name or initials</span><input type="text" id="sName" value="${esc(s.name)}"></label><label style="width:120px"><span>Grade</span><input type="text" id="sGrade" value="${esc(s.grade||"")}"></label></div>
+  <div class="row"><b>Quick fill:</b>${Object.entries(LEVELS).map(([k,v])=>`<button class="btn gh sm" data-fillall="${k}">All ${v.n}</button>`).join("")}<button class="btn gh sm" data-fillall="">Clear</button></div>
+  <p class="note">Type a score (0 to 100%) <i>or</i> tap a level. A score wins if you fill in both. Leave areas blank if you haven't assessed them.</p>
+  <div class="areas" style="margin-top:10px">${Object.entries(AREAS).map(([L,n])=>{const a=s.areas?.[L]||{},lv=areaLevel(s,L);return `<div class="area"><span class="L">${L}</span><span class="nm">${esc(n)}</span><input type="number" min="0" max="100" inputmode="numeric" placeholder="%" data-pct="${L}" value="${esc(a.pct??"")}" aria-label="${esc(n)} score percent">
+   <div class="lvs">${Object.entries(LEVELS).map(([k,v])=>`<button class="${k}" data-lv="${L}:${k}" aria-pressed="${lv===k}" title="${v.d}">${v.n}</button>`).join("")}</div></div>`}).join("")}</div>
+ </div>
+ <div class="grid" style="align-content:start">
+  <div class="card"><h3>Worksheet level</h3>
+   <label><span>made4u worksheet profile</span><select id="sWs"><option value="">Suggest from scores${sug?` (${esc(PRESETS.find(p=>p.id===sug)?.name||sug)})`:""}</option>${PRESETS.map(p=>`<option value="${p.id}" ${s.ws===p.id?"selected":""}>${esc((p.mark?p.mark+" ":"")+p.name)}</option>`).join("")}</select></label>
+   <p class="note">${esc(PRESETS.find(p=>p.id===wsOf(s))?.desc||"")}</p></div>
+  <div class="card"><h3>Focus areas</h3>${f.length?f.slice(0,8).map(L=>`<div class="res"><span><b>${L}: ${esc(AREAS[L])}</b><small>${areaPct(s,L)!=null&&s.areas[L].pct!==""&&s.areas[L].pct!=null?esc(s.areas[L].pct)+"%":"level picked"}</small></span><span class="lv lv-${areaLevel(s,L)}">${LEVELS[areaLevel(s,L)].n}</span></div>`).join(""):`<p class="note">Fill in some areas to see where to focus. Strength areas (80%+) are left out.</p>`}
+   <div class="row"><a class="btn" href="#find">Find activities and goals →</a></div></div>
+  <div class="card"><h3>Other scores</h3><p class="note" style="margin-top:0">Any test or check-in (i-Ready, DIBELS, AFLS, a teacher probe). Link it to an area to fill that area's score.</p>
+   <div id="tests">${(s.tests||[]).map((t,i)=>`<div class="res"><span><b>${esc(t.name)}</b><small>${esc(t.score)}${t.outOf?" / "+esc(t.outOf):""}${t.area?" · area "+esc(t.area):""}</small></span><button class="x" data-tx="${i}" aria-label="Remove">✕</button></div>`).join("")}</div>
+   <form id="testF" class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px"><input type="text" id="tN" style="grid-column:1/-1" placeholder="Test name" aria-label="Test name"><input type="number" id="tS" placeholder="Score" aria-label="Score"><input type="number" id="tO" placeholder="Out of" aria-label="Out of"><select id="tA" aria-label="Area"><option value="">Area (optional)</option>${Object.keys(AREAS).map(L=>`<option>${L}</option>`).join("")}</select><button class="btn alt sm" style="grid-column:1/-1;justify-self:start">Add score</button></form></div>
+  <div class="card"><h3>Notes</h3><textarea id="sNotes" placeholder="Interests, reinforcers, supports that work...">${esc(s.notes||"")}</textarea></div>
+  <div class="card"><h3>Send to your other tools</h3><p class="note" style="margin-top:0">Copies this student into the tools in your hubs folder (they use the same browser).</p>
+   <div class="row"><button class="btn pl sm" data-send="m4u">Add to made4u profiles</button><button class="btn pl sm" data-send="igb">Add scores to IEP Goal Bank</button></div><p class="note toast" id="sendMsg"></p>
+   <div class="row"><button class="btn gh sm" id="delStu">Remove student</button></div></div>
+ </div></div>`;
+}
+function bindStudent(s){
+ const save=(redraw)=>{saveStu();if(redraw)studentsView()};
+ $("#sName").onchange=e=>{s.name=e.target.value.trim()||s.name;save(true)};
+ $("#sGrade").onchange=e=>{s.grade=e.target.value.trim();save()};
+ $("#sNotes").oninput=e=>{s.notes=e.target.value;save()};
+ $("#sWs").onchange=e=>{s.ws=e.target.value;save(true)};
+ document.querySelectorAll("[data-pct]").forEach(i=>i.onchange=()=>{const L=i.dataset.pct;s.areas=s.areas||{};const v=i.value.trim();const n=v===""?"":Math.max(0,Math.min(100,Math.round(+v)));s.areas[L]={...(s.areas[L]||{}),pct:n};save(true)});
+ $("#testF").onsubmit=e=>{e.preventDefault();const t={name:$("#tN").value.trim(),score:$("#tS").value,outOf:$("#tO").value,area:$("#tA").value};if(!t.name)return;s.tests=s.tests||[];s.tests.push(t);
+  if(t.area&&t.score!==""&&t.outOf&&+t.outOf>0){s.areas=s.areas||{};s.areas[t.area]={...(s.areas[t.area]||{}),pct:Math.round(+t.score/+t.outOf*100)}}save(true)};
+ let arm=false;$("#delStu").onclick=e=>{if(!arm){arm=true;e.target.textContent="Click again to remove";setTimeout(()=>{arm=false;if(e.target.isConnected)e.target.textContent="Remove student"},3000);return}STU=STU.filter(x=>x!==s);curStu=STU[0]?.id||null;save(true)};
+}
+function sendTo(s,where){
+ if(where==="m4u"){
+  const P=ext.get("m4u-profiles",[]);const base=PRESETS.find(p=>p.id===wsOf(s))||PRESETS[2];const MARKS=["✿","☀","♣","♠","♥","☾","✚","⬟","⬢","✱"];
+  const ex=P.find(p=>p.tdId===s.id);const used=P.map(p=>p.mark);
+  const prof={...base,id:ex?.id||"s-"+uid(),tdId:s.id,src:"student",name:s.name,mark:ex?.mark||MARKS.find(m=>!used.includes(m))||"✿",desc:"From Teacher Dash: "+base.name};
+  if(ex)Object.assign(ex,prof);else P.push(prof);ext.set("m4u-profiles",P);
+  return `${s.name} is in made4u as "${base.name}". Open made4u and tick them on the Print tab.`;
+ }
+ if(where==="igb"){
+  const L=ext.get("igb:students",[]);let x=L.find(v=>v.tdId===s.id)||L.find(v=>v.initials===s.name);
+  if(!x){x={id:uid(),tdId:s.id,initials:s.name,grade:s.grade||"",abl:{},tests:[]};L.push(x)}
+  x.tdId=s.id;x.grade=s.grade||x.grade;x.abl=x.abl||{};Object.keys(AREAS).forEach(k=>{const p=areaPct(s,k);if(p!=null)x.abl[k]=String(Math.round(p))});
+  ext.set("igb:students",L);return `${s.name}'s scores are in the IEP Goal Bank. Open it and go to Student scores.`;
+ }
+}
+
+/* ============ Find for a student (matching) ============ */
+function myActs(){return [...M4U.bank,...ext.get("m4u-acts",[])]}
+function words(q){return String(q||"").toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2)}
+function textScore(text,ws){const t=String(text||"").toLowerCase();return ws.reduce((n,w)=>n+(t.includes(w)?1:0),0)}
+function findView(){
+ const s=stuBy(curStu);const fs=store.get("find",{q:"",area:""});
+ V().innerHTML=`<div class="sect"><h2>Find for a student</h2><p>Pick a student, then type what you need (like "counting", "colors worksheet", "feelings") or pick an area. Teacher Dash matches activities, goal levels, tools and links to the student's levels.</p>
+ <div class="card"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+  <label><span>Student</span><select id="fStu"><option value="">No student (just search)</option>${STU.map(x=>`<option value="${x.id}" ${x.id===s?.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
+  <label><span>What do you need?</span><input type="text" id="fQ" value="${esc(fs.q)}" placeholder="e.g. counting, colors, calm down"></label>
+  <label><span>Area</span><select id="fA"><option value="">${s?"Their focus areas":"Any area"}</option>${Object.entries(AREAS).map(([L,n])=>`<option value="${L}" ${fs.area===L?"selected":""}>${L}: ${esc(n)}</option>`).join("")}</select></label>
+ </div></div><div id="fOut"></div></div>`;
+ const run=()=>{store.set("find",{q:$("#fQ").value,area:$("#fA").value});curStu=$("#fStu").value||curStu;store.set("cur",curStu);renderFind(stuBy($("#fStu").value),$("#fQ").value,$("#fA").value)};
+ $("#fStu").onchange=()=>{curStu=$("#fStu").value||null;findView()};$("#fQ").oninput=run;$("#fA").onchange=run;run();
+}
+function renderFind(s,q,area){
+ const ws=words(q);const targets=area?[area]:(s?focusAreas(s):[]);
+ const lvl=L=>s?areaLevel(s,L):"";
+ // made4u activities
+ const acts=myActs().map(a=>{const doms=a.dom||[];const hitA=targets.filter(L=>doms.includes(L));const sc=textScore([a.title,a.std,a.dir,a.type,doms.map(L=>AREAS[L]).join(" ")].join(" "),ws);return{a,hitA,sc,rank:sc*3+hitA.length*2+(hitA.length?10-targets.indexOf(hitA[0]):0)}})
+  .filter(x=>(ws.length?x.sc>0:true)&&(targets.length?x.hitA.length>0||(ws.length&&x.sc>0&&!area):true)).sort((a,b)=>b.rank-a.rank).slice(0,12);
+ const wsLevel=s?PRESETS.find(p=>p.id===wsOf(s)):null;
+ // tools and links
+ const items=allItems().map(t=>{const hitA=targets.filter(L=>(t.areas||[]).includes(L));const sc=textScore([t.name,t.about,t.keywords,t.group].join(" "),ws);return{t,hitA,sc}})
+  .filter(x=>ws.length?x.sc>0||(x.hitA.length&&!q):x.hitA.length>0).sort((a,b)=>(b.sc*3+b.hitA.length)-(a.sc*3+a.hitA.length)).slice(0,8);
+ // goal levels
+ const goalAreas=(area?[area]:targets).slice(0,6);
+ const out=[];
+ if(s){out.push(`<div class="match"><h4>${esc(s.name)} at a glance</h4>${rated(s).length?`Worksheet level: <b>${esc(wsLevel?.name||"")}</b>${s.ws?"":" (suggested from scores)"}. Focus: ${focusAreas(s).slice(0,5).map(L=>`<span class="lv lv-${lvl(L)}">${L} ${LEVELS[lvl(L)].n}</span>`).join(" ")||"none yet (all strengths)"}`:`No scores or levels yet. <a href="#students">Add them on the Students tab</a> for better matches.`}</div>`)}
+ out.push(`<div class="match"><h4>Worksheets and games (made4u)</h4>${acts.length?acts.map(x=>`<div class="res"><span><b>${esc(x.a.title)}</b><small>${esc(x.a.std||"")} ${(x.a.dom||[]).map(L=>`<span class="tag">${L}</span>`).join("")}</small></span><span class="row" style="margin:0"><button class="btn alt sm" data-open4u="${esc(x.a.id)}" data-mode="print">Print${wsLevel?" at "+esc(wsLevel.name.split(":")[0]):""}</button><button class="btn gh sm" data-open4u="${esc(x.a.id)}" data-mode="play">Play</button></span></div>`).join(""):`<p class="note">No made4u activities match yet. Try another word, or build one in made4u's Activities tab.</p>`}</div>`);
+ if(goalAreas.length)out.push(`<div class="match"><h4>IEP goal levels</h4>${goalAreas.map(L=>{const l=lvl(L);return `<div class="res"><span><b>${L}: ${esc(AREAS[L])}</b><small>${l?`Look for <b>${LEVELS[l].n}</b> goals (${LEVELS[l].d})`:"Pick a level for this area to narrow the goals"}${l==="S"?". This is a strength, so it is usually not an IEP priority.":""}</small></span><a class="btn pl sm" href="hubs/iep-goal-bank/index.html">Open goal bank</a></div>`}).join("")}<p class="note">In the goal bank, filter by area ${goalAreas.join(", ")} and by level. Use "Send to your other tools" on the Students tab to load this student's scores there.</p></div>`);
+ out.push(`<div class="match"><h4>Your tools and links</h4>${items.length?items.map(x=>`<div class="res"><span><b>${esc(x.t.emoji||"")} ${esc(x.t.name)}</b><small>${esc(x.t.about||x.t.group||"")}${x.hitA.length?" · fits "+x.hitA.join(", "):""}</small></span><a class="btn gh sm" href="${esc(x.t.url)}"${ext_(x.t.url)}>Open</a></div>`).join(""):`<p class="note">Nothing tagged for this yet. Add "areas" or "keywords" to your tools and links in config.js to have them show up here.</p>`}</div>`);
+ $("#fOut").innerHTML=out.join("");
+}
+function open4u(id,mode){
+ const st=ext.get("m4u-state",{});st.act=id;const s=stuBy(curStu);
+ if(s){const P=ext.get("m4u-profiles",[]);const p=P.find(x=>x.tdId===s.id);st.sel=[p?p.id:wsOf(s)];st.pa=id;st.pp=p?p.id:wsOf(s)}
+ ext.set("m4u-state",st);location.href="hubs/made4u/index.html#"+(mode==="play"?"play":"print");
+}
+
+/* ============ Tools and links ============ */
+function toolsView(){
+ V().innerHTML=`<div class="sect"><h2>My tools</h2><p>Your hubs and apps. Each one lives in the <span class="mono">hubs</span> folder of your Teacher Dash, so it's yours to keep and change.</p>
+ <div class="grid g3">${CFG.tools.filter(t=>t.show!==false).map(t=>tileHTML(t,true)).join("")||`<div class="card empty">No tools turned on. See config.js.</div>`}</div></div>`;
+}
+function linksView(){
+ V().innerHTML=`<div class="sect"><h2>School links</h2><p>Websites you use every day. Change them on the Set up tab or in config.js.</p>
+ ${CFG.linkGroups.map(g=>`<h3 style="margin:18px 0 8px">${esc(g.title)}</h3><div class="grid g3">${(g.links||[]).map(l=>tileHTML(l,true)).join("")}</div>`).join("")||`<div class="card empty">No links yet.</div>`}</div>`;
+}
+
+/* ============ Set up ============ */
+function setupView(){
+ const repo=guessRepo();
+ V().innerHTML=`<div class="sect"><h2>Set up your own Teacher Dash</h2><p>About 10 minutes, no coding. You need a free GitHub account.</p>
+ <div class="grid g2">
+ <div class="card"><h3>Make your copy</h3><ol class="steps">
+  <li>Sign in (or sign up free) at <a href="https://github.com" target="_blank" rel="noopener">github.com</a>.</li>
+  <li>Open the Teacher Dash template${repo?`: <a href="https://github.com/${repo}" target="_blank" rel="noopener">github.com/${esc(repo)}</a>`:""} and click the green <b>Use this template</b> button, then <b>Create a new repository</b>.</li>
+  <li>Name it <span class="mono">teacher-dash</span>, choose <b>Public</b>, and click <b>Create repository</b>.</li>
+  <li>In your new repository click <b>Settings</b>, then <b>Pages</b> on the left. Under "Branch" choose <b>main</b> and <b>/ (root)</b>, then <b>Save</b>.</li>
+  <li>Wait about a minute and refresh. GitHub shows your web address, like <span class="mono">yourname.github.io/teacher-dash</span>. Bookmark it!</li>
+  <li>Make it yours: fill in the boxes on the right, click <b>Download my config.js</b>, then in your repository click <b>Add file → Upload files</b>, drop the file in, and click <b>Commit changes</b>.</li>
+ </ol>
+ <p class="note">Your students, to-dos, sticky note and timer stay in your own browser. They are never uploaded to GitHub. Use Back up below to move them to another computer.</p></div>
+ <div class="card"><h3>About you</h3>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+   <label><span>Your name (for the greeting)</span><input type="text" id="cName" value="${esc(CFG.teacherName||"")}"></label>
+   <label><span>School</span><input type="text" id="cSchool" value="${esc(CFG.school||"")}"></label>
+   <label><span>Room</span><input type="text" id="cRoom" value="${esc(CFG.room||"")}"></label>
+   <label><span>Header color</span><input type="color" id="cColor" value="${esc(CFG.accentColor||"#5b3c88")}" style="width:100%;height:44px"></label>
+   <label style="grid-column:1/-1"><span>Tagline</span><input type="text" id="cTag" value="${esc(CFG.tagline||"")}"></label>
+  </div>
+  <h3 style="margin-top:16px">Schedule</h3><p class="note" style="margin-top:0">One per line: start, end, what. Example: <span class="mono">8:00, 8:30, Morning meeting</span> (use 13:15 for 1:15 PM)</p>
+  <textarea id="cSched">${esc(CFG.schedule.map(s=>`${s.start}, ${s.end}, ${s.what}`).join("\n"))}</textarea>
+  <h3 style="margin-top:16px">Tools to show</h3><div class="chips">${CFG.tools.map((t,i)=>`<button class="chip" data-tool="${i}" aria-pressed="${t.show!==false}">${esc(t.emoji||"")} ${esc(t.name)}</button>`).join("")}</div>
+  <h3 style="margin-top:16px">School links</h3><div id="cLinks"></div>
+  <div class="row"><button class="btn gh sm" id="addGroup">+ Add a group</button></div>
+  <h3 style="margin-top:16px">Big buttons on Today</h3><div class="chips" id="cPins"></div>
+  <div class="row" style="margin-top:16px"><button class="btn" id="cSave">Save on this computer</button><button class="btn alt" id="cDl">Download my config.js</button><button class="btn gh" id="cReset">Undo my changes</button></div>
+  <p class="note toast" id="cMsg"></p>
+  <p class="note">"Save on this computer" shows your changes right away, only here. "Download my config.js" makes them permanent for everyone who opens your dash once you upload it (step 6).</p>
+ </div></div>
+ <div class="card" style="margin-top:16px"><h3>Back up everything</h3><p class="note" style="margin-top:0">Students, to-dos, sticky note and settings saved on this computer.</p>
+  <div class="row"><button class="btn gh" id="bkDl">Download a backup</button><label class="btn gh" style="cursor:pointer">Restore a backup<input type="file" id="bkUp" accept=".json,application/json" hidden></label></div><p class="note toast" id="bkMsg"></p></div>
+ </div>`;
+ drawLinkEditor();drawPins();
+ document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");drawPins()});
+ $("#addGroup").onclick=()=>{const G=readLinks();G.push({title:"New group",links:[{name:"",url:"",emoji:"🔗"}]});drawLinkEditor(G)};
+ $("#cSave").onclick=()=>{const c=readSetup();store.set("cfg",c);CFG=Object.assign({},FILE_CFG,c);header();$("#cMsg").textContent="Saved on this computer. Check the Today tab."};
+ $("#cDl").onclick=()=>{const c=Object.assign({},FILE_CFG,readSetup());download("config.js",configFile(c),"text/javascript");$("#cMsg").textContent="Downloaded. Now upload it to your repository (step 6)."};
+ $("#cReset").onclick=()=>{store.set("cfg",{});localStorage.removeItem("td:cfg");CFG=Object.assign({},FILE_CFG);CFG.schedule=CFG.schedule||[];CFG.tools=CFG.tools||[];CFG.linkGroups=CFG.linkGroups||[];CFG.pinned=CFG.pinned||[];header();setupView()};
+ $("#bkDl").onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("td:"))o[k]=localStorage.getItem(k)}download("teacher-dash-backup.json",JSON.stringify(o,null,1),"application/json");$("#bkMsg").textContent="Backup downloaded."};
+ $("#bkUp").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());Object.entries(o).forEach(([k,v])=>{if(k.startsWith("td:"))localStorage.setItem(k,v)});$("#bkMsg").textContent="Restored. Reloading...";setTimeout(()=>location.reload(),600)}catch(err){$("#bkMsg").textContent="That file didn't look like a Teacher Dash backup."}};
+}
+function guessRepo(){const m=/^([^.]+)\.github\.io$/.exec(location.hostname);const p=location.pathname.split("/").filter(Boolean)[0];return m&&p?m[1]+"/"+p:""}
+function drawLinkEditor(G){
+ G=G||JSON.parse(JSON.stringify(CFG.linkGroups));
+ $("#cLinks").innerHTML=G.map((g,gi)=>`<div class="ed-group" data-g="${gi}"><div class="row" style="margin:0"><input type="text" class="gT" value="${esc(g.title)}" aria-label="Group name" style="flex:1;font-weight:900"><button class="x" data-gx="${gi}" aria-label="Remove group">✕</button></div>
+  ${(g.links||[]).map((l,li)=>`<div class="ed-row" data-l="${li}"><input type="text" class="lE" value="${esc(l.emoji||"")}" aria-label="Emoji" placeholder="🔗"><input type="text" class="lN" value="${esc(l.name)}" placeholder="Name" aria-label="Link name"><input type="url" class="lU" value="${esc(l.url)}" placeholder="https://..." aria-label="Web address"><button class="x" data-lx="${gi}:${li}" aria-label="Remove link">✕</button></div>`).join("")}
+  <div class="row"><button class="btn gh sm" data-ladd="${gi}">+ Add link</button></div></div>`).join("");
+ document.querySelectorAll("[data-ladd]").forEach(b=>b.onclick=()=>{const G2=readLinks();G2[+b.dataset.ladd].links.push({name:"",url:"",emoji:"🔗"});drawLinkEditor(G2)});
+ document.querySelectorAll("[data-lx]").forEach(b=>b.onclick=()=>{const [gi,li]=b.dataset.lx.split(":").map(Number);const G2=readLinks();G2[gi].links.splice(li,1);drawLinkEditor(G2)});
+ document.querySelectorAll("[data-gx]").forEach(b=>b.onclick=()=>{const G2=readLinks();G2.splice(+b.dataset.gx,1);drawLinkEditor(G2)});
+ $("#cLinks").oninput=()=>drawPins();
+}
+function readLinks(){
+ const old=CFG.linkGroups;
+ return [...document.querySelectorAll("#cLinks .ed-group")].map((el,gi)=>({title:el.querySelector(".gT").value.trim()||"Links",links:[...el.querySelectorAll(".ed-row")].map((r,li)=>{const prev=(old[gi]?.links||[]).find(x=>x.name===r.querySelector(".lN").value.trim())||{};return {...prev,name:r.querySelector(".lN").value.trim(),url:r.querySelector(".lU").value.trim(),emoji:r.querySelector(".lE").value.trim()}}).filter(l=>l.name||l.url)}));
+}
+function drawPins(){
+ const el=$("#cPins");if(!el)return;const cur=new Set(el.children.length?[...el.querySelectorAll("[aria-pressed=true]")].map(b=>b.dataset.pin):CFG.pinned);
+ const tools=CFG.tools.filter((t,i)=>document.querySelector(`[data-tool="${i}"]`)?.getAttribute("aria-pressed")==="true").map(t=>t.name);
+ const names=[...tools,...readLinks().flatMap(g=>g.links.map(l=>l.name)).filter(Boolean)];
+ el.innerHTML=names.map(n=>`<button class="chip" data-pin="${esc(n)}" aria-pressed="${cur.has(n)}">${esc(n)}</button>`).join("");
+ el.querySelectorAll("[data-pin]").forEach(b=>b.onclick=()=>b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true"));
+}
+function readSetup(){
+ const sched=$("#cSched").value.split("\n").map(l=>l.split(",").map(x=>x.trim())).filter(p=>p.length>=3&&p[0]).map(p=>{const fix=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t);return m?m[1].padStart(2,"0")+":"+m[2]:t};return {start:fix(p[0]),end:fix(p[1]),what:p.slice(2).join(", ")}});
+ const tools=CFG.tools.map((t,i)=>({...t,show:document.querySelector(`[data-tool="${i}"]`)?.getAttribute("aria-pressed")==="true"}));
+ return {teacherName:$("#cName").value.trim(),school:$("#cSchool").value.trim(),room:$("#cRoom").value.trim(),accentColor:$("#cColor").value,tagline:$("#cTag").value.trim(),
+  schedule:sched,tools,linkGroups:readLinks(),pinned:[...document.querySelectorAll("#cPins [aria-pressed=true]")].map(b=>b.dataset.pin)};
+}
+function configFile(c){
+ const keep={teacherName:c.teacherName,school:c.school,room:c.room,tagline:c.tagline,accentColor:c.accentColor,schedule:c.schedule,tools:c.tools,resourceSheetCsv:c.resourceSheetCsv??"",linkGroups:c.linkGroups,pinned:c.pinned};
+ return `/* TEACHER DASH SETTINGS
+   Made with the Set up tab on ${new Date().toLocaleDateString()}.
+   Upload this file to your repository to replace config.js (Add file > Upload files > Commit changes).
+   You can also edit it right on GitHub: keep the "quote marks" and commas. */
+
+window.TEACHER_DASH = ${JSON.stringify(keep,null,2)};
+`}
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+/* ============ Clicks shared across tabs ============ */
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button,input");if(!t)return;
+ if(t.dataset.td){const T=store.get("todo",[]);const x=T.find(v=>v.id===t.dataset.td);if(x){x.ok=t.checked;store.set("todo",T);drawTodo()}}
+ else if(t.dataset.tdx){store.set("todo",store.get("todo",[]).filter(v=>v.id!==t.dataset.tdx));drawTodo()}
+ else if(t.dataset.stu){curStu=t.dataset.stu;store.set("cur",curStu);studentsView()}
+ else if(t.dataset.lv){const s=stuBy(curStu);if(!s)return;const [L,k]=t.dataset.lv.split(":");s.areas=s.areas||{};const a=s.areas[L]||{};const on=areaLevel(s,L)===k&&(a.pct===""||a.pct==null);s.areas[L]={pct:"",lv:on?"":k};saveStu();studentsView()}
+ else if(t.dataset.fillall!==undefined){const s=stuBy(curStu);if(!s)return;const k=t.dataset.fillall;s.areas={};if(k)Object.keys(AREAS).forEach(L=>s.areas[L]={pct:"",lv:k});saveStu();studentsView()}
+ else if(t.dataset.tx){const s=stuBy(curStu);s.tests.splice(+t.dataset.tx,1);saveStu();studentsView()}
+ else if(t.dataset.send){const s=stuBy(curStu);if(s)$("#sendMsg").textContent=sendTo(s,t.dataset.send)}
+ else if(t.dataset.open4u){open4u(t.dataset.open4u,t.dataset.mode)}
+});
+
+header();go();
+</script>
+</body>
+</html>

@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>made4u</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, practical teacher workroom; plain words, quick to scan
+   IDEA: a laminator-and-cardstock print shop: one activity in, a stack of versions out
+   PICTURE: the live stack of printable pages, each version tagged with its little symbol
+   COLOUR and TYPE: plum ground, sunshine yellow, coral accent, white paper; Fredoka + Nunito, Andika on worksheets
+   LAYOUT: compact header and tabs, controls column beside a paper preview; stacks below 900px */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1fb,#17121f);--card:light-dark(#fff,#231b2e);--ink:light-dark(#1d1626,#f3ecfb);--mute:light-dark(#5d5269,#bcaecb);--line:light-dark(#1d1626,#efe6f8);--plum:#5b3c88;--yel:#ffcf3f;--coral:#ff6b4a;--soft:light-dark(#efe6f8,#2e2440)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>var M4U={bank:[],presets:[],domains:{}};</script>
+<script src="data/profiles.js"></script>
+<script src="data/bank.js"></script>
+</head>
+<body>
+<style>
+.top{background:var(--plum);color:#fff;padding:16px max(4vw,16px) 0;border-bottom:4px solid #1d1626}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:54px;height:54px;flex:none}
+.brand h1{font-size:clamp(32px,5vw,46px);font-weight:700;letter-spacing:-.5px}
+.brand h1 span{color:var(--yel)}
+.brand p{margin:0;font-weight:700;max-width:56ch;opacity:.95}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.tabs a{color:#fff;text-decoration:none;font-weight:900;padding:10px 16px;border-radius:12px 12px 0 0;min-height:44px;display:flex;align-items:center;background:rgba(255,255,255,.12)}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+</style>
+<header class="top">
+ <div class="brand">
+  <svg class="logo" viewBox="0 0 60 60" aria-hidden="true"><rect x="14" y="6" width="34" height="44" rx="4" fill="#fff" stroke="#1d1626" stroke-width="3"/><rect x="8" y="12" width="34" height="44" rx="4" fill="#ffcf3f" stroke="#1d1626" stroke-width="3"/><path d="M15 26h20M15 34h14M15 42h18" stroke="#1d1626" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="46" r="9" fill="#ff6b4a" stroke="#1d1626" stroke-width="3"/><path d="M42 46l3 3 5-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+  <div><h1>made<span>4</span>u</h1><p>One activity in, every learner's version out. Pick an activity, pick the worksheet profiles, print.</p></div>
+ </div>
+ <nav class="tabs" id="tabs"><a href="#print">Print versions</a><a href="#play">Play</a><a href="#activities">Activities</a><a href="#profiles">Profiles</a><a href="#sessions">Sessions</a><a href="#help">How it works</a></nav>
+</header>
+
+<style>
+.wrap{max-width:1300px;margin:0 auto;padding:18px max(3vw,14px) 40px}
+.tool{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.tool{grid-template-columns:1fr}}
+.ctl{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:16px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+@media(max-width:900px){.ctl{position:static;max-height:none}}
+.ctl h2{font-size:19px;margin:14px 0 6px;display:flex;gap:8px;align-items:center}.ctl h2:first-child{margin-top:0}
+.ctl h2 i{font-style:normal;background:var(--yel);color:#1d1626;border:2px solid #1d1626;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:14px;flex:none}
+select,input[type=text],input[type=number],textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--card);min-height:44px;font-size:16px}
+textarea{min-height:160px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.ainfo{font-size:14px;color:var(--mute);font-weight:700;margin-top:6px}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:800}
+.chk input{width:22px;height:22px;flex:none}
+.chk .sym{width:28px;text-align:center;font-size:18px}
+.grp{font-size:13px;font-weight:900;color:var(--mute);margin:8px 0 2px}
+.btn{border:3px solid #1d1626;background:var(--coral);color:#fff;border-radius:12px;padding:10px 16px;min-height:46px;font-weight:900;box-shadow:3px 3px 0 #1d1626}
+.btn.alt{background:var(--yel);color:#1d1626}.btn.pl{background:var(--plum)}
+.btn.gh{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:none}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.note{color:var(--mute);font-size:14px;font-weight:700;margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:5px 11px;font-weight:800;font-size:14px;min-height:36px}
+.chip[aria-pressed=true]{background:var(--yel);color:#1d1626;border-color:#1d1626}
+.tag{display:inline-block;background:var(--soft);border-radius:8px;padding:1px 7px;font-size:12px;font-weight:900;margin:1px}
+.pvbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.pvbar h2{font-size:24px}
+.pmode{background:var(--yel);color:#1d1626;border:3px solid #1d1626;border-radius:12px;padding:8px 12px;font-weight:900;margin-bottom:10px}
+</style>
+<main class="wrap" id="view"></main>
+
+<style>
+/* worksheet pages */
+.pages{display:grid;gap:22px}
+.page{background:#fff;color:#111;border-radius:6px;box-shadow:0 2px 0 #1d1626,0 8px 24px rgba(29,22,38,.18);padding:.55in .6in;font-family:Andika,Nunito,sans-serif;position:relative;min-height:10in;display:flex;flex-direction:column}
+.fz-m{font-size:18px}.fz-l{font-size:23px}.fz-xl{font-size:30px}
+.wh{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:10px;flex-wrap:wrap}
+.wt{font-family:Fredoka,Andika,sans-serif;font-weight:600;font-size:1.3em;line-height:1.1}
+.nm{font-size:15px;display:flex;gap:16px}.nm span{border-bottom:1.5px solid #111;min-width:1.8in;padding-bottom:2px}
+.dirs{display:flex;align-items:center;gap:10px;margin:4px 0 12px;font-weight:700}
+.dirs svg{width:1.6em;height:1.6em;flex:none}
+.script{font-family:Nunito,sans-serif;font-size:13px;color:#666;font-style:italic;margin:2px 0 0}
+.item{margin:0 0 .7em;break-inside:avoid;page-break-inside:avoid;position:relative}
+.pr{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin-bottom:.35em}
+.pn{font-weight:700;min-width:1.4em}
+.ppic{font-size:2em;line-height:1}.ppic img{height:2.2em;vertical-align:middle;border-radius:6px}
+.cnt{display:flex;flex-wrap:wrap;gap:.15em;font-size:1.8em;max-width:9em;line-height:1.1}
+.tk{display:inline-flex;align-items:center;gap:.3em;line-height:1.1}
+.tp{font-size:1.7em;line-height:1}.tp img{height:1.9em;width:auto;vertical-align:middle;border-radius:6px}
+.crow{display:flex;gap:.6em;flex-wrap:wrap;padding-left:1.9em}
+.cc{border:2px solid #777;border-radius:12px;padding:.25em .6em;position:relative}
+.cc.circled::after,.pc.circled::after{content:"";position:absolute;inset:-6px;border:3px solid #e03a1e;border-radius:50%}
+.hl{background:#fff3b0}
+.pgrid{display:grid;gap:.5in;grid-template-columns:1fr 1fr;margin:.3in 0}
+.pgrid.n1{grid-template-columns:1fr}
+.pc{border:3px solid #555;border-radius:20px;min-height:2.4in;display:grid;place-items:center;text-align:center;padding:.2in;position:relative}
+.pc .tk{flex-direction:column;font-size:1.2em}.pc .tp{font-size:3.4em}.pc .tp img{height:1.6in}
+.pt .pr{justify-content:center;font-size:1.2em}.pt .ppic{font-size:3em}
+.data{font-family:Nunito,sans-serif;font-size:13px;color:#555;display:flex;gap:14px}
+.glue{border:3px dashed #888;border-radius:14px;min-height:1.5em;min-width:4em;display:inline-flex;align-items:center;justify-content:center;padding:.3em .6em;color:#aaa;font-size:.75em}
+.glue .tk{color:#111;font-size:1.33em}
+.bank{display:flex;flex-wrap:wrap;gap:.3em .8em;font-size:.85em;padding-left:1.9em;margin-bottom:.2em;color:#333}
+.bank .tk{border:1.5px solid #999;border-radius:8px;padding:.05em .4em}
+.hw{height:2em;min-width:6em;flex:1;border-top:1.5px solid #9ab;border-bottom:2px solid #111;background:linear-gradient(transparent calc(50% - 1px),#c5ccd6 calc(50% - 1px),#c5ccd6 calc(50% + 1px),transparent calc(50% + 1px));display:flex;align-items:flex-end;padding:0 .3em;font-size:1.2em;line-height:1}
+.hw.fill{color:#111}
+.wline{display:flex;align-items:flex-end;gap:.6em;padding-left:1.9em}
+.tr{font-size:1.9em;color:transparent;-webkit-text-stroke:1.4px #8a8a8a;letter-spacing:.06em;font-weight:700;line-height:1.2}
+.tr.fill{color:#111;-webkit-text-stroke:0}
+.ex{position:absolute;right:0;top:0;font-family:Nunito,sans-serif;font-size:12px;font-weight:900;background:#111;color:#fff;border-radius:6px;padding:1px 6px}
+.cols{display:grid;gap:.25in;margin-top:.1in}
+.col{border:2.5px solid #333;border-radius:14px;padding:.12in;min-height:4in}
+.col h4{margin:0 0 .1in;font-size:1em;text-align:center;border-bottom:2px solid #333;padding-bottom:.08in}
+.col .hw{margin:.25em 0}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:.3em 1in}
+.mt div{display:flex;align-items:center;gap:.5em;min-height:1.8em}
+.blank{display:inline-block;border-bottom:2px solid #111;min-width:2.4em;text-align:center;margin-left:.3em}
+.cut h3{font-family:Fredoka,sans-serif;font-size:1em;margin:0 0 .1in;display:flex;align-items:center;gap:8px}.cut h3 svg{width:1.6em;height:1.6em;flex:none}
+.pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(1.6in,1fr));gap:0}
+.piece{border:2px dashed #999;padding:.12in;text-align:center;min-height:1in;display:grid;place-items:center;position:relative}
+.piece small{position:absolute;top:2px;left:5px;font-family:Nunito;font-size:10px;color:#888}
+.foot{margin-top:auto;padding-top:.15in;display:flex;justify-content:space-between;font-family:Nunito,sans-serif;font-size:11px;color:#777}
+.foot b{font-size:15px;color:#333}
+.hc .cc,.hc .pc,.hc .col,.hc .glue{border-color:#000;border-width:4px}.hc{font-weight:700}.hc .tr{-webkit-text-stroke:2px #333}
+html.picmode .page [data-k]{outline:3px dashed var(--coral);outline-offset:2px;cursor:copy}
+@page{size:letter;margin:.45in}
+@media print{
+ body{background:#fff}.top,.ctl,.pvbar,.noprint,.pmode{display:none!important}
+ .wrap{padding:0;max-width:none}.tool{display:block}.pages{display:block}
+ .page{box-shadow:none;border-radius:0;padding:0;min-height:calc(11in - .9in);break-after:page;page-break-after:always}
+ .page:last-child{break-after:auto;page-break-after:auto}
+}
+</style>
+
+<style>
+.card{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.ac h3{font-size:19px}.ac p{margin:4px 0;color:var(--mute);font-weight:700;font-size:14px}
+.sect{margin:0 0 22px}.sect>h2{font-size:26px;margin:0 0 4px}.sect>p{margin:0 0 12px;color:var(--mute);font-weight:700}
+.form{display:grid;gap:12px;max-width:760px}
+.form label>span{display:block;font-weight:900;margin-bottom:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.two{grid-template-columns:1fr}}
+.fmt{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700}
+.fmt code{font-weight:900}
+.sugg{background:var(--soft);border-radius:12px;padding:12px;font-weight:700}
+.sugg b{font-family:Fredoka;font-size:20px;font-weight:600;display:block;margin-bottom:4px}
+.modal{position:fixed;inset:0;background:rgba(20,12,30,.55);display:none;place-items:center;padding:16px;z-index:50}.modal.on{display:grid}
+.mbox{background:var(--card);border:4px solid var(--line);border-radius:18px;padding:20px;max-width:520px;width:100%}
+.mbox h2{font-size:26px}
+.prev{display:grid;place-items:center;min-height:140px;border:2px dashed var(--line);border-radius:12px;margin:10px 0}.prev img{max-height:200px;max-width:100%}
+.fileb{position:relative;overflow:hidden}.fileb input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.empty{color:var(--mute);font-weight:700;font-style:italic}
+.run{background:#fff;color:#111;border-radius:16px;border:3px solid var(--line);padding:clamp(16px,3vw,30px);font-family:Andika,Nunito,sans-serif;font-size:26px}
+.run .pr{justify-content:center;font-size:1.1em}.run .ppic{font-size:2.6em}.run .qimg{max-width:100%;margin:0 auto}
+.rgrid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:18px}
+.rbtn{border:4px solid #444;border-radius:22px;min-height:170px;background:#fff;color:#111;font:inherit;display:grid;place-items:center;padding:14px}
+.rbtn .tk{flex-direction:column}.rbtn .tp{font-size:2.6em}.rbtn img.ci{max-height:180px;max-width:100%}
+.rbtn.hl{background:#fff3b0}.rbtn.ok{background:#d3f9d8;border-color:#2f9e44}.rbtn.no{background:#ffe3e3;border-color:#e03131}
+.tbar{margin-top:20px;border-top:2px dashed #bbb;padding-top:12px;font-family:Nunito,sans-serif;font-size:15px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tbar .chip{color:#1d1626;background:#fff}.tbar .chip[aria-pressed=true]{background:var(--yel)}
+.rtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:Nunito;font-size:15px;font-weight:900;margin-bottom:10px;color:#444}
+.prog{height:10px;border:2px solid #333;border-radius:99px;overflow:hidden;margin-bottom:14px}.prog i{display:block;height:100%;background:var(--coral)}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl th,.tbl td{border-bottom:1px solid color-mix(in srgb,var(--line) 25%,transparent);padding:8px 6px;text-align:left;vertical-align:top}.tbl th{font-weight:900}
+.tbl td.n,.tbl th.n{text-align:right;white-space:nowrap}
+.srow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.pbar{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}.pbar span.b{flex:1;height:14px;background:var(--soft);border-radius:4px;overflow:hidden;min-width:80px}.pbar span.b i{display:block;height:100%;background:#2f9e44}
+.page .tbl{font-size:13px;color:#111}.page .tbl th,.page .tbl td{border-bottom:1px solid #bbb}
+.tiles{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:16px}
+.tile{width:74px;height:84px;border:4px solid #444;border-radius:14px;background:#fff8d6;font:700 44px Andika,Nunito,sans-serif;color:#111}
+.tile:disabled{opacity:.25}
+.slots{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.slot{width:74px;height:84px;border-bottom:5px solid #111;display:grid;place-items:center;font:700 46px Andika,Nunito,sans-serif;color:#111}
+.cobj{font-size:64px;background:none;border:3px solid transparent;border-radius:16px;position:relative;padding:4px;line-height:1}
+.cobj.on{border-color:#2f9e44;background:#ebfbee}.cobj.on::after{content:attr(data-c);position:absolute;top:-6px;right:-6px;background:#2f9e44;color:#fff;font:900 16px Nunito;border-radius:99px;min-width:24px;height:24px;display:grid;place-items:center}
+.dragc{touch-action:none;cursor:grab;display:inline-grid;place-items:center;border:4px dashed #5b3c88;border-radius:22px;padding:14px 24px;background:#f6f1fb;margin:6px auto}
+.dragc.ghost{position:fixed;pointer-events:none;z-index:60;opacity:.9;margin:0}
+.rbtn.over{outline:5px solid #5b3c88;outline-offset:3px}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.yay{font-family:Fredoka,Nunito;font-size:30px;color:#2f9e44;text-align:center;min-height:40px}
+.playbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}.playbar label{min-width:200px;flex:1}
+.drawbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid var(--line)}.sw[aria-pressed=true]{outline:4px solid var(--coral);outline-offset:2px}
+.dwrap{position:relative;max-width:900px;margin:0 auto;background:#fff;border:2px solid var(--line)}.dwrap img{display:block;width:100%;height:auto}.dwrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.workimg{max-width:100%;border:1px solid #bbb;margin:6px 0}
+.dbox{display:inline-block;width:22px;height:22px;border:2px solid #333;border-radius:4px}
+.pdfw{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;align-items:start}@media(max-width:900px){.pdfw{grid-template-columns:1fr}}
+.stage{position:relative;display:inline-block;max-width:100%;touch-action:none;user-select:none;-webkit-user-select:none;border:2px solid var(--line);border-radius:6px;background:#fff;cursor:crosshair}
+.stage canvas{display:block;max-width:100%;height:auto}
+.rect{position:absolute;border:3px solid var(--plum);background:rgba(91,60,136,.12);pointer-events:none}
+.rect.c{border-color:var(--coral);background:rgba(255,107,74,.12)}.rect.ok{border-color:#2f9e44;background:rgba(47,158,68,.15)}
+.rect b{position:absolute;top:-2px;left:-2px;background:inherit;color:#fff;font:900 12px Nunito;padding:1px 5px;background:var(--plum)}.rect.c b{background:var(--coral)}.rect.ok b{background:#2f9e44}
+.steps{display:grid;gap:8px;margin:8px 0}
+.step{border:2px solid var(--line);border-radius:12px;padding:10px;font-weight:800;background:var(--card);text-align:left;min-height:44px}
+.step[aria-pressed=true]{background:var(--yel);color:#1d1626;border-color:#1d1626}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.thumbs button{border:2px solid var(--line);border-radius:10px;background:#fff;padding:4px;min-height:44px;max-width:110px}
+.thumbs button[aria-pressed=true]{border-color:#2f9e44;border-width:4px}
+.thumbs img{max-width:100px;max-height:70px;display:block}
+.itl{display:grid;gap:8px;margin-top:10px}
+.it{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:6px;background:var(--card)}
+.it img{max-height:48px;max-width:120px;background:#fff;border-radius:4px}
+.it span{font-weight:800;font-size:14px;flex:1}
+.qimg{display:block;max-width:100%;border-radius:4px}.fz-m .qimg{max-width:75%}.fz-l .qimg{max-width:90%}
+.tk img.ci{max-height:2.6em;max-width:6em;border-radius:4px;vertical-align:middle}.pc .tk img.ci{max-height:1.9in;max-width:100%}.glue .tk img.ci{max-height:2em}.piece img.ci{max-height:1.1in;max-width:100%}
+</style>
+<div class="modal" id="pim" role="dialog" aria-modal="true" aria-labelledby="pih"><div class="mbox"><h2 id="pih">Add a picture</h2><p class="note" id="pik"></p><div class="prev" id="piprev"></div><div class="row"><label class="btn fileb">Choose picture<input type="file" accept="image/*" id="pifile"></label><button class="btn gh" data-a="pirm">Remove</button><button class="btn alt" data-a="piclose">Done</button></div><p class="note" id="pimsg">This picture will show everywhere this word appears, in every version. Pictures stay on this device.</p></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const store={get(k,d){try{const v=localStorage.getItem("m4u-"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("m4u-"+k,JSON.stringify(v));return true}catch(e){return false}}};
+const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function copy(t,b){try{navigator.clipboard.writeText(t).then(()=>{b.textContent="Copied!"},()=>{b.textContent="Copy didn't work"})}catch(e){b.textContent="Copy didn't work"}}
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+/* ---------- state ---------- */
+let MY=store.get("acts",[]),PROF=store.get("profiles",[]),PICS=store.get("pics",{}),PDFA=[];
+const DB=new Promise(res=>{try{const r=indexedDB.open("made4u",2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("acts"))d.createObjectStore("acts",{keyPath:"id"});if(!d.objectStoreNames.contains("work"))d.createObjectStore("work",{keyPath:"id"})};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+const idb=(mode,fn,store="acts")=>DB.then(d=>d?new Promise((res,rej)=>{const tx=d.transaction(store,mode),st=tx.objectStore(store),q=fn(st);tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)}):Promise.reject(new Error("no storage")));
+const idbAll=()=>idb("readonly",s=>s.getAll()).catch(()=>[]);
+const idbPut=a=>idb("readwrite",s=>s.put(a));
+const idbDel=id=>idb("readwrite",s=>s.delete(id));
+const workPut=w=>idb("readwrite",s=>s.put(w),"work");const workGet=id=>idb("readonly",s=>s.get(id),"work");const workDel=id=>idb("readwrite",s=>s.delete(id),"work");
+const S=Object.assign({act:"colors",sel:["p1","p2","p3","p4","p5"],key:true,mark:"symbol",seed:1,limit:0,pic:false},store.get("state",{}));
+const save=()=>store.set("state",S);
+const acts=()=>M4U.bank.map(a=>Object.assign({src:"bank"},a)).concat(MY.map(a=>Object.assign({src:"mine"},a)),PDFA.map(a=>Object.assign({src:"pdf"},a)));
+const profs=()=>M4U.presets.map(p=>Object.assign({src:"preset"},p)).concat(PROF);
+const actBy=id=>acts().find(a=>a.id===id)||acts()[0];
+const profBy=id=>profs().find(p=>p.id===id);
+const TYPES={choose:"Choose the answer",count:"Count",match:"Match",sort:"Sort",write:"Write the word",crops:"From a PDF",pages:"PDF to write on"};
+
+/* ---------- activity model ---------- */
+function tok(s){if(s&&typeof s==="object")return s;const p=String(s??"").split("|");return {t:(p[0]||"").trim(),p:(p[1]||"").trim()}}
+function norm(a){
+ let items=[],cats=null;const it=a.items||[];
+ if(a.type==="count")items=it.map(([pic,n])=>{n=+n;const w=[n+1,n-1,n+2,n-2,n+3].filter(x=>x>0&&x!==n);return {p:"How many?",pp:"",cnt:{pic,n},a:{t:String(n),p:""},w:w.map(x=>({t:String(x),p:""}))}});
+ else if(a.type==="match"){const R=it.map(r=>tok(r[1]));items=it.map((r,i)=>{const L=tok(r[0]);return {p:L.t,pp:L.p,a:R[i],w:R.filter((_,j)=>j!==i)}})}
+ else if(a.type==="sort"){cats=(a.cats||[]).map(tok);items=it.map(r=>{const t=tok(r[0]),c=+r[1];return {p:t.t,pp:t.p,a:cats[c]||{t:"?",p:""},ci:c,w:cats.filter((_,j)=>j!==c)}})}
+ else if(a.type==="write"){const W=it.map(tok);items=W.map((w,i)=>({p:"",pp:w.p,a:w,w:W.filter((_,j)=>j!==i),word:true}))}
+ else if(a.type==="pages")items=[];
+ else if(a.type==="crops")items=it.map(r=>{const C=r.c||[];const word=(r.w||"").trim();return {p:"",pp:"",qimg:r.q,noch:!C.length,a:{t:word,p:"",img:C[r.a]||""},w:C.filter((_,j)=>j!==r.a).map(x=>({t:"",p:"",img:x}))}});
+ else items=it.map(r=>({p:r[0],pp:r[1]||"",a:tok(r[2]),w:(r[3]||[]).map(tok)}));
+ return {title:a.title,dir:a.dir||"",type:a.type,cats,items};
+}
+function optsFor(it,P,r){
+ if(P.choices==="none")return [];
+ const w=shuf(it.w.filter(x=>x.img||x.t!==it.a.t),r);
+ const pick=P.choices==="all"?w:w.slice(0,Math.max(0,(+P.choices||3)-1));
+ return shuf([Object.assign({ok:true},it.a)].concat(pick.map(x=>Object.assign({ok:false},x))),r);
+}
+
+/* ---------- rendering pieces ---------- */
+const picOf=o=>PICS[o.t]||"";
+function tk(o,show){
+ if(o.img)return `<span class="tk"><img class="ci" src="${o.img}" alt="answer choice">${show!=="pic"&&o.t&&o.ok!==false&&!o.img?`<span class="tw">${esc(o.t)}</span>`:""}</span>`;
+ const c=picOf(o),pic=c?`<img src="${c}" alt="">`:esc(o.p),hasPic=!!(c||o.p);
+ const showPic=show!=="word"&&hasPic,showWord=show==="word"||show==="picword"||!hasPic;
+ return `<span class="tk" data-k="${esc(o.t)}">${showPic?`<span class="tp">${pic}</span>`:""}${showWord?`<span class="tw">${esc(o.t)}</span>`:""}</span>`;
+}
+function promptH(it,k,P,ex){
+ let pic="";
+ if(it.cnt)pic=`<span class="cnt" aria-label="${it.cnt.n} ${esc(it.cnt.pic)}">${Array.from({length:it.cnt.n},()=>esc(it.cnt.pic)).join("")}</span>`;
+ else{const c=PICS[it.p]||(it.word&&PICS[it.a.t]);if(c)pic=`<span class="ppic"><img src="${c}" alt=""></span>`;else if(it.pp)pic=`<span class="ppic">${esc(it.pp)}</span>`}
+if(it.qimg)pic=`<img class="qimg" src="${it.qimg}" alt="question">`;
+ const txt=it.p?`<span class="pt" data-k="${esc(it.p)}">${esc(it.p)}</span>`:"";
+ const say=P.script&&(it.p||it.word)?`<p class="script">Say: “${esc(it.word?"Write "+it.a.t+".":it.p)}”</p>`:"";
+ return `<div class="pr"><span class="pn">${k+1}.</span>${pic}${txt}</div>${say}`;
+}
+const ICON={
+ point:'<svg viewBox="0 0 40 40"><path d="M16 36 L10 24 Q8 20 12 20 L16 24 V8 Q16 4 20 4 Q24 4 24 8 V18 L32 20 Q36 21 35 26 L33 36Z" fill="#ffcf3f" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+ circle:'<svg viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="16" ry="12" fill="none" stroke="#e03a1e" stroke-width="3.5"/><path d="M14 20h12" stroke="#111" stroke-width="3" stroke-linecap="round"/></svg>',
+ place:'<svg viewBox="0 0 40 40"><circle cx="10" cy="30" r="5" fill="none" stroke="#111" stroke-width="2.5"/><circle cx="22" cy="30" r="5" fill="none" stroke="#111" stroke-width="2.5"/><path d="M13 26 L30 6 M19 26 L8 8" stroke="#111" stroke-width="2.5" stroke-linecap="round"/><rect x="28" y="22" width="9" height="14" rx="2" fill="#ff6b4a" stroke="#111" stroke-width="2"/></svg>',
+ trace:'<svg viewBox="0 0 40 40"><path d="M8 32 L28 8 L33 13 L13 37 L6 38Z" fill="#ffcf3f" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/><path d="M4 22 q6-8 12 0" stroke="#999" stroke-width="2" stroke-dasharray="3 3" fill="none"/></svg>',
+ write:'<svg viewBox="0 0 40 40"><path d="M8 32 L28 8 L33 13 L13 37 L6 38Z" fill="#ffcf3f" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 38h16" stroke="#111" stroke-width="2.5"/></svg>'};
+const VERB={point:"Point to the answer.",circle:"Circle the answer.",place:"Cut and glue the answer.",trace:"Trace the answer.",write:"Write the answer."};
+
+function itemH(it,k,P,r,show,pieces){
+ const o=optsFor(it,P,r),ex=show.ex,sh=P.show;let R=P.resp;
+ if(it.noch){const tagx=show.tag?`<span class="ex">${show.tag}</span>`:"";const pr0=promptH(it,k,P,ex);if(R==="place"){if(!ex&&it.a.t)pieces.push({n:k+1,o:[Object.assign({ok:true},it.a)]});return `<div class="item">${tagx}${pr0}<div class="wline"><span class="glue">${ex&&it.a.t?esc(it.a.t):"glue here"}</span></div></div>`}if(R==="point"||R==="circle")return `<div class="item">${tagx}${pr0}${ex&&it.a.t?`<p><b>${esc(it.a.t)}</b></p>`:""}</div>`;if(R==="trace"&&it.a.t)return `<div class="item">${tagx}${pr0}<div class="wline"><span class="tr ${ex&&show.key?"fill":""}">${esc(it.a.t)}</span></div></div>`;return `<div class="item">${tagx}${pr0}<div class="wline"><span class="hw ${ex?"fill":""}">${ex?esc(it.a.t):""}</span></div></div>`}
+ const tag=show.tag?`<span class="ex">${show.tag}</span>`:"";
+ const pr=promptH(it,k,P,ex);
+ if(R==="point"){
+  const g=o.length?o:[Object.assign({ok:true},it.a)];
+  return `<div class="item pt">${tag}${pr}<div class="pgrid n${Math.min(g.length,2)===1?1:2}">${g.map(x=>`<div class="pc ${x.ok&&(P.errorless||ex)?"hl":""} ${x.ok&&ex?"circled":""}">${tk(x,sh)}</div>`).join("")}</div>${P.data&&!ex?`<div class="data">Teacher: <span>☐ independent</span><span>☐ prompted</span><span>☐ not yet</span></div>`:""}</div>`;
+ }
+ if((R==="trace"||R==="write")&&it.a.img&&!it.a.t)R="circle";
+ if(R==="circle"){const g=o.length?o:[Object.assign({ok:true},it.a)];return `<div class="item">${tag}${pr}<div class="crow">${g.map(x=>`<span class="cc ${x.ok&&ex?"circled":""} ${x.ok&&P.errorless?"hl":""}">${tk(x,sh)}</span>`).join("")}</div></div>`}
+ if(R==="trace")return `<div class="item">${tag}${pr}<div class="wline"><span class="tr ${ex&&show.key?"fill":""}" data-k="${esc(it.a.t)}">${esc(it.a.t)}</span>${sh!=="word"&&(picOf(it.a)||it.a.p)&&!it.word?`<span class="tp">${picOf(it.a)?`<img src="${picOf(it.a)}" alt="">`:esc(it.a.p)}</span>`:""}</div></div>`;
+ if(R==="write"){const bank=o.length?`<div class="bank">${o.map(x=>`<span class="tk-b ${x.ok&&P.errorless?"hl":""}">${tk(x,sh==="pic"?"picword":sh)}</span>`).join("")}</div>`:"";return `<div class="item">${tag}${pr}${bank}<div class="wline"><span class="hw ${ex?"fill":""}">${ex?esc(it.a.t):""}</span></div></div>`}
+ /* place */
+ if(!ex)pieces.push({n:k+1,o:o.length?o:[Object.assign({ok:true},it.a)]});
+ return `<div class="item">${tag}${pr}<div class="wline"><span class="glue" ${it.a.img?'style="min-width:1.9in;min-height:1in"':""}>${ex?tk(it.a,sh):"glue here"}</span></div></div>`;
+}
+
+/* ---------- build one version ---------- */
+const DEFPER={m:8,l:6,xl:3};
+function versionH(a,P,opt){
+ const N=norm(a),r=rng(hash(a.id+"|"+P.id+"|"+S.seed));
+ let items=N.items;if(S.limit)items=items.slice(0,S.limit);
+ const key=!!opt.key,sh=P.show,R=P.resp;
+ const mark=S.mark==="none"?"":S.mark==="name"?esc(P.name):esc(P.mark||"•");
+ const head=(first)=>`<div class="wh"><span class="wt">${esc(N.title)}${key?" · Answer key":""}</span>${first&&!key?`<span class="nm"><span>Name:</span><span>Date:</span></span>`:""}</div>${first?`<div class="dirs">${P.dirpics?ICON[R]:""}<span>${esc(N.dir)} ${N.type==="match"&&R==="write"?"Write the letter of the match on the line.":VERB[R]}</span></div>`:""}`;
+ const foot=`<div class="foot"><span>made4u</span><b title="Version mark">${mark}</b></div>`;
+ const cls=`page fz-${P.font} ${P.contrast?"hc":""}`;
+ const pages=[];
+ /* special layouts */
+ if(N.type==="sort"&&(R==="place"||R==="write")){
+  const cats=N.cats,cr=shuf(items,r);
+  const cols=`<div class="cols" style="grid-template-columns:repeat(${cats.length},1fr)">${cats.map((c,ci)=>`<div class="col"><h4>${tk(c,sh)}</h4>${R==="write"?items.filter(x=>x.ci===ci).map(x=>`<div class="hw ${key?"fill":""}">${key?esc(x.p):""}</div>`).join(""):key?items.filter(x=>x.ci===ci).map(x=>`<div>${tk({t:x.p,p:x.pp},sh)}</div>`).join(""):""}</div>`).join("")}</div>`;
+  const bank=R==="write"&&P.choices!=="none"&&!key?`<div class="bank" style="padding:0;margin:0 0 .2in">${cr.map(x=>`<span class="tk-b">${tk({t:x.p,p:x.pp},sh==="pic"?"picword":sh)}</span>`).join("")}</div>`:"";
+  pages.push(`<section class="${cls}">${head(true)}${bank}${cols}${foot}</section>`);
+  if(R==="place"&&!key)pages.push(`<section class="${cls} cut">${head(false)}<h3>${ICON.place} Cut out. Glue each one in the right group.</h3><div class="pieces">${cr.map(x=>`<div class="piece">${tk({t:x.p,p:x.pp},sh)}</div>`).join("")}</div>${foot}</section>`);
+  return pages.join("");
+ }
+ if(N.type==="match"&&R==="write"){
+  const right=shuf(items.map((x,i)=>({o:x.a,i})),r),L="ABCDEFGHIJKL";
+  const pos=i=>L[right.findIndex(z=>z.i===i)];
+  const leftCol=items.map((x,i)=>`<div><span class="pn">${i+1}.</span>${tk({t:x.p,p:x.pp},sh)}<span class="blank">${key||(P.example&&i===0)?pos(i):""}</span></div>`);
+  const rightCol=right.map((z,j)=>`<div><b>${L[j]}.</b>${tk(z.o,sh)}</div>`);
+  const rows=leftCol.map((l,i)=>l+(rightCol[i]||"<div></div>")).join("");
+  return `<section class="${cls}">${head(true)}<div class="mt">${rows}</div>${foot}</section>`;
+ }
+ /* item by item */
+ let per=+P.per||DEFPER[P.font]||5;if(R==="point")per=Math.min(per,2);if(R==="place"&&!P.per)per=Math.max(2,per-1);
+ const pieces=[];
+ const html=items.map((it,k)=>{const ex=key||(P.example&&k===0);return itemH(it,k,P,r,{ex,key,tag:!key&&P.example&&k===0?"Example":""},pieces)});
+ for(let i=0;i<html.length;i+=per)pages.push(`<section class="${cls}">${head(i===0)}${html.slice(i,i+per).join("")}${foot}</section>`);
+ if(R==="place"&&pieces.length&&!key)pages.push(`<section class="${cls} cut">${head(false)}<h3>${ICON.place} Cut out. Glue each answer in the right box.</h3><div class="pieces">${pieces.flatMap(p=>p.o.map(o=>`<div class="piece"><small>${p.n}</small>${tk(o,P.show)}</div>`)).join("")}</div>${foot}</section>`);
+ return pages.join("");
+}
+
+/* ---------- views ---------- */
+const V=()=>$("#view");
+function tabs(id){document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+id?"page":"false"))}
+function domTags(a){return (a.dom||[]).map(d=>`<span class="tag" title="${esc(M4U.domains[d]||"")}">${esc(d)}: ${esc(M4U.domains[d]||"")}</span>`).join("")}
+
+function printView(){
+ tabs("print");if(actBy(S.act).type==="pages")S.act="colors";
+ const a=actBy(S.act),N=norm(a),P=profs();
+ const grp=(src,label)=>{const L=P.filter(p=>p.src===src);return L.length?`<div class="grp">${label}</div>`+L.map(p=>`<label class="chk"><input type="checkbox" data-sel="${esc(p.id)}" ${S.sel.includes(p.id)?"checked":""}><span class="sym">${esc(p.mark||"•")}</span><span>${esc(p.name)}</span></label>`).join(""):""};
+ V().innerHTML=`<div class="tool"><aside class="ctl" aria-label="Choices">
+ <h2><i>1</i>Activity</h2>
+ <select id="act" aria-label="Activity"><optgroup label="Starter bank">${M4U.bank.map(x=>`<option value="${esc(x.id)}" ${x.id===a.id?"selected":""}>${esc(x.title)}</option>`).join("")}</optgroup>${PDFA.filter(x=>x.type!=="pages").length?`<optgroup label="From PDFs">${PDFA.filter(x=>x.type!=="pages").map(x=>`<option value="${esc(x.id)}" ${x.id===a.id?"selected":""}>${esc(x.title)}</option>`).join("")}</optgroup>`:""}${MY.length?`<optgroup label="My activities">${MY.map(x=>`<option value="${esc(x.id)}" ${x.id===a.id?"selected":""}>${esc(x.title)}</option>`).join("")}</optgroup>`:""}</select>
+ <div class="ainfo">${esc(TYPES[a.type]||a.type)} · ${N.items.length} items${a.std?" · "+esc(a.std):""}<div style="margin-top:4px">${domTags(a)}</div></div>
+ <h2><i>2</i>Versions to print</h2>
+ ${grp("preset","Ready-made levels")}${grp("profile","My profiles")}${grp("student","Students")}
+ <div class="row" style="margin-top:4px"><a class="btn gh sm" href="#profiles" style="text-decoration:none;display:inline-flex;align-items:center">+ New profile or student</a></div>
+ <h2><i>3</i>Options</h2>
+ <label class="chk"><input type="checkbox" id="key" ${S.key?"checked":""}> Add an answer key for each version</label>
+ <label style="display:block;margin:6px 0"><span style="font-weight:900">Version mark on each page</span><select id="mark"><option value="symbol" ${S.mark==="symbol"?"selected":""}>Small symbol (students can't tell the level)</option><option value="name" ${S.mark==="name"?"selected":""}>Profile name</option><option value="none" ${S.mark==="none"?"selected":""}>None</option></select></label>
+ <label style="display:block;margin:6px 0"><span style="font-weight:900">How many items</span><select id="limit">${[0,3,4,5,6,8].map(n=>`<option value="${n}" ${+S.limit===n?"selected":""}>${n?"First "+n:"All "+N.items.length}</option>`).join("")}</select></label>
+ <label class="chk"><input type="checkbox" id="picm" ${S.pic?"checked":""}> Picture mode: tap any word in the preview to add my own picture</label>
+ <div class="row"><button class="btn" data-a="print">Print all versions</button><button class="btn pl" data-a="playnow">Play on screen</button><button class="btn gh" data-a="shuffle">Mix up the order</button></div>
+ <p class="note" id="pmsg">Tip: choose "Save as PDF" in the print window to keep a copy.</p>
+ </aside>
+ <section aria-label="Preview"><div class="pvbar"><h2>${esc(a.title)}: ${S.sel.filter(profBy).length} version${S.sel.filter(profBy).length===1?"":"s"}</h2></div>${S.pic?`<div class="pmode">Picture mode is on. Tap any word or picture on a page to add your own.</div>`:""}<div class="pages" id="pages"></div></section></div>`;
+ drawPages();
+}
+function drawPages(){
+ const a=actBy(S.act);document.documentElement.classList.toggle("picmode",!!S.pic);
+ const sel=S.sel.map(profBy).filter(Boolean);
+ $("#pages").innerHTML=sel.length?sel.map(P=>versionH(a,P,{})+(S.key?versionH(a,P,{key:true}):"")).join(""):`<div class="card empty">Pick at least one version on the left.</div>`;
+}
+
+function activitiesView(){
+ tabs("activities");
+ const f=S.filt||[];
+ const L=acts().filter(a=>!f.length||f.some(d=>(a.dom||[]).includes(d))).filter(a=>!S.q||(a.title+" "+(a.std||"")).toLowerCase().includes(S.q.toLowerCase()));
+ const used=[...new Set(acts().flatMap(a=>a.dom||[]))].sort();
+ V().innerHTML=`<div class="sect"><h2>Activities</h2><p>The starter bank plus anything you make. Each activity becomes every version you choose.</p>
+ <div class="row" style="margin:0 0 12px"><button class="btn" data-a="newact">+ New activity</button><button class="btn pl" data-a="newpdf">+ From a PDF</button><button class="btn pl" data-a="newpages">+ PDF to write on</button><button class="btn gh" data-a="expacts">Copy my activities backup</button><button class="btn gh" data-a="impshow">Restore a backup</button></div>
+ <div id="imp"></div>
+ <label style="display:block;max-width:420px;margin-bottom:8px"><span class="note" style="display:block;margin:0 0 4px">Search</span><input type="text" id="q" value="${esc(S.q||"")}" placeholder="Search titles and standards"></label>
+ <div class="note" style="margin-bottom:4px">Filter by ABLLS-R domain (pick more than one):</div><div class="chips" style="margin-bottom:14px">${used.map(d=>`<button class="chip" data-f="${d}" aria-pressed="${f.includes(d)}">${d}: ${esc(M4U.domains[d]||"")}</button>`).join("")}</div>
+ <div class="grid">${L.map(a=>`<article class="card ac"><h3>${esc(a.title)}</h3><p>${esc(TYPES[a.type]||a.type)} · ${a.type==="pages"?(a.pages||[]).length+" pages":(a.items||[]).length+" items"}${a.src==="mine"?" · Mine":a.src==="pdf"?" · From a PDF":""}</p><p>${esc(a.std||"")}</p><div>${domTags(a)}</div><div class="row">${a.type==="pages"?"":`<button class="btn sm" data-use="${esc(a.id)}">Print versions</button>`}<button class="btn pl sm" data-play="${esc(a.id)}">Play</button>${a.src==="pdf"?`${a.type==="pages"?"":`<button class="btn gh sm" data-pedit2="${esc(a.id)}">Edit</button>`}<button class="btn gh sm" data-pdel2="${esc(a.id)}">Delete</button>`:a.src==="mine"?`<button class="btn gh sm" data-edit="${esc(a.id)}">Edit</button><button class="btn gh sm" data-del="${esc(a.id)}">Delete</button>`:`<button class="btn gh sm" data-dup="${esc(a.id)}">Copy and edit</button>`}</div></article>`).join("")||`<p class="empty">No activities match.</p>`}</div></div>`;
+}
+
+const FMT={
+ choose:"One item per line: <code>question ; picture ; correct answer ; wrong, wrong, wrong</code><br>Add a picture to any answer with a bar: <code>dog|🐶</code>. Leave the picture blank if there isn't one.<br>Example: <code>Find the dog. ; ; dog|🐶 ; cat|🐱, fish|🐟, bird|🐦</code>",
+ count:"One item per line: <code>picture ; how many</code><br>Example: <code>🍎 ; 4</code>",
+ match:"One pair per line: <code>left ; right</code> (pictures with a bar)<br>Example: <code>hot|🔥 ; cold|🧊</code>",
+ sort:"Put the groups in the Groups box, separated by commas. Then one item per line: <code>item ; group number</code><br>Example: <code>banana|🍌 ; 1</code>",
+ write:"One word per line, with an optional picture: <code>cat|🐱</code>"};
+const T2=o=>o.p?o.t+"|"+o.p:o.t;
+function toLines(a){const it=a.items||[];
+ if(a.type==="count")return it.map(r=>r[0]+" ; "+r[1]).join("\n");
+ if(a.type==="match")return it.map(r=>r[0]+" ; "+r[1]).join("\n");
+ if(a.type==="sort")return it.map(r=>r[0]+" ; "+((+r[1])+1)).join("\n");
+ if(a.type==="write")return it.join("\n");
+ return it.map(r=>[r[0],r[1]||"",r[2],(r[3]||[]).join(", ")].join(" ; ")).join("\n")}
+function fromLines(type,txt){
+ const L=txt.split(/\n/).map(s=>s.trim()).filter(Boolean).map(s=>s.split(";").map(x=>x.trim()));
+ if(type==="count")return L.filter(r=>r[0]&&+r[1]>0).map(r=>[r[0],Math.min(20,+r[1])]);
+ if(type==="match")return L.filter(r=>r[0]&&r[1]).map(r=>[r[0],r[1]]);
+ if(type==="sort")return L.filter(r=>r[0]&&+r[1]>0).map(r=>[r[0],+r[1]-1]);
+ if(type==="write")return L.map(r=>r[0]).filter(Boolean);
+ return L.filter(r=>r[0]&&r[2]).map(r=>[r[0],r[1]||"",r[2],(r[3]||"").split(",").map(x=>x.trim()).filter(Boolean)]);
+}
+let ED=null;
+function editView(a){
+ tabs("activities");ED=a?JSON.parse(JSON.stringify(a)):{id:"my-"+uid(),title:"",type:"choose",dir:"",std:"",dom:[],items:[],cats:[]};
+ V().innerHTML=`<div class="sect"><h2>${a&&MY.some(x=>x.id===a.id)?"Edit activity":"New activity"}</h2><p>Type it once. made4u builds every version from it.</p>
+ <form class="form" id="edf">
+ <label><span>Title</span><input type="text" id="e-title" value="${esc(ED.title)}" required></label>
+ <div class="two"><label><span>Type</span><select id="e-type">${Object.keys(TYPES).map(t=>`<option value="${t}" ${ED.type===t?"selected":""}>${TYPES[t]}</option>`).join("")}</select></label>
+ <label><span>Directions</span><input type="text" id="e-dir" value="${esc(ED.dir)}" placeholder="Find the animal."></label></div>
+ <label><span>Standard or skill note</span><input type="text" id="e-std" value="${esc(ED.std||"")}" placeholder="K.CC: count to tell how many"></label>
+ <div><span style="font-weight:900;display:block;margin-bottom:4px">ABLLS-R domains (pick all that fit)</span><div class="chips">${Object.keys(M4U.domains).map(d=>`<button type="button" class="chip" data-dom="${d}" aria-pressed="${(ED.dom||[]).includes(d)}">${d}: ${esc(M4U.domains[d])}</button>`).join("")}</div></div>
+ <label id="catw" ${ED.type==="sort"?"":"hidden"}><span>Groups (sort only), separated by commas</span><input type="text" id="e-cats" value="${esc((ED.cats||[]).join(", "))}" placeholder="fruit|🍎, vegetable|🥕"></label>
+ <div class="fmt" id="fmt">${FMT[ED.type]}</div>
+ <label><span>Items</span><textarea id="e-items">${esc(toLines(ED))}</textarea></label>
+ <div class="row"><button class="btn" type="submit">Save activity</button><button class="btn gh" type="button" data-a="cancel">Cancel</button></div><p class="note" id="emsg"></p></form></div>`;
+}
+
+const PF={choices:[["2","2 choices"],["3","3 choices"],["4","4 choices"],["all","All choices"],["none","No word bank (write only)"]],show:[["pic","Pictures only"],["picword","Picture and word"],["word","Words only"]],resp:[["point","Point or eye gaze"],["place","Cut and glue"],["circle","Circle"],["trace","Trace"],["write","Write"]],font:[["m","Regular"],["l","Large"],["xl","Extra large"]],per:[["0","As many as fit"],["1","1 per page"],["2","2 per page"],["4","4 per page"],["6","6 per page"]]};
+const FLAGS=[["contrast","Bold, high-contrast lines"],["example","First item done as an example"],["errorless","Errorless: gently highlight the answer"],["script","Teacher read-aloud lines"],["dirpics","Picture directions"],["data","Teacher data boxes (point mode)"]];
+const MARKS=["●","▲","■","◆","★","♥","✚","☾","☀","♣","✿","⬟"];
+function sumP(p){return [PF.choices.find(x=>x[0]==String(p.choices))?.[1],PF.show.find(x=>x[0]===p.show)?.[1],PF.resp.find(x=>x[0]===p.resp)?.[1],PF.font.find(x=>x[0]===p.font)?.[1]+" text",PF.per.find(x=>x[0]==String(p.per))?.[1]].filter(Boolean).join(" · ")}
+function profilesView(){
+ tabs("profiles");const P=profs();
+ const card=p=>`<article class="card ac"><h3>${esc(p.mark||"•")} ${esc(p.name)}</h3><p>${esc(p.desc||sumP(p))}</p>${p.desc?`<p>${esc(sumP(p))}</p>`:""}<div class="row">${p.src==="preset"?`<button class="btn gh sm" data-pdup="${esc(p.id)}">Copy and edit</button>`:`<button class="btn gh sm" data-pedit="${esc(p.id)}">Edit</button><button class="btn gh sm" data-pdup="${esc(p.id)}">Copy</button><button class="btn gh sm" data-pdel="${esc(p.id)}">Delete</button>`}</div></article>`;
+ V().innerHTML=`<div class="sect"><h2>Worksheet profiles</h2><p>A profile decides how many choices, pictures or words, how the student answers, print size and supports.</p>
+ <div class="row" style="margin:0 0 12px"><button class="btn" data-a="newprof">+ New profile</button><button class="btn pl" data-a="newstu">+ New student</button></div>
+ <h3 style="margin:8px 0">Ready-made levels</h3><div class="grid">${P.filter(p=>p.src==="preset").map(card).join("")}</div>
+ <h3 style="margin:18px 0 8px">My profiles</h3><div class="grid">${P.filter(p=>p.src==="profile").map(card).join("")||`<p class="empty">None yet. Copy a level and change it, or use the ABLLS-R helper below.</p>`}</div>
+ <h3 style="margin:18px 0 8px">Students</h3><p class="note" style="margin:0 0 8px">Student profiles are saved only in this browser. Use initials or a nickname.</p><div class="grid">${P.filter(p=>p.src==="student").map(card).join("")||`<p class="empty">None yet.</p>`}</div></div>
+ <div class="sect card" id="helper"><h2 style="font-size:24px">ABLLS-R helper</h2><p class="note" style="margin:4px 0 12px">Enter the percent of skills mastered in each domain (from your ABLLS-R scoring). made4u suggests a starting profile. It's a starting point for your judgment, not a placement decision.</p>
+ <div class="two">${[["B","Visual Performance"],["C","Receptive Language"],["Q","Reading"],["S","Writing"],["Z","Fine Motor"],["M","Group Instruction"]].map(([d,n])=>`<label><span style="font-weight:900">${d}: ${n} (% mastered)</span><input type="number" min="0" max="100" data-ab="${d}" value="${esc((S.ab||{})[d]??"")}" placeholder="0 to 100"></label>`).join("")}</div>
+ <div style="margin:10px 0">${[["vision","Low vision"],["hands","Limited hand use (switch, eye gaze or partner-assisted)"],["attn","Easily distracted by busy pages"]].map(([k,n])=>`<label class="chk"><input type="checkbox" data-abf="${k}" ${(S.abf||{})[k]?"checked":""}> ${n}</label>`).join("")}</div>
+ <div class="sugg" id="sugg"></div>
+ <div class="row"><input type="text" id="abname" placeholder="Student initials" style="max-width:220px"><button class="btn pl" data-a="absave">Save as a student profile</button></div><p class="note" id="abmsg"></p></div>`;
+ drawSugg();
+}
+function suggest(){
+ const ab=S.ab||{},f=S.abf||{},v=d=>ab[d]===""||ab[d]==null?null:Math.max(0,Math.min(100,+ab[d]));
+ const B=v("B"),C=v("C"),Q=v("Q"),Sw=v("S"),Z=v("Z"),M=v("M");
+ const rec=Math.min(...[C,B].filter(x=>x!=null),100);
+ const p={id:"",name:"Suggested",choices:3,show:"picword",resp:"circle",font:"l",per:4,contrast:false,example:true,errorless:false,script:false,dirpics:true,data:false,mark:"●"};
+ const why=[];
+ if(C!=null||B!=null){p.choices=rec<25?2:rec<50?2:rec<75?3:4;why.push(`${p.choices} choices from visual and receptive scores`)}
+ if(Q!=null){p.show=Q<25?"pic":Q<60?"picword":"word";why.push(Q<25?"pictures only (early reading)":Q<60?"picture and word":"words only")}
+ if(Z!=null||Sw!=null||f.hands){const z=Z??100,s=Sw??100;p.resp=f.hands||z<25?"point":z<50?"place":s<40?"circle":s<70?"trace":"write";why.push({point:"point or eye gaze",place:"cut and glue",circle:"circle",trace:"trace",write:"write"}[p.resp]+" from fine motor and writing")}
+ if(p.resp==="write"&&rec>=75&&(Q??0)>=75){p.choices="none";why.push("no word bank")}
+ const att=Math.min(...[B,M].filter(x=>x!=null),100);
+ if(B!=null||M!=null){p.per=att<30?1:att<60?2:att<80?4:0;why.push(p.per?`${p.per} per page`:"full page")}
+ if(f.attn&&(p.per===0||p.per>2)){p.per=2;why.push("fewer items per page for attention")}
+ if(f.vision){p.font="xl";p.contrast=true;why.push("extra large, high contrast")}
+ else p.font=p.per===1?"xl":p.per&&p.per<=2?"xl":p.per===4?"l":"m";
+ p.errorless=rec<25;p.script=(Q??100)<40;p.data=p.resp==="point";p.example=!(p.resp==="write"&&p.choices==="none");
+ return {p,why};
+}
+function drawSugg(){const {p,why}=suggest();$("#sugg").innerHTML=`<b>Suggested profile</b>${esc(sumP(p))}${p.errorless?" · errorless":""}${p.contrast?" · high contrast":""}${why.length?`<div class="note" style="margin-top:6px">Why: ${esc(why.join("; "))}.</div>`:`<div class="note">Enter scores to see a suggestion.</div>`}`}
+let PE=null;
+function profEdit(p,kind){
+ tabs("profiles");PE=Object.assign({},p||M4U.presets[2],{});if(!p||p.src==="preset"||PE._copy){PE.id=(kind==="student"?"s-":"c-")+uid();PE.src=kind||"profile";PE.name=p?p.name+" (copy)":kind==="student"?"":"New profile";delete PE.desc}
+ const used=profs().map(x=>x.mark);
+ V().innerHTML=`<div class="sect"><h2>${PE.src==="student"?"Student profile":"Worksheet profile"}</h2><p>Every activity printed with this profile follows these settings.</p>
+ <form class="form" id="pf">
+ <div class="two"><label><span>${PE.src==="student"?"Student initials or nickname":"Profile name"}</span><input type="text" id="p-name" value="${esc(PE.name)}" required></label>
+ <label><span>Save as</span><select id="p-src"><option value="profile" ${PE.src==="profile"?"selected":""}>A profile</option><option value="student" ${PE.src==="student"?"selected":""}>A student</option></select></label></div>
+ <h3 style="font-size:18px">Cognitive and receptive</h3>
+ <label><span>Number of choices</span><select id="p-choices">${PF.choices.map(o=>`<option value="${o[0]}" ${String(PE.choices)===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></label>
+ <h3 style="font-size:18px">Reading and language</h3>
+ <label><span>Show choices as</span><select id="p-show">${PF.show.map(o=>`<option value="${o[0]}" ${PE.show===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></label>
+ <h3 style="font-size:18px">Fine motor and response</h3>
+ <label><span>How the student answers</span><select id="p-resp">${PF.resp.map(o=>`<option value="${o[0]}" ${PE.resp===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></label>
+ <h3 style="font-size:18px">Visual and attention</h3>
+ <div class="two"><label><span>Text size</span><select id="p-font">${PF.font.map(o=>`<option value="${o[0]}" ${PE.font===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></label>
+ <label><span>Items per page</span><select id="p-per">${PF.per.map(o=>`<option value="${o[0]}" ${String(PE.per)===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></label></div>
+ <h3 style="font-size:18px">Supports</h3><div>${FLAGS.map(([k,n])=>`<label class="chk"><input type="checkbox" data-pfl="${k}" ${PE[k]?"checked":""}> ${n}</label>`).join("")}</div>
+ <div><span style="font-weight:900;display:block;margin-bottom:4px">Version mark (printed small on each page)</span><div class="chips">${MARKS.map(m=>`<button type="button" class="chip" data-mk="${m}" aria-pressed="${PE.mark===m}" style="font-size:18px">${m}${used.includes(m)&&PE.mark!==m?"<small style='font-size:10px'> used</small>":""}</button>`).join("")}</div></div>
+ <div class="row"><button class="btn" type="submit">Save</button><button class="btn gh" type="button" data-a="pcancel">Cancel</button></div></form></div>`;
+}
+
+function helpView(){
+ tabs("help");
+ V().innerHTML=`<div class="sect card"><h2>How it works</h2>
+ <ol style="font-weight:700;line-height:1.7;max-width:70ch"><li><b>Pick an activity</b> from the starter bank, or make your own under Activities. You type the question, the right answer and some wrong answers once.</li><li><b>Pick the versions.</b> Each worksheet profile sets four things: number of choices (cognitive and receptive), pictures or words (reading and language), how the student answers (fine motor: point, cut and glue, circle, trace, write), and print size and items per page (visual and attention).</li><li><b>Print.</b> Every version prints in one go, each with its own answer key if you want. A small symbol on each page tells you which version it is without labeling the student.</li></ol>
+ <p style="font-weight:700;max-width:70ch"><b>Play on screen:</b> any activity can be done digitally with the student's profile. Students tap answers, drag items into groups, tap objects to count, and build words from letter tiles (or type them at the most independent level). Student mode hides the teacher buttons and lets them try again, scoring first tries. Use "+ PDF to write on" to let students write, draw and highlight right on a worksheet, and save the finished pages to their session.</p>
+ <p style="font-weight:700;max-width:70ch"><b>Sessions:</b> make a session for a student and a day, add activities, then run them on screen (the student taps, you mark the prompt level: independent, gestural, verbal, model or physical) or print the packet with a data sheet and enter the paper scores after. Each session has a printable report and a CSV export, and each student has a progress view over time.</p>
+ <p style="font-weight:700;max-width:70ch">Use the ABLLS-R helper on the Profiles tab to get a suggested starting profile from domain scores, then save it for a student.</p>
+ <p style="font-weight:700;max-width:70ch">Pictures: the starter bank uses built-in picture symbols. Turn on picture mode on the Print tab and tap any word to use your own photo or picture symbol instead. It updates every version.</p></div>
+ <div class="sect card"><h2 style="font-size:24px">Back up everything</h2><p class="note">Your activities, profiles, students and pictures are saved in this browser. Copy a backup to move them to another device or keep them safe.</p>
+ <div class="row"><button class="btn alt" data-a="expall">Copy full backup</button></div><textarea id="impall" placeholder="Paste a full backup here to restore it" style="margin-top:10px"></textarea><div class="row"><button class="btn" data-a="impall">Restore</button></div><p class="note" id="allmsg"></p></div>`;
+}
+
+/* ---------- Sessions ---------- */
+let SES=store.get("sessions",[]),RUN=null;
+const PL=[["I","Independent"],["G","Gestural"],["V","Verbal"],["M","Model"],["P","Physical"]];
+const PLN=k=>(PL.find(x=>x[0]===k)||["","—"])[1];
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const nice=d=>{const [y,m,dd]=String(d).split("-").map(Number);return y?new Date(y,m-1,dd).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"}):d};
+const sesBy=id=>SES.find(s=>s.id===id);
+function saveSes(){if(!store.set("sessions",SES)){const m=$("#smsg");if(m)m.textContent="This device is out of space, so scores couldn't be saved. Export and delete old sessions."}}
+function tally(items){const n=items.length,I=items.filter(x=>x.r==="+"&&x.pl==="I").length,P=items.filter(x=>x.r==="+"&&x.pl!=="I").length,X=n-I-P;const pc=v=>n?Math.round(v/n*100):0;const used={};items.filter(x=>x.r==="+"&&x.pl!=="I").forEach(x=>used[x.pl]=(used[x.pl]||0)+1);const top=Object.entries(used).sort((a,b)=>b[1]-a[1])[0];return {n,I,P,X,pI:pc(I),pP:pc(P),pX:pc(X),top:top?PLN(top[0]):"—"}}
+function sessionsView(){
+ tabs("sessions");const P=profs(),studs=P.filter(p=>p.src==="student"),f=S.sf||"";
+ const L=SES.filter(s=>!f||s.sid===f).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+ V().innerHTML=`<div class="sect"><h2>Sessions</h2><p>A session is one student's work for one day. Run the activities on screen or on paper, and the scores are saved here.</p>
+ <details class="card" ${SES.length?"":"open"} style="margin-bottom:16px"><summary style="font-weight:900;font-size:18px;cursor:pointer;min-height:44px;display:flex;align-items:center">+ New session</summary>
+ <form class="form" id="nsf" style="margin-top:10px">
+  <div class="two"><label><span>Student or profile</span><select id="ns-s">${studs.length?`<optgroup label="Students">${studs.map(p=>`<option value="${esc(p.id)}">${esc(p.mark||"")} ${esc(p.name)}</option>`).join("")}</optgroup>`:""}<optgroup label="Profiles">${P.filter(p=>p.src!=="student").map(p=>`<option value="${esc(p.id)}">${esc(p.mark||"")} ${esc(p.name)}</option>`).join("")}</optgroup></select></label>
+  <label><span>Date</span><input type="date" id="ns-d" value="${today()}" style="width:100%;border:2px solid var(--line);border-radius:10px;padding:10px;min-height:44px;background:var(--card)"></label></div>
+  ${studs.length?"":`<p class="note" style="margin:0">Tip: add students on the Profiles tab so each session uses their own worksheet profile.</p>`}
+  <div><span style="font-weight:900;display:block;margin-bottom:4px">Activities for this session</span><div style="max-height:280px;overflow:auto;border:2px solid var(--line);border-radius:10px;padding:6px 10px">${acts().map(a=>`<label class="chk"><input type="checkbox" data-na="${esc(a.id)}"><span>${esc(a.title)} <span class="tag">${(a.dom||[]).map(esc).join(" ")||esc(TYPES[a.type]||"")}</span></span></label>`).join("")}</div></div>
+  <div class="row"><button class="btn" type="submit">Create session</button></div><p class="note" id="nsmsg"></p>
+ </form></details>
+ <div class="srow" style="margin-bottom:10px"><label style="min-width:240px"><span class="note" style="display:block;margin:0 0 4px">Show sessions for</span><select id="sfilt"><option value="">Everyone</option>${P.filter(p=>SES.some(s=>s.sid===p.id)).map(p=>`<option value="${esc(p.id)}" ${f===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select></label>
+ ${f?`<div class="row"><button class="btn pl" data-a="progress">Progress over time</button><button class="btn gh" data-a="csvall">Copy all scores as CSV</button></div>`:`<div class="row"><button class="btn gh" data-a="csvall">Copy all scores as CSV</button></div>`}</div>
+ <div class="grid">${L.map(s=>{const done=s.acts.filter(a=>a.items.length);const t=tally(s.acts.flatMap(a=>a.items));return `<article class="card ac"><h3>${esc(s.sname)}</h3><p>${esc(nice(s.date))}</p><p>${s.acts.length} activit${s.acts.length===1?"y":"ies"} · ${done.length} scored</p>${t.n?`<div class="pbar"><span class="b"><i style="width:${t.pI}%"></i></span>${t.pI}% independent</div>`:""}<div class="row"><a class="btn sm" href="#s-${esc(s.id)}" style="text-decoration:none;display:inline-flex;align-items:center">Open</a></div></article>`}).join("")||`<p class="empty">No sessions yet.</p>`}</div></div>`;
+}
+function sessionView(s){
+ tabs("sessions");const P=profBy(s.sid);
+ V().innerHTML=`<div class="sect"><div class="srow"><div><h2>${esc(s.sname)}: ${esc(nice(s.date))}</h2><p style="margin:4px 0 0">Profile: ${esc(P?P.name:"(deleted profile, Level 3 used)")}</p></div><a class="btn gh sm" href="#sessions" style="text-decoration:none;display:inline-flex;align-items:center">All sessions</a></div>
+ <div class="card" style="margin-top:12px;overflow-x:auto"><table class="tbl"><thead><tr><th>Activity</th><th>ABLLS-R</th><th class="n">Scored</th><th class="n">Independent</th><th class="n">Prompted</th><th class="n">Incorrect or no response</th><th></th></tr></thead><tbody>
+ ${s.acts.map((x,i)=>{const a=actBy(x.id),n=a?norm(a).items.length:0,t=tally(x.items);return `<tr><td><b>${esc(x.title)}</b></td><td>${(x.dom||[]).map(esc).join(", ")||"—"}</td><td class="n">${x.work?"Work sample":x.items.length+" of "+n}</td><td class="n">${t.n?t.pI+"%":"—"}</td><td class="n">${t.n?t.pP+"%":"—"}</td><td class="n">${t.n?t.pX+"%":"—"}</td><td><div class="row" style="margin:0;flex-wrap:nowrap">${x.work?`<button class="btn alt sm" data-work="${i}">View work</button>`:""}${a?(a.type==="pages"?`<button class="btn sm" data-run="${i}">${x.work?"Redo":"Start"} on screen</button>`:`<button class="btn sm" data-run="${i}">${x.items.length?"Redo":"Start"} on screen</button><button class="btn gh sm" data-paper="${i}">Paper scores</button>`):x.work?"":`<span class="note">Activity deleted</span>`}<button class="btn gh sm" data-rmact="${i}" aria-label="Remove ${esc(x.title)}">Remove</button></div></td></tr>`}).join("")}
+ </tbody></table>
+ <div class="row"><select id="addact" style="max-width:320px" aria-label="Add an activity"><option value="">+ Add an activity…</option>${acts().filter(a=>!s.acts.some(x=>x.id===a.id)).map(a=>`<option value="${esc(a.id)}">${esc(a.title)}</option>`).join("")}</select></div></div>
+ <label style="display:block;margin-top:14px"><span style="font-weight:900">Session notes</span><textarea id="snotes" style="min-height:90px;font-family:inherit;font-size:16px" placeholder="Behavior, reinforcers, setting, anything to remember">${esc(s.notes||"")}</textarea></label>
+ <div class="row"><button class="btn alt" data-a="packet">Print packet + data sheet</button><button class="btn pl" data-a="report">Print report</button><button class="btn gh" data-a="csv1">Copy scores as CSV</button><button class="btn gh" data-a="dl1">Download CSV</button><button class="btn gh" data-a="sdel">Delete session</button></div>
+ <p class="note" id="smsg">Scores are saved on this device. Use initials, and copy or download the CSV to keep records elsewhere (it opens in Google Sheets or Excel).</p></div>`;
+}
+function runAct(s,ai){const x=s.acts[ai],a=actBy(x.id);if(a.type==="pages"){drawPlay(a,{s,ai});return}startPlay({a,P:profBy(s.sid)||M4U.presets[2],s,ai,stu:false})}
+function startPlay(o){
+ const N=norm(o.a);RUN=Object.assign({items:N.items,type:N.type,k:0,pl:"I",res:[],r:rng(hash(o.a.id+Date.now())),locked:false,retry:o.stu},o);
+ if(!RUN.items.length){V().innerHTML=`<div class="sect card empty">This activity has no items yet.</div>`;return}
+ runStep();
+}
+function runStep(){
+ const R=RUN,it=R.items[R.k],P=R.P,sh=P.show;
+ R.locked=false;R.pl="I";R.first=null;R.tiles=null;
+ let o=optsFor(it,Object.assign({},P,{choices:P.choices==="none"?3:P.choices}),R.r);if(it.noch)o=[];R.o=o;
+ const pr=`<div style="text-align:center">${promptH(it,R.k,P,false).replace(/<p class="script">[\s\S]*?<\/p>/,"")}</div>`;
+ let body="";
+ const tilesMode=it.word&&(P.resp==="write"||P.resp==="trace"),typeMode=tilesMode&&P.choices==="none";
+ if(it.cnt){const n=it.cnt.n;body=`<div style="text-align:center;font-family:Nunito;font-size:17px;margin-top:6px">Tap each one to count.</div><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px">${Array.from({length:n},(_,i)=>`<button class="cobj" data-cobj="${i}" aria-label="item ${i+1}">${esc(it.cnt.pic)}</button>`).join("")}</div>`}
+ if(typeMode){body+=`<div class="row" style="justify-content:center;margin-top:16px"><input type="text" id="typed" autocomplete="off" autocapitalize="off" spellcheck="false" style="max-width:340px;font-size:34px;text-align:center;font-family:Andika" aria-label="Type the word"><button class="btn" data-a="typecheck">Check</button></div>`}
+ else if(tilesMode){const w=it.a.t.split("");const extra=(+P.choices>=3||P.choices==="all")?shuf("abcdefghilmnoprstu".split("").filter(c=>!w.includes(c)),R.r).slice(0,2):[];R.tiles={w,got:[]};const T=shuf(w.concat(extra),R.r);body+=`<div class="slots">${w.map((_,i)=>`<span class="slot" id="slot${i}"></span>`).join("")}</div><div class="tiles">${T.map((c,i)=>`<button class="tile" data-tile="${i}" data-ch="${esc(c)}">${esc(c)}</button>`).join("")}</div><div class="row" style="justify-content:center"><button class="btn gh sm" data-a="tileundo">Undo</button></div>`}
+ else if(R.type==="sort"&&o.length){body+=`<div style="text-align:center;font-family:Nunito;font-size:17px">Drag it into the right group, or tap the group.</div><div style="text-align:center"><span class="dragc" id="dragc">${tk({t:it.p,p:it.pp},sh)}</span></div>`}
+ if(!typeMode&&!tilesMode){body+=o.length?`<div class="rgrid">${o.map((x,i)=>`<button class="rbtn ${x.ok&&P.errorless?"hl":""}" data-ro="${i}">${tk(x,sh)}</button>`).join("")}</div>`:`<p style="text-align:center;font-family:Nunito;font-size:18px">${it.a.t?"Answer: <b>"+esc(it.a.t)+"</b>. ":""}Teacher, record the response below.</p><div class="row" style="justify-content:center"><button class="btn" data-rman="+">Correct</button><button class="btn gh" data-rman="-">Incorrect</button></div>`}
+ const who=R.s?esc(R.s.sname)+" · ":"";
+ const tbar=R.stu?`<div class="row" style="justify-content:flex-end;margin-top:16px"><button class="chip" data-a="rstop">Stop</button></div>`:`<div class="tbar"><b>Prompt used:</b>${PL.map(p=>`<button class="chip" data-rpl="${p[0]}" aria-pressed="${p[0]==="I"}">${p[1]}</button>`).join("")}<button class="chip" data-rman="NR">No response</button><button class="chip" data-a="rskip">Skip</button><button class="chip" data-a="rstop">Stop and save</button></div>`;
+ V().innerHTML=`<div class="sect"><div class="run fz-xl"><div class="rtop"><span>${who}${esc(R.a.title)}</span><span>${R.k+1} of ${R.items.length}</span></div><div class="prog"><i style="width:${R.k/R.items.length*100}%"></i></div>${pr}${body}<div class="yay" id="rfb" aria-live="polite"></div>${tbar}</div></div>`;
+ if(typeMode)$("#typed").focus();
+ if(R.type==="sort"&&$("#dragc"))dragSetup();
+}
+function dragSetup(){
+ const c=$("#dragc");let g=null,over=null;
+ c.onpointerdown=e=>{if(RUN.locked)return;g=c.cloneNode(true);g.classList.add("ghost");g.removeAttribute("id");document.body.appendChild(g);mv(e);c.setPointerCapture(e.pointerId)};
+ const mv=e=>{if(!g)return;g.style.left=(e.clientX-g.offsetWidth/2)+"px";g.style.top=(e.clientY-g.offsetHeight/2)+"px";g.style.display="none";const el=document.elementFromPoint(e.clientX,e.clientY);g.style.display="";const b=el&&el.closest("[data-ro]");if(over&&over!==b)over.classList.remove("over");over=b;if(b)b.classList.add("over")};
+ c.onpointermove=mv;
+ c.onpointerup=e=>{if(!g)return;g.remove();g=null;if(over){over.classList.remove("over");over.click()}over=null};
+}
+function answer(ok,chose,btn){
+ const R=RUN;if(R.locked)return;const it=R.items[R.k];
+ const rec=r=>R.res.push({n:R.k+1,q:it.p||(it.word?"Write "+it.a.t:it.cnt?"How many? ("+it.cnt.n+")":"Item "+(R.k+1)),ans:it.a.t||"(picture)",r,pl:R.pl,ch:chose||""});
+ if(!R.first){R.first=1;rec(ok?"+":"-")}
+ if(ok){R.locked=true;if(btn)btn.classList.add("ok");document.querySelectorAll("[data-ro]").forEach(b=>b.disabled=true);$("#rfb").textContent=["Great job!","You got it!","Nice work!","Yes!"][R.k%4];setTimeout(runNext,900);return}
+ if(btn){btn.classList.add("no");if(R.retry)btn.disabled=true}
+ if(R.retry){$("#rfb").textContent="Try again!";$("#rfb").style.color="#c2410c";setTimeout(()=>{const f=$("#rfb");if(f){f.textContent="";f.style.color=""}},1200);return}
+ R.locked=true;document.querySelectorAll("[data-ro]").forEach(b=>{b.disabled=true;const x=R.o[+b.dataset.ro];if(x&&x.ok)b.classList.add("ok")});$("#rfb").textContent="Recorded.";$("#rfb").style.color="#555";setTimeout(runNext,1300);
+}
+function runRecord(r,chose){const R=RUN;if(R.locked)return;R.locked=true;const it=R.items[R.k];if(!R.first)R.res.push({n:R.k+1,q:it.p||(it.word?"Write "+it.a.t:it.cnt?"How many? ("+it.cnt.n+")":"Item "+(R.k+1)),ans:it.a.t||"(picture)",r,pl:R.pl,ch:chose||""});$("#rfb").textContent=r==="+"?"Nice work!":r==="NR"?"Recorded: no response.":"Recorded.";setTimeout(runNext,r==="+"?700:1200)}
+function tileTap(b){const R=RUN,T=R.tiles;if(!T||R.locked)return;const i=T.got.length;if(i>=T.w.length)return;T.got.push(b);b.disabled=true;$("#slot"+i).textContent=b.dataset.ch;if(T.got.length===T.w.length){const ok=T.got.map(x=>x.dataset.ch).join("")===T.w.join("");if(ok)answer(true,T.w.join(""));else{answer(false,T.got.map(x=>x.dataset.ch).join(""));if(R.retry||!R.locked){const s=document.querySelector(".slots");s.classList.add("shake");setTimeout(()=>{s.classList.remove("shake");T.got.forEach((x,k)=>{x.disabled=false;$("#slot"+k).textContent=""});T.got=[]},500)}}}}
+function runNext(){const R=RUN;if(!R)return;R.k++;if(R.k<R.items.length)runStep();else runFinish()}
+function runFinish(){
+ const R=RUN;if(!R)return;const t=tally(R.res);RUN=null;
+ if(R.s){const x=R.s.acts[R.ai];x.items=R.res;x.when=new Date().toISOString();saveSes()}
+ const nx=R.s?R.s.acts.findIndex((y,i)=>i>R.ai&&!y.items.length&&!y.work):-1;
+ const studs=profs().filter(p=>p.src==="student");
+ V().innerHTML=`<div class="sect"><div class="card" style="text-align:center"><h2>${esc(R.a.title)}: all done!</h2><p style="font-size:22px;font-weight:900;margin:10px 0">${t.I} independent${R.stu?"":` · ${t.P} prompted`} · ${t.X} not yet</p><p class="note">${R.stu?"First tries are counted.":""} ${R.s?"Saved to the session.":""}</p>
+ ${!R.s&&studs.length?`<div class="row" style="justify-content:center"><select id="savestu" style="max-width:240px" aria-label="Student">${studs.map(p=>`<option value="${esc(p.id)}" ${p.id===R.P.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select><button class="btn alt" data-a="savetoday">Save to today's session</button></div><p class="note" id="stmsg"></p>`:""}
+ <div class="row" style="justify-content:center">${nx>=0?`<button class="btn" data-run="${nx}" data-ses="${esc(R.s.id)}">Next: ${esc(R.s.acts[nx].title)}</button>`:""}${R.s?`<a class="btn gh" href="#s-${esc(R.s.id)}" style="text-decoration:none;display:inline-flex;align-items:center">Back to the session</a>`:`<button class="btn" data-a="playagain">Play again</button><button class="btn gh" data-a="pickanother">Pick another</button>`}</div></div></div>`;
+ LAST={a:R.a,P:R.P,res:R.res,stu:R.stu};
+}
+let LAST=null;
+M4U.run=()=>RUN;
+function todaySession(sid){const P=profBy(sid),d=today();let s=SES.find(x=>x.sid===sid&&x.date===d);if(!s){s={id:uid(),sid,sname:P?P.name:"Student",date:d,acts:[],notes:""};SES.push(s)}return s}
+function playView(){
+ tabs("play");const A=acts().filter(a=>a.type==="pages"||norm(a).items.length),P=profs();
+ if(!S.pa||!actBy(S.pa))S.pa=A[0].id;if(!S.pp||!profBy(S.pp))S.pp="p3";
+ V().innerHTML=`<div class="sect"><h2>Play on screen</h2><p>Students do the activity on a tablet, laptop or the board. Their profile sets the choices, pictures and supports.</p>
+ <div class="card"><div class="playbar"><label><span style="font-weight:900">Activity</span><select id="pa">${A.map(a=>`<option value="${esc(a.id)}" ${a.id===S.pa?"selected":""}>${esc(a.title)}${a.type==="pages"?" (write on it)":""}</option>`).join("")}</select></label>
+ <label><span style="font-weight:900">Student or profile</span><select id="pp">${P.map(p=>`<option value="${esc(p.id)}" ${p.id===S.pp?"selected":""}>${esc(p.mark||"")} ${esc(p.name)}</option>`).join("")}</select></label></div>
+ <label class="chk"><input type="checkbox" id="pstu" ${S.pstu!==false?"checked":""}> Student mode: hide teacher buttons and let them try again until they get it (first tries are scored)</label>
+ <div class="row"><button class="btn" data-a="playgo">Start</button></div>
+ <p class="note">To save scores, pick a student. At the end, tap "Save to today's session."</p></div></div>`;
+}
+/* --- PDF to write on --- */
+let DR=null;
+function pagesNew(){
+ tabs("activities");
+ V().innerHTML=`<div class="sect"><h2>PDF to write on</h2><p>Students write, draw and highlight right on your worksheet with a finger, stylus or mouse. Their finished pages can be saved to their session as work samples.</p>
+ <div class="card form"><label><span>Title</span><input type="text" id="pg-title" placeholder="Worksheet title"></label><label class="btn alt fileb" style="display:inline-flex;align-items:center;width:max-content">Choose PDF<input type="file" accept="application/pdf" id="pg-file"></label><p class="note" id="pg-msg">Use PDFs you have the right to adapt for your students.</p></div></div>`;
+}
+async function pagesMake(file){
+ const m=$("#pg-msg");if(!window.pdfjsLib){m.textContent="The PDF reader didn't load. Check your internet connection and reload.";return}
+ try{const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,pages=[];
+  for(let i=1;i<=Math.min(pdf.numPages,20);i++){m.textContent=`Preparing page ${i} of ${Math.min(pdf.numPages,20)}…`;const pg=await pdf.getPage(i),vp0=pg.getViewport({scale:1}),sc=Math.min(2,1400/vp0.width),vp=pg.getViewport({scale:sc}),c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;pages.push(c.toDataURL("image/jpeg",.8))}
+  const A={id:"pdfw-"+uid(),title:$("#pg-title").value.trim()||file.name.replace(/\.pdf$/i,""),type:"pages",dom:[],pages};
+  await idbPut(A);PDFA.push(A);S.pa=A.id;save();m.textContent=pdf.numPages>20?"Saved the first 20 pages.":"Saved.";if(location.hash==="#play")playView();else location.hash="play";
+ }catch(e){m.textContent="That PDF couldn't be opened or saved. If it has a password, remove it and try again."}
+}
+function drawPlay(a,ses){
+ DR={a,ses,pg:0,strokes:a.pages.map(()=>[]),tool:"pen",color:"#111111",size:4,cur:null};
+ const C=[["#111111","Black"],["#1c7ed6","Blue"],["#e03131","Red"],["#2f9e44","Green"]];
+ V().innerHTML=`<div class="sect"><h2 style="font-size:24px">${esc(a.title)}${ses?" · "+esc(ses.s.sname):""}</h2>
+ <div class="drawbar">${C.map(c=>`<button class="sw" data-col="${c[0]}" aria-label="${c[1]} pen" aria-pressed="${c[0]==="#111111"}" style="background:${c[0]}"></button>`).join("")}
+ <button class="chip" data-tool="hl" aria-pressed="false">Highlighter</button><button class="chip" data-tool="er" aria-pressed="false">Eraser</button>
+ <select id="dsize" style="width:auto" aria-label="Pen size"><option value="3">Thin</option><option value="6" selected>Medium</option><option value="12">Thick</option></select>
+ <button class="chip" data-a="dundo">Undo</button><button class="chip" data-a="dclear">Clear page</button>
+ <span style="margin-left:auto;display:flex;gap:6px;align-items:center"><button class="chip" data-a="dprev">◀</button><b id="dpg"></b><button class="chip" data-a="dnext">▶</button></span>
+ <button class="btn sm" data-a="ddone">Done</button></div>
+ <div class="dwrap" id="dwrap"><img id="dimg" alt="Worksheet page"><canvas id="dcv"></canvas></div></div>`;
+ DR.size=6;drawPage();
+}
+function drawPage(){
+ const im=$("#dimg"),cv=$("#dcv");im.onload=()=>{cv.width=im.naturalWidth;cv.height=im.naturalHeight;redrawStrokes()};im.src=DR.a.pages[DR.pg];$("#dpg").textContent=`Page ${DR.pg+1} of ${DR.a.pages.length}`;
+ const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const k=cv.width/cv.getBoundingClientRect().width;DR.cur={tool:DR.tool,color:DR.color,size:(DR.tool==="hl"?DR.size*3.5:DR.tool==="er"?DR.size*4:DR.size)*k,p:[pt(e)]};DR.strokes[DR.pg].push(DR.cur);redrawStrokes()};
+ cv.onpointermove=e=>{if(!DR.cur)return;DR.cur.p.push(pt(e));redrawStrokes()};
+ cv.onpointerup=()=>{DR.cur=null};
+}
+function paint(ctx,list){for(const s of list){ctx.save();ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=s.size;if(s.tool==="er"){ctx.globalCompositeOperation="destination-out";ctx.strokeStyle="#000"}else{ctx.strokeStyle=s.tool==="hl"?"rgba(255,212,59,.45)":s.color;if(s.tool==="hl")ctx.globalCompositeOperation="multiply"}ctx.beginPath();s.p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));if(s.p.length===1)ctx.lineTo(s.p[0][0]+.1,s.p[0][1]);ctx.stroke();ctx.restore()}}
+function redrawStrokes(){const cv=$("#dcv");if(!cv)return;const x=cv.getContext("2d");x.clearRect(0,0,cv.width,cv.height);paint(x,DR.strokes[DR.pg])}
+async function drawDone(){
+ const out=[];for(let i=0;i<DR.a.pages.length;i++){if(!DR.strokes[i].length&&DR.a.pages.length>1)continue;const im=new Image();im.src=DR.a.pages[i];await im.decode();const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext("2d");x.drawImage(im,0,0);const o=document.createElement("canvas");o.width=c.width;o.height=c.height;paint(o.getContext("2d"),DR.strokes[i]);x.drawImage(o,0,0);out.push(c.toDataURL("image/jpeg",.8))}
+ const studs=profs().filter(p=>p.src==="student"),ses=DR.ses;
+ const W={id:"w-"+uid(),actId:DR.a.id,title:DR.a.title,imgs:out,when:new Date().toISOString()};DR.out=W;
+ if(ses){await saveWork(ses.s,W,ses.ai);return}
+ V().innerHTML=`<div class="sect"><div class="noprint card" style="text-align:center"><h2>${esc(DR.a.title)}: finished</h2>${studs.length?`<div class="row" style="justify-content:center"><select id="savestu" style="max-width:240px" aria-label="Student">${studs.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select><button class="btn alt" data-a="workday">Save to today's session</button></div>`:`<p class="note">Add students on the Profiles tab to save work samples to sessions.</p>`}<div class="row" style="justify-content:center"><button class="btn" data-a="print">Print finished pages</button><button class="btn gh" data-a="pickanother">Done</button></div><p class="note" id="pmsg"></p></div><div class="pages" style="margin-top:14px">${out.map(u=>`<section class="page" style="padding:.3in"><img src="${u}" alt="Finished page" style="width:100%"></section>`).join("")}</div></div>`;
+}
+async function saveWork(s,W,ai){
+ try{await workPut(W)}catch(e){V().innerHTML=`<div class="sect card">This device couldn't save the work sample. Free up some browser storage and try again.</div>`;return}
+ if(ai!=null&&s.acts[ai]){s.acts[ai].work=W.id;s.acts[ai].when=W.when}else s.acts.push({id:W.actId,title:W.title,dom:[],items:[],work:W.id,when:W.when});
+ saveSes();location.hash="s-"+s.id;
+}
+async function workView(s,ai){
+ const x=s.acts[ai],W=await workGet(x.work).catch(()=>null);
+ V().innerHTML=`<div class="noprint row" style="margin:0 0 14px"><button class="btn" data-a="print">Print</button><a class="btn gh" href="#s-${esc(s.id)}" style="text-decoration:none;display:inline-flex;align-items:center">Back to the session</a><p class="note" id="pmsg" style="margin:0">${esc(s.sname)} · ${esc(nice(s.date))}</p></div><div class="pages">${W?W.imgs.map(u=>`<section class="page" style="padding:.3in"><div class="wh"><span class="wt">${esc(x.title)}</span><span class="nm"><span>${esc(s.sname)}</span><span>${esc(nice(s.date))}</span></span></div><img src="${u}" alt="Work sample" style="width:100%"></section>`).join(""):`<div class="card empty">This work sample isn't on this device.</div>`}</div>`;
+}
+let PAP=null;
+function paperView(s,ai){
+ const x=s.acts[ai],a=actBy(x.id),N=norm(a);PAP={s,ai};
+ const prev=k=>x.items.find(y=>y.n===k+1)||{};
+ V().innerHTML=`<div class="sect"><h2>Paper scores: ${esc(x.title)}</h2><p>${esc(s.sname)} · ${esc(nice(s.date))}. Enter what happened on the printed worksheet.</p>
+ <div class="card" style="overflow-x:auto"><table class="tbl"><thead><tr><th>#</th><th>Item</th><th>Answer</th><th>Result</th><th>Prompt</th></tr></thead><tbody>${N.items.map((it,k)=>{const p=prev(k);return `<tr><td>${k+1}</td><td>${it.qimg?`<img src="${it.qimg}" alt="" style="max-height:50px;max-width:200px;background:#fff">`:esc(it.p||(it.word?"Write "+it.a.t:""))}${it.cnt?" ("+esc(it.cnt.pic)+" × "+it.cnt.n+")":""}</td><td>${esc(it.a.t||"(picture)")}</td><td><select data-pr="${k}" style="min-width:150px"><option value="">Not done</option><option value="+" ${p.r==="+"?"selected":""}>Correct</option><option value="-" ${p.r==="-"?"selected":""}>Incorrect</option><option value="NR" ${p.r==="NR"?"selected":""}>No response</option></select></td><td><select data-pp="${k}" style="min-width:140px">${PL.map(q=>`<option value="${q[0]}" ${(p.pl||"I")===q[0]?"selected":""}>${q[1]}</option>`).join("")}</select></td></tr>`}).join("")}</tbody></table></div>
+ <div class="row"><button class="btn" data-a="papsave">Save scores</button><a class="btn gh" href="#s-${esc(s.id)}" style="text-decoration:none;display:inline-flex;align-items:center">Cancel</a></div></div>`;
+}
+function packetView(s){
+ const P=profBy(s.sid)||M4U.presets[2];
+ const ds=`<section class="page fz-m"><div class="wh"><span class="wt">Data sheet</span><span class="nm"><span>${esc(s.sname)}</span><span>${esc(nice(s.date))}</span></span></div><p style="font-family:Nunito;font-size:13px;margin:0 0 8px">Result: + correct, – incorrect, NR no response. Prompt: I independent, G gestural, V verbal, M model, P physical.</p>${s.acts.map(x=>{const a=actBy(x.id);if(!a||a.type==="pages")return "";const N=norm(a);return `<h4 style="font-family:Fredoka;margin:12px 0 4px">${esc(x.title)}</h4><table class="tbl"><thead><tr><th>#</th><th>Item</th><th>Answer</th><th>+ / – / NR</th><th>I G V M P</th></tr></thead><tbody>${N.items.map((it,k)=>`<tr><td>${k+1}</td><td>${esc(it.p||(it.word?"Write "+it.a.t:"Item "+(k+1)))}</td><td>${esc(it.a.t||"(picture)")}</td><td><span class="dbox"></span></td><td><span class="dbox"></span></td></tr>`).join("")}</tbody></table>`}).join("")}<div style="margin-top:12px;font-family:Nunito;font-size:13px">Notes: ${esc(s.notes||"")}</div><div class="foot"><span>made4u</span><b>${esc(P.mark||"")}</b></div></section>`;
+ const pk=s.acts.map(x=>{const a=actBy(x.id);return a&&a.type!=="pages"?versionH(a,P,{}):a&&a.type==="pages"?a.pages.map(u=>`<section class="page" style="padding:.3in"><img src="${u}" alt="" style="width:100%"></section>`).join(""):""}).join("");
+ V().innerHTML=`<div class="noprint row" style="margin:0 0 14px"><button class="btn" data-a="print">Print</button><a class="btn gh" href="#s-${esc(s.id)}" style="text-decoration:none;display:inline-flex;align-items:center">Back to the session</a><p class="note" id="pmsg" style="margin:0">Worksheets use ${esc(s.sname)}'s profile. The data sheet is last.</p></div><div class="pages">${pk}${ds}</div>`;
+}
+function reportView(s){
+ const all=s.acts.flatMap(a=>a.items),T=tally(all);
+ const rows=s.acts.map(x=>{const t=tally(x.items);return `<tr><td>${esc(x.title)}</td><td>${(x.dom||[]).map(d=>esc(d)).join(", ")||"—"}</td><td class="n">${t.n}</td><td class="n">${t.n?t.pI+"%":"—"}</td><td class="n">${t.n?t.pP+"%":"—"}</td><td class="n">${t.n?t.pX+"%":"—"}</td><td>${t.top}</td></tr>`}).join("");
+ const detail=s.acts.filter(x=>x.items.length).map(x=>`<h4 style="font-family:Fredoka;margin:14px 0 4px">${esc(x.title)}</h4><table class="tbl"><thead><tr><th>#</th><th>Item</th><th>Answer</th><th>Result</th><th>Prompt</th><th>Chose</th></tr></thead><tbody>${x.items.map(y=>`<tr><td>${y.n}</td><td>${esc(y.q)}</td><td>${esc(y.ans)}</td><td>${y.r==="+"?"Correct":y.r==="NR"?"No response":"Incorrect"}</td><td>${esc(PLN(y.pl))}</td><td>${esc(y.ch)}</td></tr>`).join("")}</tbody></table>`).join("");
+ V().innerHTML=`<div class="noprint row" style="margin:0 0 14px"><button class="btn" data-a="print">Print report</button><a class="btn gh" href="#s-${esc(s.id)}" style="text-decoration:none;display:inline-flex;align-items:center">Back to the session</a><p class="note" id="pmsg" style="margin:0"></p></div><div class="pages"><section class="page fz-m"><div class="wh"><span class="wt">Session report</span><span class="nm"><span>${esc(s.sname)}</span><span>${esc(nice(s.date))}</span></span></div>
+ <p style="font-family:Nunito;font-size:15px;margin:0 0 10px"><b>${T.n}</b> items scored: <b>${T.pI}%</b> independent, <b>${T.pP}%</b> correct with a prompt, <b>${T.pX}%</b> incorrect or no response.</p>
+ <table class="tbl"><thead><tr><th>Activity</th><th>ABLLS-R</th><th class="n">Items</th><th class="n">Independent</th><th class="n">Prompted</th><th class="n">Incorrect / NR</th><th>Most-used prompt</th></tr></thead><tbody>${rows}</tbody></table>
+ ${s.notes?`<p style="font-family:Nunito;font-size:14px"><b>Notes:</b> ${esc(s.notes)}</p>`:""}${detail}<div class="foot"><span>made4u</span><span>Printed ${esc(nice(today()))}</span></div></section></div>`;
+}
+function progressView(sid){
+ tabs("sessions");const P=profBy(sid),L=SES.filter(s=>s.sid===sid).sort((a,b)=>a.date.localeCompare(b.date));
+ const byAct={};L.forEach(s=>s.acts.forEach(x=>{if(!x.items.length)return;(byAct[x.id]=byAct[x.id]||{title:x.title,dom:x.dom,pts:[]}).pts.push({d:s.date,t:tally(x.items)})}));
+ const A=Object.values(byAct);
+ V().innerHTML=`<div class="sect"><div class="srow"><h2>Progress: ${esc(P?P.name:"")}</h2><div class="row" style="margin:0"><button class="btn" data-a="print">Print</button><a class="btn gh" href="#sessions" style="text-decoration:none;display:inline-flex;align-items:center">All sessions</a></div></div><p>Percent independent for each activity, oldest session first. <span id="pmsg"></span></p>
+ <div class="pages"><section class="page fz-m"><div class="wh"><span class="wt">Progress: ${esc(P?P.name:"")}</span><span class="nm"><span>${L.length} sessions</span><span>${L.length?esc(nice(L[0].date))+" to "+esc(nice(L[L.length-1].date)):""}</span></span></div>
+ ${A.map(x=>`<h4 style="font-family:Fredoka;margin:14px 0 6px">${esc(x.title)} <span style="font-family:Nunito;font-size:12px;color:#666">${(x.dom||[]).map(esc).join(", ")}</span></h4>${x.pts.map(p=>`<div class="pbar" style="color:#111"><span style="width:9em">${esc(nice(p.d))}</span><span class="b" style="background:#eee"><i style="width:${p.t.pI}%"></i></span><span style="width:12em">${p.t.pI}% independent, ${p.t.pP}% prompted</span></div>`).join("")}`).join("")||`<p>No scores yet.</p>`}
+ <div class="foot"><span>made4u</span><span>Printed ${esc(nice(today()))}</span></div></section></div></div>`;
+}
+function csv(L){
+ const q=v=>{v=String(v??"");return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const rows=[["date","student","activity","abllsr_domains","item","item_text","correct_answer","result","prompt_level","chose","session_notes"]];
+ L.forEach(s=>s.acts.forEach(x=>x.items.forEach(y=>rows.push([s.date,s.sname,x.title,(x.dom||[]).join(" "),y.n,y.q,y.ans,y.r==="+"?"correct":y.r==="NR"?"no response":"incorrect",PLN(y.pl),y.ch,s.notes||""]))));
+ return rows.map(r=>r.map(q).join(",")).join("\n");
+}
+function download(name,text){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));a.download=name;document.body.appendChild(a);a.click();a.remove();return true}catch(e){return false}}
+
+/* ---------- From a PDF ---------- */
+let PD=null; /* {act, pdf, page, pages, canvas, mode, cur:{q,c:[],a}} */
+function pdfView(a){
+ tabs("activities");
+ PD={act:a?JSON.parse(JSON.stringify(a)):{id:"pdf-"+uid(),title:"",type:"crops",dir:"",std:"",dom:[],items:[]},pdf:PD&&!a?PD.pdf:null,page:1,pages:0,mode:"q",cur:{q:"",qr:null,c:[],cr:[],a:0,w:""}};
+ delete PD.act.src;
+ V().innerHTML=`<div class="sect"><h2>${a?"Edit PDF activity":"Make an activity from a PDF"}</h2><p>Draw boxes on your worksheet. made4u turns them into items, so every profile can change the number of choices, size, layout and how students answer.</p>
+ <div class="pdfw"><aside class="ctl" style="position:sticky">
+  <label><span style="font-weight:900">Title</span><input type="text" id="pd-title" value="${esc(PD.act.title)}" placeholder="Worksheet title"></label>
+  <label style="display:block;margin-top:8px"><span style="font-weight:900">Directions</span><input type="text" id="pd-dir" value="${esc(PD.act.dir||"")}" placeholder="Find the answer."></label>
+  <h2 style="margin-top:14px"><i>1</i>Open a PDF</h2>
+  <label class="btn alt fileb" style="display:inline-flex;align-items:center">Choose PDF<input type="file" accept="application/pdf" id="pd-file"></label>
+  <p class="note" id="pd-msg">Typed or scanned worksheets both work. Use PDFs you have the right to adapt for your students (check the seller's license for purchased resources).</p>
+  <h2><i>2</i>Make an item</h2>
+  <div class="steps" role="group" aria-label="What to draw">
+   <button class="step" data-pm="q" aria-pressed="true">Draw a box around the question</button>
+   <button class="step" data-pm="c" aria-pressed="false">Draw a box around each answer choice</button>
+  </div>
+  <div id="pd-cur"></div>
+  <label style="display:block;margin-top:8px"><span style="font-weight:900">Answer word (optional)</span><input type="text" id="pd-word" placeholder="For trace or write versions"></label>
+  <div class="row"><button class="btn" data-a="pdadd">Add this item</button><button class="btn gh sm" data-a="pdclear">Start this item over</button></div>
+  <h2 style="margin-top:16px"><i>3</i>Items (<span id="pd-n">0</span>)</h2>
+  <div class="itl" id="pd-items"></div>
+  <div class="row"><button class="btn pl" data-a="pdsave">Save activity</button><button class="btn gh" data-a="cancel">Cancel</button></div><p class="note" id="pd-smsg"></p>
+ </aside>
+ <section><div class="row" style="margin:0 0 8px"><button class="btn gh sm" data-a="pdprev">Previous page</button><span id="pd-pg" style="font-weight:900"></span><button class="btn gh sm" data-a="pdnext">Next page</button></div>
+ <div id="pd-stage-wrap"><div class="card empty">Choose a PDF to start. You can also add items from more than one PDF.</div></div></section></div></div>`;
+ drawCur();drawItems();if(PD.pdf)renderPage();
+}
+function pdMsg(t){const m=$("#pd-msg");if(m)m.textContent=t}
+async function openPdf(file){
+ if(!window.pdfjsLib){pdMsg("The PDF reader didn't load. Check your internet connection and reload.");return}
+ try{const buf=await file.arrayBuffer();PD.pdf=await pdfjsLib.getDocument({data:buf}).promise;PD.pages=PD.pdf.numPages;PD.page=1;if(!$("#pd-title").value)$("#pd-title").value=file.name.replace(/\.pdf$/i,"");pdMsg(`${PD.pages} page${PD.pages===1?"":"s"}. Draw a box around the first question.`);renderPage()}
+ catch(e){pdMsg("That PDF couldn't be opened. If it has a password, remove it and try again.")}
+}
+async function renderPage(){
+ const pg=await PD.pdf.getPage(PD.page),vp=pg.getViewport({scale:2});
+ const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;
+ await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+ PD.canvas=c;$("#pd-pg").textContent=`Page ${PD.page} of ${PD.pages}`;
+ const w=$("#pd-stage-wrap");w.innerHTML="";const st=document.createElement("div");st.className="stage";st.id="stage";st.appendChild(c);w.appendChild(st);drawRects();
+ let s=null,box=null;
+ st.onpointerdown=e=>{const r=c.getBoundingClientRect();s={x:e.clientX-r.left,y:e.clientY-r.top};box=document.createElement("div");box.className="rect "+(PD.mode==="c"?"c":"");st.appendChild(box);st.setPointerCapture(e.pointerId)};
+ st.onpointermove=e=>{if(!s)return;const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;Object.assign(box.style,{left:Math.min(x,s.x)+"px",top:Math.min(y,s.y)+"px",width:Math.abs(x-s.x)+"px",height:Math.abs(y-s.y)+"px"})};
+ st.onpointerup=e=>{if(!s)return;const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,k=c.width/r.width;const R={x:Math.min(x,s.x)*k,y:Math.min(y,s.y)*k,w:Math.abs(x-s.x)*k,h:Math.abs(y-s.y)*k};s=null;box.remove();if(R.w<12||R.h<12)return;addCrop(R)};
+}
+function crop(R){const M=1100,sc=Math.min(1,M/R.w),o=document.createElement("canvas");o.width=Math.round(R.w*sc);o.height=Math.round(R.h*sc);const x=o.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,o.width,o.height);x.drawImage(PD.canvas,R.x,R.y,R.w,R.h,0,0,o.width,o.height);return o.toDataURL("image/jpeg",.82)}
+function addCrop(R){const img=crop(R),C=PD.cur;const tagged=Object.assign({pg:PD.page},R);if(PD.mode==="q"){C.q=img;C.qr=tagged;setMode("c")}else{C.c.push(img);C.cr.push(tagged)}drawCur();drawRects()}
+function setMode(m){PD.mode=m;document.querySelectorAll("[data-pm]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pm===m))}
+function drawRects(){
+ const st=$("#stage");if(!st)return;st.querySelectorAll(".rect").forEach(x=>x.remove());const c=PD.canvas,k=c.getBoundingClientRect().width/c.width||1;
+ const add=(R,cls,label)=>{if(!R||R.pg!==PD.page)return;const d=document.createElement("div");d.className="rect "+cls;Object.assign(d.style,{left:R.x*k+"px",top:R.y*k+"px",width:R.w*k+"px",height:R.h*k+"px"});d.innerHTML=`<b>${label}</b>`;st.appendChild(d)};
+ add(PD.cur.qr,"","Question");PD.cur.cr.forEach((R,i)=>add(R,i===PD.cur.a?"ok":"c",i===PD.cur.a?"Correct":String.fromCharCode(65+i)));
+}
+function drawCur(){
+ const C=PD.cur,el=$("#pd-cur");if(!el)return;
+ el.innerHTML=`${C.q?`<div class="note" style="margin:0">Question:</div><div class="thumbs"><button type="button" aria-label="Question picture"><img src="${C.q}" alt=""></button></div>`:`<p class="note">No question box yet.</p>`}
+ ${C.c.length?`<div class="note" style="margin:8px 0 0">Choices. Tap the correct one:</div><div class="thumbs">${C.c.map((x,i)=>`<button type="button" data-pc="${i}" aria-pressed="${i===C.a}" aria-label="Choice ${String.fromCharCode(65+i)}${i===C.a?", correct":""}"><img src="${x}" alt=""></button>`).join("")}</div>`:`<p class="note">No choice boxes yet. Skip them if the item has no choices (students write or glue an answer).</p>`}`;
+}
+function drawItems(){
+ const el=$("#pd-items");if(!el)return;$("#pd-n").textContent=PD.act.items.length;
+ el.innerHTML=PD.act.items.map((it,i)=>`<div class="it"><img src="${it.q}" alt=""><span>${i+1}. ${(it.c||[]).length} choices${it.w?" · "+esc(it.w):""}</span><button class="btn gh sm" data-pdi="${i}" aria-label="Remove item ${i+1}">Remove</button></div>`).join("")||`<p class="empty">No items yet.</p>`;
+}
+
+/* ---------- picture mode ---------- */
+let PK="";
+function openPic(k){PK=k;$("#pik").textContent=k;$("#pimsg").textContent="This picture will show everywhere this word appears, in every version. Pictures stay on this device.";drawPrev();$("#pim").classList.add("on")}
+function drawPrev(){$("#piprev").innerHTML=PICS[PK]?`<img src="${PICS[PK]}" alt="">`:`<span class="empty">No picture yet</span>`}
+function loadPic(f){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=360,s=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);PICS[PK]=c.toDataURL("image/jpeg",.84);if(!store.set("pics",PICS)){delete PICS[PK];$("#pimsg").textContent="This device is out of picture space. Remove some pictures and try again."}drawPrev()};im.onerror=()=>{$("#pimsg").textContent="That file couldn't be opened as a picture."};im.src=r.result};r.readAsDataURL(f)}
+
+/* ---------- routing and events ---------- */
+function route(){
+ const h=location.hash.slice(1)||"print";
+ RUN=null;
+ if(h==="play")playView();else if(h==="sessions")sessionsView();else if(h.startsWith("s-")&&sesBy(h.slice(2)))sessionView(sesBy(h.slice(2)));else if(h==="activities")activitiesView();else if(h==="profiles")profilesView();else if(h==="help")helpView();else printView();
+ window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{
+ const pm=$("#pim");
+ if(e.target===pm){pm.classList.remove("on");drawPagesSafe();return}
+ if(S.pic&&!e.target.closest(".modal")){const k=e.target.closest(".page [data-k]");if(k){openPic(k.dataset.k);return}}
+ const t=e.target.closest("button");if(!t)return;
+ const d=t.dataset,a=d.a;
+ if(d.play){S.pa=d.play;save();location.hash="play";return}
+ if(d.work!==undefined){workView(sesBy(location.hash.slice(3)),+d.work);return}
+ if(d.cobj!==undefined){if(!t.classList.contains("on")){const n=document.querySelectorAll(".cobj.on").length+1;t.dataset.c=n;t.classList.add("on")}else{t.classList.remove("on");let k=0;document.querySelectorAll(".cobj.on").forEach(b=>b.dataset.c=++k)}return}
+ if(d.tile!==undefined){tileTap(t);return}
+ if(d.col){DR.color=d.col;DR.tool="pen";document.querySelectorAll("[data-col]").forEach(b=>b.setAttribute("aria-pressed",b===t));document.querySelectorAll("[data-tool]").forEach(b=>b.setAttribute("aria-pressed","false"));return}
+ if(d.tool){DR.tool=DR.tool===d.tool?"pen":d.tool;document.querySelectorAll("[data-tool]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tool===DR.tool));return}
+ if(d.run!==undefined){const s=d.ses?sesBy(d.ses):sesBy(location.hash.slice(3));if(s)runAct(s,+d.run);return}
+ if(d.ro!==undefined){if(RUN&&!RUN.locked){const x=RUN.o[+d.ro];answer(x.ok,x.t||(x.img?"picture "+(+d.ro+1):""),t)}return}
+ if(d.rman){runRecord(d.rman,"");return}
+ if(d.rpl){if(RUN){RUN.pl=d.rpl;document.querySelectorAll("[data-rpl]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.rpl===d.rpl))}return}
+ if(d.paper!==undefined){paperView(sesBy(location.hash.slice(3)),+d.paper);return}
+ if(d.rmact!==undefined){const s=sesBy(location.hash.slice(3));if(t.dataset.sure){s.acts.splice(+d.rmact,1);saveSes();sessionView(s)}else{t.dataset.sure=1;t.textContent="Tap again"}return}
+ if(d.pm){setMode(d.pm);return}
+ if(d.pc!==undefined){PD.cur.a=+d.pc;drawCur();drawRects();return}
+ if(d.pdi!==undefined){PD.act.items.splice(+d.pdi,1);drawItems();return}
+ if(d.pedit2){pdfView(PDFA.find(x=>x.id===d.pedit2));return}
+ if(d.pdel2){if(t.dataset.sure){idbDel(d.pdel2).finally(()=>{PDFA=PDFA.filter(x=>x.id!==d.pdel2);activitiesView()})}else{t.dataset.sure=1;t.textContent="Tap again to delete"}return}
+ if(d.f){const f=S.filt||[];S.filt=f.includes(d.f)?f.filter(x=>x!==d.f):f.concat(d.f);save();activitiesView();return}
+ if(d.use){S.act=d.use;save();location.hash="print";return}
+ if(d.dup){const s=actBy(d.dup);const c=JSON.parse(JSON.stringify(s));c.id="my-"+uid();c.title=s.title+" (my copy)";delete c.src;editView(c);return}
+ if(d.edit){editView(MY.find(x=>x.id===d.edit));return}
+ if(d.del){if(t.dataset.sure){MY=MY.filter(x=>x.id!==d.del);store.set("acts",MY);activitiesView()}else{t.dataset.sure=1;t.textContent="Tap again to delete"}return}
+ if(d.dom){ED.dom=ED.dom||[];ED.dom=ED.dom.includes(d.dom)?ED.dom.filter(x=>x!==d.dom):ED.dom.concat(d.dom);t.setAttribute("aria-pressed",ED.dom.includes(d.dom));return}
+ if(d.pdup){const p=profBy(d.pdup);profEdit(Object.assign({},p,{_copy:true,src:p.src==="preset"?"profile":p.src}),p.src==="student"?"student":"profile");return}
+ if(d.pedit){profEdit(profBy(d.pedit));return}
+ if(d.pdel){if(t.dataset.sure){PROF=PROF.filter(x=>x.id!==d.pdel);S.sel=S.sel.filter(x=>x!==d.pdel);save();store.set("profiles",PROF);profilesView()}else{t.dataset.sure=1;t.textContent="Tap again to delete"}return}
+ if(d.mk){PE.mark=d.mk;document.querySelectorAll("[data-mk]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mk===d.mk));return}
+ if(a==="print"){try{window.print()}catch(err){$("#pmsg").textContent="Printing is blocked in this preview. Open made4u from its GitHub link to print."}}
+ else if(a==="shuffle"){S.seed=(S.seed||1)+1;save();drawPages()}
+ else if(a==="newact")editView(null);
+ else if(a==="playnow"){S.pa=S.act;save();location.hash="play"}
+ else if(a==="playgo"){S.pa=$("#pa").value;S.pp=$("#pp").value;S.pstu=$("#pstu").checked;save();const a2=actBy(S.pa);if(a2.type==="pages")drawPlay(a2,null);else startPlay({a:a2,P:profBy(S.pp),s:null,stu:S.pstu})}
+ else if(a==="playagain"){if(LAST)startPlay({a:LAST.a,P:LAST.P,s:null,stu:LAST.stu})}
+ else if(a==="savetoday"){if(LAST){const s=todaySession($("#savestu").value);let x=s.acts.find(y=>y.id===LAST.a.id);if(!x){x={id:LAST.a.id,title:LAST.a.title,dom:LAST.a.dom||[],items:[]};s.acts.push(x)}x.items=LAST.res;x.when=new Date().toISOString();saveSes();$("#stmsg").innerHTML=`Saved to <a href="#s-${esc(s.id)}">${esc(s.sname)}'s session for today</a>.`;t.disabled=true}}
+ else if(a==="workday"){const s=todaySession($("#savestu").value);saveWork(s,DR.out,null)}
+ else if(a==="newpages")pagesNew();
+ else if(a==="pickanother"){RUN=null;if(location.hash==="#play")playView();else location.hash="play"}
+ else if(a==="typecheck"){const v=$("#typed").value.trim().toLowerCase(),it=RUN.items[RUN.k];answer(v===it.a.t.toLowerCase(),v,null);if(v!==it.a.t.toLowerCase()&&RUN.retry){$("#typed").value="";$("#typed").focus()}}
+ else if(a==="tileundo"){const T=RUN&&RUN.tiles;if(T&&T.got.length&&!RUN.locked){const b=T.got.pop();b.disabled=false;$("#slot"+T.got.length).textContent=""}}
+ else if(a==="dundo"){DR.strokes[DR.pg].pop();redrawStrokes()}
+ else if(a==="dclear"){if(t.dataset.sure){DR.strokes[DR.pg]=[];redrawStrokes();delete t.dataset.sure;t.textContent="Clear page"}else{t.dataset.sure=1;t.textContent="Tap again to clear"}}
+ else if(a==="dprev"){if(DR.pg>0){DR.pg--;drawPage()}}
+ else if(a==="dnext"){if(DR.pg<DR.a.pages.length-1){DR.pg++;drawPage()}}
+ else if(a==="ddone")drawDone();
+ else if(a==="rskip"){if(RUN&&!RUN.locked)runNext()}
+ else if(a==="rstop"){if(RUN){const s=RUN.s;if(s){const x=s.acts[RUN.ai];if(RUN.res.length){x.items=RUN.res;saveSes()}RUN=null;sessionView(s)}else{RUN=null;if(location.hash==="#play")playView();else location.hash="play"}}}
+ else if(a==="papsave"){const {s,ai}=PAP,x=s.acts[ai],a2=actBy(x.id),N=norm(a2);x.items=N.items.map((it,k)=>({n:k+1,q:it.p||(it.word?"Write "+it.a.t:it.cnt?"How many? ("+it.cnt.n+")":"Item "+(k+1)),ans:it.a.t||"(picture)",r:$(`[data-pr="${k}"]`).value,pl:$(`[data-pp="${k}"]`).value,ch:"paper"})).filter(y=>y.r);x.when=new Date().toISOString();saveSes();sessionView(s)}
+ else if(a==="packet")packetView(sesBy(location.hash.slice(3)));
+ else if(a==="report")reportView(sesBy(location.hash.slice(3)));
+ else if(a==="csv1")copy(csv([sesBy(location.hash.slice(3))]),t);
+ else if(a==="dl1"){const s=sesBy(location.hash.slice(3));if(!download(`made4u ${s.sname} ${s.date}.csv`,csv([s])))$("#smsg").textContent="Downloads are blocked here. Use Copy scores as CSV instead."}
+ else if(a==="csvall")copy(csv(SES.filter(s=>!S.sf||s.sid===S.sf)),t);
+ else if(a==="progress")progressView(S.sf);
+ else if(a==="sdel"){if(t.dataset.sure){SES=SES.filter(s=>s.id!==location.hash.slice(3));saveSes();location.hash="sessions"}else{t.dataset.sure=1;t.textContent="Tap again to delete"}}
+ else if(a==="newpdf"){PD=null;pdfView(null)}
+ else if(a==="pdprev"){if(PD.pdf&&PD.page>1){PD.page--;renderPage()}}
+ else if(a==="pdnext"){if(PD.pdf&&PD.page<PD.pages){PD.page++;renderPage()}}
+ else if(a==="pdclear"){PD.cur={q:"",qr:null,c:[],cr:[],a:0,w:""};$("#pd-word").value="";setMode("q");drawCur();drawRects()}
+ else if(a==="pdadd"){const C=PD.cur;if(!C.q){pdMsg("Draw a box around the question first.");return}if(C.c.length===1){pdMsg("Add at least 2 choices, or start over and skip choices.");return}PD.act.items.push({q:C.q,c:C.c,a:C.c.length?Math.min(C.a,C.c.length-1):0,w:$("#pd-word").value.trim()});PD.cur={q:"",qr:null,c:[],cr:[],a:0,w:""};$("#pd-word").value="";setMode("q");drawCur();drawRects();drawItems();pdMsg(`Item ${PD.act.items.length} added. Draw a box around the next question.`)}
+ else if(a==="pdsave"){const A=PD.act;A.title=$("#pd-title").value.trim();A.dir=$("#pd-dir").value.trim()||"Find the answer.";const m=$("#pd-smsg");if(!A.title){m.textContent="Add a title.";return}if(!A.items.length){m.textContent="Add at least one item.";return}idbPut(A).then(()=>{PDFA=PDFA.filter(x=>x.id!==A.id);PDFA.push(A);S.act=A.id;save();PD=null;location.hash="print"},()=>{m.textContent="This device couldn't save it. Free up some browser storage and try again."})}
+ else if(a==="cancel")activitiesView();
+ else if(a==="expacts")copy(JSON.stringify({made4u:"activities",acts:MY}),t);
+ else if(a==="impshow"){$("#imp").innerHTML=`<textarea id="impt" placeholder="Paste a made4u activities backup"></textarea><div class="row"><button class="btn" data-a="impacts">Restore activities</button></div><p class="note" id="impmsg"></p>`}
+ else if(a==="impacts"){try{const o=JSON.parse($("#impt").value);const L=o.acts||o;if(!Array.isArray(L))throw 0;L.forEach(x=>{if(x&&x.id&&x.type){MY=MY.filter(y=>y.id!==x.id);MY.push(x)}});store.set("acts",MY);activitiesView()}catch(err){$("#impmsg").textContent="That backup couldn't be read. Copy it again and paste the whole thing."}}
+ else if(a==="newprof")profEdit(null,"profile");
+ else if(a==="newstu")profEdit(null,"student");
+ else if(a==="pcancel")profilesView();
+ else if(a==="absave"){const n=$("#abname").value.trim();if(!n){$("#abmsg").textContent="Add the student's initials first.";return}const {p}=suggest();const used=profs().map(x=>x.mark);p.id="s-"+uid();p.src="student";p.name=n;p.mark=MARKS.find(m=>!used.includes(m))||"✿";PROF.push(p);store.set("profiles",PROF);S.sel.push(p.id);save();profilesView();$("#abmsg").textContent=`Saved ${n}. It's ticked on the Print tab.`}
+ else if(a==="piclose"){pm.classList.remove("on");drawPagesSafe()}
+ else if(a==="pirm"){delete PICS[PK];store.set("pics",PICS);drawPrev()}
+ else if(a==="expall")copy(JSON.stringify({made4u:"all",acts:MY,profiles:PROF,pics:PICS,sessions:SES}),t);
+ else if(a==="impall"){try{const o=JSON.parse($("#impall").value);if(o.acts){MY=o.acts;store.set("acts",MY)}if(o.profiles){PROF=o.profiles;store.set("profiles",PROF)}if(o.pics){PICS=Object.assign(PICS,o.pics);store.set("pics",PICS)}if(o.sessions){SES=o.sessions;store.set("sessions",SES)}$("#allmsg").textContent="Restored."}catch(err){$("#allmsg").textContent="That backup couldn't be read. Copy it again and paste the whole thing."}}
+});
+function drawPagesSafe(){if($("#pages"))drawPages()}
+document.addEventListener("change",e=>{
+ const t=e.target;
+ if(t.id==="sfilt"){S.sf=t.value;save();sessionsView();return}
+ if(t.id==="addact"&&t.value){const s=sesBy(location.hash.slice(3)),a=actBy(t.value);s.acts.push({id:a.id,title:a.title,dom:a.dom||[],items:[]});saveSes();sessionView(s);return}
+ if(t.id==="act"){S.act=t.value;S.limit=0;save();printView();return}
+ if(t.dataset.sel){S.sel=t.checked?S.sel.concat(t.dataset.sel):S.sel.filter(x=>x!==t.dataset.sel);const order=profs().map(p=>p.id);S.sel.sort((a,b)=>order.indexOf(a)-order.indexOf(b));save();printView();return}
+ if(t.id==="key"){S.key=t.checked;save();drawPages();return}
+ if(t.id==="mark"){S.mark=t.value;save();drawPages();return}
+ if(t.id==="limit"){S.limit=+t.value;save();drawPages();return}
+ if(t.id==="picm"){S.pic=t.checked;save();printView();return}
+ if(t.id==="e-type"){ED.type=t.value;$("#fmt").innerHTML=FMT[ED.type];$("#catw").hidden=ED.type!=="sort";return}
+ if(t.dataset.abf){S.abf=Object.assign({},S.abf,{[t.dataset.abf]:t.checked});save();drawSugg();return}
+ if(t.id==="pifile"&&t.files[0]){loadPic(t.files[0]);t.value="";return}
+ if(t.id==="pg-file"&&t.files[0]){pagesMake(t.files[0]);t.value="";return}
+ if(t.id==="dsize"){DR.size=+t.value;return}
+ if(t.id==="pd-file"&&t.files[0]){openPdf(t.files[0]);t.value="";return}
+});
+document.addEventListener("input",e=>{
+ const t=e.target;
+ if(t.id==="q"){S.q=t.value;save();const pos=t.selectionStart;activitiesView();const q=$("#q");q.focus();q.setSelectionRange(pos,pos);return}
+ if(t.id==="snotes"){const s=sesBy(location.hash.slice(3));if(s){s.notes=t.value;saveSes()}return}
+ if(t.dataset.ab){S.ab=Object.assign({},S.ab,{[t.dataset.ab]:t.value});save();drawSugg()}
+});
+document.addEventListener("submit",e=>{
+ e.preventDefault();
+ if(e.target.id==="nsf"){const sid=$("#ns-s").value,P=profBy(sid),ids=[...document.querySelectorAll("[data-na]:checked")].map(x=>x.dataset.na);if(!ids.length){$("#nsmsg").textContent="Pick at least one activity.";return}const s={id:uid(),sid,sname:P?P.name:"Student",date:$("#ns-d").value||today(),acts:ids.map(id=>{const a=actBy(id);return {id,title:a.title,dom:a.dom||[],items:[]}}),notes:""};SES.push(s);saveSes();location.hash="s-"+s.id;return}
+ if(e.target.id==="edf"){
+  ED.title=$("#e-title").value.trim();ED.type=$("#e-type").value;ED.dir=$("#e-dir").value.trim();ED.std=$("#e-std").value.trim();
+  ED.cats=$("#e-cats").value.split(",").map(s=>s.trim()).filter(Boolean);ED.items=fromLines(ED.type,$("#e-items").value);delete ED.src;
+  const msg=$("#emsg");
+  if(!ED.title){msg.textContent="Add a title.";return}
+  if(ED.items.length<2){msg.textContent="Add at least 2 items in the format shown above.";return}
+  if(ED.type==="sort"&&ED.cats.length<2){msg.textContent="Add at least 2 groups for sorting.";return}
+  if(ED.type!=="sort")delete ED.cats;
+  MY=MY.filter(x=>x.id!==ED.id);MY.push(ED);if(!store.set("acts",MY)){msg.textContent="This device is out of space. Remove some pictures or activities.";return}
+  S.act=ED.id;save();location.hash="print";
+ }
+ if(e.target.id==="pf"){
+  PE.name=$("#p-name").value.trim()||"Profile";PE.src=$("#p-src").value;const c=$("#p-choices").value;PE.choices=isNaN(+c)?c:+c;PE.show=$("#p-show").value;PE.resp=$("#p-resp").value;PE.font=$("#p-font").value;PE.per=+$("#p-per").value;
+  document.querySelectorAll("[data-pfl]").forEach(x=>PE[x.dataset.pfl]=x.checked);delete PE._copy;
+  PROF=PROF.filter(x=>x.id!==PE.id);PROF.push(PE);store.set("profiles",PROF);if(!S.sel.includes(PE.id)){S.sel.push(PE.id);save()}profilesView();
+ }
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="typed"){e.preventDefault();const b=document.querySelector('[data-a="typecheck"]');if(b)b.click();return}if(e.key==="Escape"&&$("#pim").classList.contains("on")){$("#pim").classList.remove("on");drawPagesSafe()}});
+window.addEventListener("hashchange",route);
+window.addEventListener("resize",()=>{if(PD&&$("#stage"))drawRects()});
+idbAll().then(L=>{PDFA=L||[];route()});
+}
+</script>
+<!-- Teacher Dash: back button (added when this hub was copied into Teacher Dash) -->
+<a href="../../index.html#tools" id="td-back" style="position:fixed;left:12px;bottom:12px;z-index:9999;background:#5b3c88;color:#fff;font:900 14px/1 Nunito,system-ui,sans-serif;text-decoration:none;padding:10px 14px;border:3px solid #1d1626;border-radius:12px;box-shadow:3px 3px 0 #1d1626">&#8592; Teacher Dash</a>
+<style>@media print{#td-back{display:none!important}}</style>
+</body>
+</html>

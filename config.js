@@ -1,0 +1,90 @@
+/* =====================================================================
+   TEACHER DASH SETTINGS
+   This is the only file you need to change to make Teacher Dash yours.
+
+   How to edit it on GitHub:
+     1. Click config.js in your repository, then the pencil (Edit) button.
+     2. Change the words between the "quote marks". Keep the quote marks
+        and the commas at the ends of lines.
+     3. Click "Commit changes". Your site updates in about a minute.
+
+   Easier option: open your Teacher Dash, go to the "Set up" tab, fill in
+   the boxes, and click "Download my config.js". Then upload that file to
+   your repository (Add file > Upload files) to replace this one.
+   ===================================================================== */
+
+window.TEACHER_DASH = {
+
+  /* ---------- About you ---------- */
+  teacherName: "Ms. P",                  // how the greeting says your name
+  school: "Your School Name",
+  room: "Room 101",
+  tagline: "Everything for my classroom in one place.",
+  accentColor: "#5b3c88",                // header color (any color code)
+
+  /* ---------- Your daily schedule (shows on the Today tab) ----------
+     Use 24-hour times "HH:MM" so the dash can highlight what's happening now. */
+  schedule: [
+    { start: "08:00", end: "08:30", what: "Morning meeting" },
+    { start: "08:30", end: "09:15", what: "Reading centers" },
+    { start: "09:15", end: "10:00", what: "Math" },
+    { start: "10:00", end: "10:20", what: "Sensory break" },
+    { start: "10:20", end: "11:00", what: "Social skills (PATHS)" },
+    { start: "11:00", end: "11:45", what: "Lunch and recess" },
+    { start: "11:45", end: "12:30", what: "Life skills" },
+    { start: "12:30", end: "13:15", what: "Specials" },
+    { start: "13:15", end: "14:00", what: "Independent work and IEP data" },
+    { start: "14:00", end: "14:30", what: "Pack up and dismissal" }
+  ],
+
+  /* ---------- Your tools (the hubs folder) ----------
+     "areas" are ABLLS-R area letters the tool helps with. The Find tab uses
+     them (and the "keywords") to match tools to a student's needs.
+     Set show: false to hide a tool you don't use. */
+  tools: [
+    { name: "made4u", emoji: "🖨️", url: "hubs/made4u/index.html", show: true,
+      about: "One activity in, every learner's version out. Print or play adapted worksheets by profile.",
+      areas: ["B","C","G","Q","R","S","T","Z"], keywords: "worksheet print adapt colors shapes counting matching sorting letters words play" },
+    { name: "IEP Goal Bank", emoji: "🎯", url: "hubs/iep-goal-bank/index.html", show: true,
+      about: "Search, individualize and print IEP goals and objectives, with ABLLS-R levels and student scores.",
+      areas: ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","Q","R","S","T","U","V","W","X","Y","Z"], keywords: "iep goal objective baseline ablls present levels" },
+    { name: "PATHS Extended", emoji: "🌈", url: "hubs/paths-extended/index.html", show: true,
+      about: "Games, Stand or Sit, worksheets and cue cards for PATHS Units 1 to 10.",
+      areas: ["L","K","M","A"], keywords: "social emotional feelings sel paths calm friendship problem solving" },
+    { name: "Brain Games", emoji: "🧠", url: "hubs/brain-games/index.html", show: true,
+      about: "Relaxed and Regulated games for kids and for staff training.",
+      areas: ["A","L","M","Y"], keywords: "regulation calm brain break sensory staff pd movement" },
+    { name: "Resource Directory", emoji: "📚", url: "hubs/resources/index.html", show: true,
+      about: "Searchable library of guides, worksheets, videos and templates from a Google Sheet.",
+      areas: [], keywords: "resources library guides videos templates" }
+  ],
+
+  /* ---------- Your Resource Directory sheet ----------
+     In Google Sheets: File > Share > Publish to web > pick the sheet > CSV > Publish.
+     Paste the link here. The sheet needs columns: Name, Type, Topic, Description, Link.
+     Leave it as "" if you don't have one yet. */
+  resourceSheetCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRWAN8pMFvdNAFxWKD5jm4_1O98BDQC3XtYhKVGCE6N7AihJ3ehU9wxQTywTR7OsvJMuYbWAuohE7rT/pub?output=csv",
+
+  /* ---------- School links (the Links tab) ----------
+     Add as many groups and links as you like. "areas" and "keywords" are
+     optional; add them if you want a link to show up on the Find tab. */
+  linkGroups: [
+    { title: "School", links: [
+      { name: "School website", url: "https://example.com", emoji: "🏫" },
+      { name: "Staff calendar", url: "https://calendar.google.com", emoji: "📅" },
+      { name: "Attendance", url: "https://example.com", emoji: "✅" }
+    ]},
+    { title: "Planning and data", links: [
+      { name: "Google Drive", url: "https://drive.google.com", emoji: "📁" },
+      { name: "Lesson plans", url: "https://docs.google.com", emoji: "📝" },
+      { name: "IEP data sheets", url: "https://sheets.google.com", emoji: "📊", keywords: "data iep tracking" }
+    ]},
+    { title: "For students", links: [
+      { name: "Visual timer", url: "https://www.online-stopwatch.com/", emoji: "⏱️", areas: ["N","M"], keywords: "timer transitions" },
+      { name: "Read-aloud stories", url: "https://www.storylineonline.net/", emoji: "📖", areas: ["Q","C"], keywords: "reading listening stories" }
+    ]}
+  ],
+
+  /* Which items show as big buttons on the Today tab (tool or link names). */
+  pinned: ["made4u", "IEP Goal Bank", "PATHS Extended", "Brain Games", "Resource Directory", "Google Drive"]
+};
