@@ -1,16 +1,20 @@
 /* MY TEACHER DASH SETTINGS (cap136)
-   Made with Teacher Dash on 12/5/2026.
+   Made with Teacher Dash on 12/6/2026.
    Only the site at cap136.github.io reads this file. Teacher Dash writes it for you
    when you connect GitHub (Settings → Make your changes permanent), or you can upload it
    into the settings folder of your repository. */
 
 window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
+  "title1": "Teacher",
+  "title2": "Dash",
+  "logo": "",
   "teacherName": "Ms. Britany",
   "school": "The Acatamy",
   "room": "Room 101",
   "tagline": "Everything for my classroom in one place.",
   "accentColor": "#f7e0ff",
   "headerTextColor": "",
+  "titleColor": "",
   "textColor": "",
   "schedule": [
     {
@@ -344,6 +348,9 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
     "Calm Tools Library",
     "Visual Tools",
     "Lesson Planner",
-    "I.S. Dash"
+    "I.S. Dash",
+    "Lesson plans",
+    "IEP data sheets",
+    "Read-aloud stories"
   ]
 });
