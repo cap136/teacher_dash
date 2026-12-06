@@ -148,6 +148,11 @@ label>span{display:block;font-weight:900;font-size:14px;margin-bottom:2px}
 .hn-card .sign{margin-top:12px;font-weight:800}
 .hist{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:2px dashed var(--soft)}
 #printArea{display:none}
+.pubbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:400;display:flex;gap:10px;align-items:center;background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:14px;box-shadow:4px 4px 0 var(--line);padding:8px 10px 8px 14px;font-weight:800;max-width:calc(100% - 24px);width:max-content}
+.pubbar .x{min-height:30px}
+@media(max-width:700px){.pubbar{flex-wrap:wrap;width:auto}}
+.pubbar[hidden]{display:none}
+
 .home{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 .home .wide{grid-column:1/-1}
 @media(max-width:900px){.home{grid-template-columns:1fr}}
@@ -202,6 +207,52 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const store={get(k,d){try{const v=localStorage.getItem("td:"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("td:"+k,JSON.stringify(v))}catch(e){}}};
 /* Other hubs keep their data in this same browser; Teacher Dash can hand students to them. */
 const ext={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ============ Publishing settings to GitHub ============
+   Changes (settings, schedule, dash layout) save on this device first.
+   If you connect GitHub once (Settings → Publish), they are written into config.js in your
+   repository for you, so every device gets them. Students and home notes are NEVER published.
+   The key is kept only in this browser. */
+const GH={
+ repo(){return store.get("ghRepo","")||guessRepo()},
+ token(){return store.get("ghToken","")},
+ on(){return !!(this.token()&&this.repo())},
+ auto(){return store.get("ghAuto",true)},
+ api(path,opt={}){return fetch("https://api.github.com/repos/"+this.repo()+path,{...opt,headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+this.token(),...(opt.headers||{})}})},
+ b64(t){return btoa(unescape(encodeURIComponent(t)))},
+ async publish(){
+  if(!this.on())throw new Error("Not connected to GitHub yet.");
+  const c=Object.assign({},FILE_CFG,store.get("cfg",{}));
+  const text=configFile(c);
+  const cur=await this.api("/contents/config.js");
+  if(cur.status===401)throw new Error("GitHub didn't accept the key. It may have expired: make a new one in Settings → Publish.");
+  if(cur.status===404)throw new Error("Couldn't find "+this.repo()+". Check the repository name, and that the key has access to it.");
+  const j=await cur.json();
+  const r=await this.api("/contents/config.js",{method:"PUT",body:JSON.stringify({message:"Update settings from Teacher Dash",content:this.b64(text),sha:j.sha})});
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(r.status===403?"The key can read but not write. Give it Contents: Read and write.":(e.message||"GitHub said no ("+r.status+")."))}
+  store.set("dirty",false);store.set("lastPub",Date.now());return true;
+ }
+};
+let pubTimer=null;
+function changed(){
+ store.set("dirty",true);
+ if(GH.on()&&GH.auto()){clearTimeout(pubTimer);pubTimer=setTimeout(()=>GH.publish().then(()=>pubBanner("ok")).catch(e=>pubBanner("err",e.message)),1500);pubBanner("busy")}
+ else pubBanner();
+}
+function pubBanner(state,msg){
+ let el=$("#pubBar");
+ if(!el){el=document.createElement("div");el.id="pubBar";el.className="pubbar noprint";document.body.appendChild(el)}
+ if(state==="busy"){el.innerHTML=`<span>⏳ Publishing your changes…</span>`;el.hidden=false;return}
+ if(state==="ok"){el.innerHTML=`<span>✅ Published. Every device will show your changes in about a minute.</span><button class="x" data-pubx aria-label="Close">✕</button>`;el.hidden=false;setTimeout(()=>{if(!store.get("dirty",false))el.hidden=true},6000);return}
+ if(state==="err"){el.innerHTML=`<span>⚠️ Couldn't publish: ${esc(msg)}</span><a class="btn gh sm" href="#setup" data-pubgo>Fix it</a><button class="x" data-pubx aria-label="Close">✕</button>`;el.hidden=false;return}
+ if(!store.get("dirty",false)){el.hidden=true;return}
+ el.innerHTML=`<span>💾 Your changes are saved on <b>this computer only</b>.</span>${GH.on()?`<button class="btn alt sm" data-pubnow>Publish now</button>`:`<a class="btn alt sm" href="#setup" data-pubgo>Make them permanent</a>`}<button class="x" data-pubx aria-label="Hide">✕</button>`;el.hidden=false;
+}
+document.addEventListener("click",e=>{
+ if(e.target.closest("[data-pubx]")){$("#pubBar").hidden=true}
+ else if(e.target.closest("[data-pubnow]")){pubBanner("busy");GH.publish().then(()=>pubBanner("ok")).catch(er=>pubBanner("err",er.message))}
+ else if(e.target.closest("[data-pubgo]")){setTimeout(()=>document.getElementById("pubCard")?.scrollIntoView({behavior:"smooth"}),150)}
+});
 
 /* ============ Settings: config.js, plus any changes saved on this device from the Settings tab ============ */
 const FILE_CFG=window.TEACHER_DASH||{};
@@ -269,7 +320,7 @@ const CARDS={
 const HOME_DEF=[{type:"apps",wide:true},{type:"nownext",wide:true},{type:"schedule"},{type:"screens"},{type:"homenotes"},{type:"todo"},{type:"sticky"}];
 function homeCards(){let H=store.get("home",null)||CFG.home||HOME_DEF;H=H.filter(c=>CARDS[c.type]).map(c=>({id:c.id||uid(),type:c.type,wide:c.wide??!!CARDS[c.type].wide,opt:c.opt||{}}));return H}
 let HOME=homeCards();
-const saveHome=()=>store.set("home",HOME);
+const saveHome=()=>{store.set("home",HOME);changed()};
 function todayView(){
  const d=new Date(),hr=d.getHours();const hi=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
  V().innerHTML=`<div class="sect">
@@ -332,7 +383,7 @@ function openCustomize(){
     <button class="btn gh sm" data-wd="${i}" title="Width">${c.wide?"⬌ Wide":"◧ Half"}</button><button class="x" data-rm="${i}" aria-label="Remove">✕</button></li>`}).join("")||`<li class="note">Nothing on your dash yet.</li>`}</ol>
    <h3 style="margin-top:18px">Add to your dash</h3><div class="addgrid">${Object.entries(CARDS).filter(([k,v])=>v.multi||!on.has(k)).map(([k,v])=>`<button class="addc" data-add="${k}"><span>${v.e}</span><b>${v.n}</b><small>${esc(v.d)}</small></button>`).join("")}</div>
    <div class="row" style="margin-top:18px"><button class="btn gh sm" data-reset>Start over with the starter dash</button></div>
-   <p class="note">Saved on this computer. To keep this layout on every device, go to Settings and click Download my config.js.</p>
+   <p class="note">${GH.on()?"Your layout publishes to every device by itself.":"Saves on this computer. To keep it on every device, see Settings → Make your changes permanent."}</p>
    <p class="note">Which apps show as big buttons? Pick them in <a href="#setup" data-close>Settings → Big buttons</a>.</p>`;
  };
  back.querySelector(".db").addEventListener("click",e=>{
@@ -358,13 +409,13 @@ function drawSchedCard(){
   <div id="cSched"></div>
   <div class="row"><button class="btn gh sm" id="schAdd">+ Add activity</button><button class="btn pl sm" id="schAuto">✨ Add pictures for me</button></div>
   <div class="row"><button class="btn" id="schSave">Save</button><button class="btn gh" id="schCancel">Cancel</button></div><p class="note toast" id="schMsg"></p>
-  <p class="note">Saves on this computer. To keep it for every device, go to Settings and click Download my config.js.</p>`;
+  <p class="note">${GH.on()?"Saving also publishes it to every device.":"Saves on this computer. To keep it on every device, see Settings → Make your changes permanent."}</p>`;
  drawSchedEditor();
  $("#schAdd").onclick=()=>{readSchedRows();const last=SCH[SCH.length-1];SCH.push({start:last?.end||"08:00",end:"",what:"",pic:""});drawSchedEditor();const r=document.querySelectorAll("#cSched .sW");r[r.length-1]?.focus()};
  $("#schAuto").onclick=async()=>{readSchedRows();const todo=SCH.filter(x=>x.what&&!x.pic);if(!todo.length){$("#schMsg").textContent="Every activity already has a picture.";return}let n=0;for(const x of todo){$("#schMsg").textContent=`Finding pictures… ${++n} of ${todo.length}`;x.pic=await TDPics.autoFind(x.what)}drawSchedEditor();const miss=todo.filter(x=>!x.pic).length;$("#schMsg").textContent=`Added ${todo.length-miss} picture${todo.length-miss===1?"":"s"}${miss?`. ${miss} still need one: tap their box`:""}. Click Save to keep them.`};
  $("#schCancel").onclick=()=>{schEdit=false;drawSchedCard()};
  $("#schSave").onclick=()=>{readSchedRows();const sched=SCH.filter(x=>x.what).map(x=>{const o={start:x.start,end:x.end,what:x.what};if(x.pic)o.pic=x.pic;return o}).sort((a,b)=>(toMin(a.start)??9999)-(toMin(b.start)??9999));
-  const saved=store.get("cfg",{});saved.schedule=sched;store.set("cfg",saved);CFG.schedule=sched;schEdit=false;drawSchedCard()};
+  const saved=store.get("cfg",{});saved.schedule=sched;store.set("cfg",saved);CFG.schedule=sched;schEdit=false;drawSchedCard();changed()};
 }
 function drawSched(){
  const el=$("#sched");if(!el)return;const n=hm(new Date());
@@ -609,10 +660,10 @@ function setupView(){
    <label><span>Sign-off (last line of each note)</span><input type="text" id="hnS" value="${esc(hnCfg().signOff||"")}" placeholder="${esc(hnSign())}"></label>
    <label><span>Button to another home notes app (link, optional)</span><input type="url" id="hnU" value="${esc(hnCfg().appUrl||"")}" placeholder="https://..."></label>
   </div>
-  <div class="row" style="margin-top:16px"><button class="btn" id="cSave">Save on this computer</button><button class="btn alt" id="cDl">Download my config.js</button><button class="btn gh" id="cReset">Undo my changes</button></div>
+  <div class="row" style="margin-top:16px"><button class="btn" id="cSave">Save</button><button class="btn gh" id="cReset">Undo my changes</button></div>
   <p class="note toast" id="cMsg"></p>
-  <p class="note">"Save on this computer" shows your changes right away, only here. "Download my config.js" makes them permanent: upload it to your repository (Add file → Upload files → Commit changes) and every device gets them.</p>
  </div></div>
+ <div class="card" id="pubCard" style="margin-top:16px"></div>
  <div class="card" style="margin-top:16px"><h3>Back up everything</h3><p class="note" style="margin-top:0">Students, home notes, to-dos, sticky note, Screens and settings saved on this computer.</p>
   <div class="row"><button class="btn gh" id="bkDl">Download a backup</button><label class="btn gh" style="cursor:pointer">Restore a backup<input type="file" id="bkUp" accept=".json,application/json" hidden></label></div><p class="note toast" id="bkMsg"></p></div>
  <details class="card" style="margin-top:16px"><summary style="cursor:pointer;font:600 20px Fredoka,Nunito,sans-serif">Make a new copy of Teacher Dash (for you or another teacher)</summary><ol class="steps">
@@ -621,15 +672,15 @@ function setupView(){
   <li>Name it <span class="mono">teacher-dash</span>, choose <b>Public</b>, and click <b>Create repository</b>.</li>
   <li>In your new repository click <b>Settings</b>, then <b>Pages</b> on the left. Under "Branch" choose <b>main</b> and <b>/ (root)</b>, then <b>Save</b>.</li>
   <li>Wait about a minute and refresh. GitHub shows your web address, like <span class="mono">yourname.github.io/teacher-dash</span>. Bookmark it!</li>
-  <li>Make it yours: fill in Settings above, click <b>Download my config.js</b>, then in your repository click <b>Add file → Upload files</b>, drop the file in, and click <b>Commit changes</b>.</li>
+  <li>Make it yours: fill in Settings above and click <b>Save</b>, then follow <b>Make your changes permanent</b> (connect once, or upload the file)</li>
  </ol>
  <p class="note">Your students, home notes, to-dos and sticky note stay in your own browser. They are never uploaded to GitHub. Use Back up above to move them to another computer.</p></details>
  </div>`;
  drawLinkEditor();drawPins();
  document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");drawPins()});
  $("#addGroup").onclick=()=>{const G=readLinks();G.push({title:"New group",links:[{name:"",url:"",emoji:"🔗"}]});drawLinkEditor(G)};
- $("#cSave").onclick=()=>{const c=readSetup();store.set("cfg",c);CFG=Object.assign({},FILE_CFG,c);header();$("#cMsg").textContent="Saved on this computer. Check the Today tab."};
- $("#cDl").onclick=()=>{const c=Object.assign({},FILE_CFG,readSetup());download("config.js",configFile(c),"text/javascript");$("#cMsg").textContent="Downloaded. Now upload it to your repository: Add file → Upload files → Commit changes."};
+ $("#cSave").onclick=()=>{const c=readSetup();store.set("cfg",c);CFG=Object.assign({},FILE_CFG,c);header();$("#cMsg").textContent=GH.on()?"Saved. Publishing to every device…":"Saved on this computer. To keep it on every device, see Make your changes permanent below.";changed();drawPubCard()};
+ drawPubCard();
  $("#cReset").onclick=()=>{store.set("cfg",{});localStorage.removeItem("td:cfg");CFG=Object.assign({},FILE_CFG);CFG.schedule=CFG.schedule||[];CFG.tools=CFG.tools||[];CFG.linkGroups=CFG.linkGroups||[];CFG.pinned=CFG.pinned||[];header();setupView()};
  $("#bkDl").onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("td:"))o[k]=localStorage.getItem(k)}download("teacher-dash-backup.json",JSON.stringify(o,null,1),"application/json");$("#bkMsg").textContent="Backup downloaded."};
  $("#bkUp").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());Object.entries(o).forEach(([k,v])=>{if(k.startsWith("td:"))localStorage.setItem(k,v)});$("#bkMsg").textContent="Restored. Reloading...";setTimeout(()=>location.reload(),600)}catch(err){$("#bkMsg").textContent="That file didn't look like a Teacher Dash backup."}};
@@ -641,6 +692,55 @@ function drawSchedEditor(){
  document.querySelectorAll("[data-scx]").forEach(b=>b.onclick=()=>{readSchedRows();SCH.splice(+b.dataset.scx,1);drawSchedEditor()});
 }
 function readSchedRows(){document.querySelectorAll("#cSched .sc-row").forEach(r=>{const x=SCH[+r.dataset.i];if(!x)return;x.start=r.querySelector(".sS").value;x.end=r.querySelector(".sE").value;x.what=r.querySelector(".sW").value.trim()})}
+function drawPubCard(){
+ const el=$("#pubCard");if(!el)return;const repo=GH.repo();const dirty=store.get("dirty",false);const last=store.get("lastPub",0);
+ const up=repo?`https://github.com/${repo}/upload/main`:"https://github.com";
+ if(GH.on()){
+  el.innerHTML=`<h3>✅ Publishing is on</h3><p class="note" style="margin-top:0">Connected to <b>${esc(repo)}</b>. Settings, your schedule and your dash layout publish to every device by themselves. Students and home notes stay on this computer.</p>
+   ${last?`<p class="note">Last published ${esc(new Date(last).toLocaleString())}.</p>`:""}
+   <div class="row"><label class="row" style="margin:0;gap:6px;font-weight:900"><input type="checkbox" id="ghAuto" ${GH.auto()?"checked":""} style="width:22px;height:22px"> Publish automatically when I save</label></div>
+   <div class="row"><button class="btn alt" id="ghNow">${dirty?"Publish my changes now":"Publish again"}</button><button class="btn gh" id="ghOff">Disconnect this computer</button></div><p class="note toast" id="ghMsg"></p>`;
+  $("#ghAuto").onchange=e=>store.set("ghAuto",e.target.checked);
+  $("#ghNow").onclick=async()=>{$("#ghMsg").textContent="Publishing…";try{await GH.publish();$("#ghMsg").textContent="Published! Every device shows it in about a minute.";pubBanner()}catch(er){$("#ghMsg").textContent="⚠️ "+er.message}};
+  $("#ghOff").onclick=()=>{store.set("ghToken","");drawPubCard();pubBanner()};
+  return;
+ }
+ el.innerHTML=`<h3>Make your changes permanent</h3>
+  <p class="note" style="margin-top:0">${dirty?"<b>You have changes saved on this computer only.</b> ":""}Your settings, schedule and dash layout save on this computer first. Pick one way to put them on your live dash so every device (your phone, the classroom computer) gets them.</p>
+  <div class="grid g2" style="margin-top:12px">
+   <div class="ed-group" style="margin:0"><h3 style="margin:0">⚡ Option A: Connect once, then it's automatic</h3><p class="note">About 3 minutes, one time per computer. After this, saving publishes by itself.</p>
+    <ol class="steps" style="margin-top:12px">
+     <li><a class="btn gh sm" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Open GitHub's "new key" page ↗</a><br>Sign in if it asks.</li>
+     <li><b>Token name:</b> type <span class="mono">Teacher Dash</span>. <b>Expiration:</b> pick <b>366 days</b> (or the longest it offers).</li>
+     <li><b>Repository access:</b> choose <b>Only select repositories</b>, then pick <span class="mono">${esc(repo||"your teacher-dash repository")}</span>.</li>
+     <li><b>Permissions:</b> click <b>Add permissions</b> (or open Repository permissions), find <b>Contents</b>, and set it to <b>Read and write</b>. Leave everything else alone.</li>
+     <li>Scroll down and click the green <b>Generate token</b>, then <b>Copy</b> (it starts with <span class="mono">github_pat_</span>).</li>
+     <li>Paste it here:<div class="row" style="margin-top:6px"><input type="password" id="ghTok" placeholder="github_pat_…" aria-label="GitHub key" style="flex:1;min-width:180px" autocomplete="off"><button class="btn" id="ghGo">Connect</button></div>
+      <label style="margin-top:6px"><span style="font-size:13px">Repository (filled in for you)</span><input type="text" id="ghRepo" value="${esc(repo)}" placeholder="yourname/teacher-dash"></label><p class="note toast" id="ghMsg"></p></li>
+    </ol>
+    <p class="note">The key only works on that one repository, and it's saved only in this browser. Don't connect on a shared computer. Lost it or it expired? Make a new one the same way.</p></div>
+   <div class="ed-group" style="margin:0"><h3 style="margin:0">📤 Option B: Upload a file each time</h3><p class="note">No setup. Do this each time you change things.</p>
+    <ol class="steps" style="margin-top:12px">
+     <li><button class="btn alt sm" id="cDl">⬇️ Download my config.js</button><br>It goes to your Downloads folder.</li>
+     <li><a class="btn gh sm" href="${esc(up)}" target="_blank" rel="noopener">Open my upload page ↗</a><br>It opens your repository's "Upload files" page on GitHub.</li>
+     <li>Drag <span class="mono">config.js</span> from your Downloads folder onto that page (or click <b>choose your files</b> and pick it).</li>
+     <li>Scroll down and click the green <b>Commit changes</b> button.</li>
+     <li>Wait about a minute, then refresh your dash on any device.</li>
+    </ol>
+    <p class="note">If your file is named <span class="mono">config (1).js</span>, rename it to <span class="mono">config.js</span> first, or delete the old download and download again.</p></div>
+  </div>`;
+ $("#cDl").onclick=()=>{const c=Object.assign({},FILE_CFG,store.get("cfg",{}));download("config.js",configFile(c),"text/javascript");$("#cDl").textContent="✅ Downloaded";};
+ $("#ghGo").onclick=async()=>{
+  const t=$("#ghTok").value.trim(),r=$("#ghRepo").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\/$/,"");
+  if(!t){$("#ghMsg").textContent="Paste your key first.";return}if(!/^[\w.-]+\/[\w.-]+$/.test(r)){$("#ghMsg").textContent="Repository should look like yourname/teacher-dash.";return}
+  store.set("ghToken",t);store.set("ghRepo",r);$("#ghMsg").textContent="Checking with GitHub…";
+  try{const res=await GH.api("");const j=await res.json();
+   if(!res.ok){store.set("ghToken","");$("#ghMsg").textContent=res.status===401?"GitHub didn't accept that key. Copy it again.":"The key can't see "+r+". In step 3, pick that repository.";return}
+   if(j.permissions&&!j.permissions.push){store.set("ghToken","");$("#ghMsg").textContent="The key can only read. In step 4, set Contents to Read and write.";return}
+   await GH.publish();drawPubCard();pubBanner("ok");
+  }catch(er){$("#ghMsg").textContent="⚠️ "+er.message}
+ };
+}
 function guessRepo(){const m=/^([^.]+)\.github\.io$/.exec(location.hostname);const p=location.pathname.split("/").filter(Boolean)[0];return m&&p?m[1]+"/"+p:""}
 function drawLinkEditor(G){
  G=G||JSON.parse(JSON.stringify(CFG.linkGroups));
@@ -695,7 +795,7 @@ document.addEventListener("click",e=>{
  else if(t.dataset.open4u){open4u(t.dataset.open4u,t.dataset.mode)}
 });
 
-header();go();
+header();go();pubBanner();
 </script>
 </body>
 </html>
