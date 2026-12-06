@@ -31,6 +31,10 @@ Your copy starts blank. Your own settings are saved in `settings/YOUR-GITHUB-NAM
 
 Open `your-site/home/` (for example `https://yourname.github.io/teacher-dash/home/`) and bookmark it. It is a blank home screen just for you: add your own tools in **Settings**, pick home cards (clock, to-do, sticky note), and make schedules. **Give each schedule its days (Mon–Fri, just Fridays, weekends); **Today's schedule (auto)** picks the right one each day. **Show a schedule** presents any schedule as First-Then, First-Then-Next, One at a time, Now and Next, the Whole schedule, or a Big timer, with optional timers, chimes and follow-the-clock. My Home is saved only in your browser and is never published, so nobody else sees it. It is not linked from the main dash.
 
+## Change pictures everywhere
+
+Tap the **🖼️** button in the bottom-left corner of any page, then tap any picture or icon (they get dashed outlines) and pick a new one: a picture symbol, emoji, your own photo or a link. It changes on every page that uses that picture: your schedules, Screens, My Home, made4u, PATHS Extended, Brain Games and the rest. **My picture swaps** lists every change so you can undo it. Swaps publish to every device in `settings/YOUR-GITHUB-NAME-pictures.js` when GitHub is connected (or download that file and upload it to the `settings` folder).
+
 ## The hubs folder
 
 | Folder | What it is |
