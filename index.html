@@ -101,6 +101,11 @@ label>span{display:block;font-weight:900;font-size:14px;margin-bottom:2px}
 .ed-row{display:grid;grid-template-columns:60px 1fr 1.4fr 40px;gap:6px;margin-top:6px}
 .ed-row input{min-height:40px}
 .ed-group{border:2px solid var(--soft);border-radius:12px;padding:10px;margin-top:10px}
+.ed-row.tl{grid-template-columns:44px 60px 1fr 1.4fr 40px}
+.ed-row .on{width:44px;min-height:40px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-weight:900;font-size:16px;padding:0}
+.ed-row .on[aria-pressed=true]{background:var(--yel);color:#1d1626;border-color:#1d1626}
+.ed-row.tl.off input{opacity:.55}
+@media(max-width:600px){.ed-row.tl{grid-template-columns:44px 56px 1fr 40px}.ed-row.tl .tU{grid-column:2/4}}
 .toast{font-weight:900;color:var(--pt,var(--plum))}
 .empty{text-align:center;color:var(--mute);font-weight:700;padding:24px}
 .hello{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
@@ -260,7 +265,10 @@ const FILE_CFG=window.TEACHER_DASH||{};
 let CFG=Object.assign({},FILE_CFG,store.get("cfg",{}));
 CFG.schedule=CFG.schedule||[];CFG.tools=CFG.tools||[];CFG.linkGroups=CFG.linkGroups||[];CFG.pinned=CFG.pinned||[];
 /* New tools added to your settings file show up even if this computer saved an older list. */
-(FILE_CFG.tools||[]).forEach(t=>{if(!CFG.tools.some(x=>x.url===t.url))CFG.tools.push(t)});
+CFG.removedTools=CFG.removedTools||[];CFG.toolGroups=CFG.toolGroups||[];
+(FILE_CFG.tools||[]).forEach(t=>{if(!CFG.tools.some(x=>x.url===t.url)&&!CFG.removedTools.includes(t.url))CFG.tools.push(t)});
+/* Tools sit in groups, like School links. Tools with no group go in the first group. */
+function toolGroupsOf(tools,order){const names=[...new Set(order||[])];tools.forEach(t=>{if(t.group&&!names.includes(t.group))names.push(t.group)});if(!names.length)names.push("My tools");return names.map((title,i)=>({title,tools:tools.filter(t=>(t.group&&names.includes(t.group)?t.group:names[0])===title)}))}
 
 /* ============ ABLLS-R areas and levels ============ */
 const AREAS=Object.keys(M4U.domains).length?M4U.domains:{A:"Cooperation and Reinforcer Effectiveness",B:"Visual Performance",C:"Receptive Language",D:"Motor Imitation",E:"Vocal Imitation",F:"Requests",G:"Labeling",H:"Intraverbals",I:"Spontaneous Vocalizations",J:"Syntax and Grammar",K:"Play and Leisure",L:"Social Interaction",M:"Group Instruction",N:"Classroom Routines",P:"Generalized Responding",Q:"Reading",R:"Math",S:"Writing",T:"Spelling",U:"Dressing",V:"Eating",W:"Grooming",X:"Toileting",Y:"Gross Motor",Z:"Fine Motor"};
@@ -641,7 +649,7 @@ function open4u(id,mode){
 /* ============ Tools and links ============ */
 function toolsView(){
  V().innerHTML=`<div class="sect"><h2>My tools</h2><p>Your hubs and apps. Each one lives in the <span class="mono">hubs</span> folder of your Teacher Dash, so it's yours to keep and change.</p>
- <div class="grid g3">${CFG.tools.filter(t=>t.show!==false).map(t=>tileHTML(t,true)).join("")||`<div class="card empty">No tools turned on. See config.js.</div>`}</div></div>`;
+ ${(()=>{const G=toolGroupsOf(CFG.tools.filter(t=>t.show!==false),CFG.toolGroups).filter(g=>g.tools.length);return G.map(g=>`${G.length>1||g.title!=="My tools"?`<h3 style="margin:18px 0 8px">${esc(g.title)}</h3>`:""}<div class="grid g3">${g.tools.map(t=>tileHTML(t,true)).join("")}</div>`).join("")||`<div class="card empty">No tools turned on. Turn them on in <a href="#setup">Settings</a>.</div>`})()}</div>`;
 }
 function linksView(){
  V().innerHTML=`<div class="sect"><h2>School links</h2><p>Websites you use every day. Change them in Settings or in config.js.</p>
@@ -670,7 +678,8 @@ function setupView(){
   </div>
   <p class="note">Automatic picks a color that's easy to read on your header color. Click Save to see changes.</p>
 
-  <h3 style="margin-top:16px">Tools to show</h3><div class="chips">${CFG.tools.map((t,i)=>`<button class="chip" data-tool="${i}" aria-pressed="${t.show!==false}">${esc(t.emoji||"")} ${esc(t.name)}</button>`).join("")}</div>
+  <h3 style="margin-top:16px">My tools</h3><p class="note" style="margin-top:0">✓ shows a tool on the My tools tab. Tap it again to hide the tool without deleting it.</p><div id="cTools"></div>
+  <div class="row"><button class="btn gh sm" id="addTGroup">+ Add a group</button></div>
   <h3 style="margin-top:16px">School links</h3><div id="cLinks"></div>
   <div class="row"><button class="btn gh sm" id="addGroup">+ Add a group</button></div>
   <h3 style="margin-top:16px">Big buttons on Today</h3><div class="chips" id="cPins"></div>
@@ -697,16 +706,16 @@ function setupView(){
  </ol>
  <p class="note">Your students, home notes, to-dos and sticky note stay in your own browser. They are never uploaded to GitHub. Use Back up above to move them to another computer.</p></details>
  </div>`;
- drawLinkEditor();drawPins();
+ drawToolEditor();drawLinkEditor();drawPins();
  LOGO=CFG.logo||"";
  $("#cLogo").onclick=()=>TDPics.open({title:"Pick a logo",onPick:p=>{LOGO=p;$("#cLogo").innerHTML=p?TDPics.html(p,"tdpic"):"+ pic";$("#cLogo").classList.toggle("has",!!p)}});
  $("#cLogoX").onclick=()=>{LOGO="";$("#cLogo").innerHTML="+ pic";$("#cLogo").classList.remove("has")};
  ["cHT","cTC","cPT"].forEach(id=>$("#"+id).oninput=()=>{$("#"+id+"A").checked=false});
- document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");drawPins()});
+ $("#addTGroup").onclick=()=>{const G=readTools();G.push({title:"New group",tools:[{name:"",url:"",emoji:"🧰",show:true,_i:-1}]});drawToolEditor(G)};
  $("#addGroup").onclick=()=>{const G=readLinks();G.push({title:"New group",links:[{name:"",url:"",emoji:"🔗"}]});drawLinkEditor(G)};
  $("#cSave").onclick=()=>{const c=readSetup();store.set("cfg",c);CFG=Object.assign({},FILE_CFG,c);header();$("#cMsg").textContent=GH.on()?"Saved. Publishing to every device…":"Saved on this computer. To keep it on every device, see Make your changes permanent below.";changed();drawPubCard()};
  drawPubCard();
- $("#cReset").onclick=()=>{store.set("cfg",{});localStorage.removeItem("td:cfg");CFG=Object.assign({},FILE_CFG);CFG.schedule=CFG.schedule||[];CFG.tools=CFG.tools||[];CFG.linkGroups=CFG.linkGroups||[];CFG.pinned=CFG.pinned||[];header();setupView()};
+ $("#cReset").onclick=()=>{store.set("cfg",{});localStorage.removeItem("td:cfg");CFG=Object.assign({},FILE_CFG);CFG.schedule=CFG.schedule||[];CFG.tools=CFG.tools||[];CFG.linkGroups=CFG.linkGroups||[];CFG.pinned=CFG.pinned||[];CFG.toolGroups=CFG.toolGroups||[];CFG.removedTools=CFG.removedTools||[];header();setupView()};
  $("#bkDl").onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("td:"))o[k]=localStorage.getItem(k)}download("teacher-dash-backup.json",JSON.stringify(o,null,1),"application/json");$("#bkMsg").textContent="Backup downloaded."};
  $("#bkUp").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());Object.entries(o).forEach(([k,v])=>{if(k.startsWith("td:"))localStorage.setItem(k,v)});$("#bkMsg").textContent="Restored. Reloading...";setTimeout(()=>location.reload(),600)}catch(err){$("#bkMsg").textContent="That file didn't look like a Teacher Dash backup."}};
 }
@@ -767,6 +776,22 @@ function drawPubCard(){
  };
 }
 function guessRepo(){const m=/^([^.]+)\.github\.io$/.exec(location.hostname);const p=location.pathname.split("/").filter(Boolean)[0];return m&&p?m[1]+"/"+p:""}
+let TOOLS_REMOVED=[];
+function drawToolEditor(G){
+ if(!G){TOOLS_REMOVED=[...(CFG.removedTools||[])];G=toolGroupsOf(CFG.tools,CFG.toolGroups).map(g=>({title:g.title,tools:g.tools.map(t=>({...t,_i:CFG.tools.indexOf(t)}))}))}
+ $("#cTools").innerHTML=G.map((g,gi)=>`<div class="ed-group" data-tg="${gi}"><div class="row" style="margin:0"><input type="text" class="gT" value="${esc(g.title)}" aria-label="Group name" style="flex:1;font-weight:900"><button class="x" data-tgx="${gi}" aria-label="Remove group">✕</button></div>
+  ${g.tools.map((t,ti)=>`<div class="ed-row tl${t.show===false?" off":""}" data-i="${t._i}"><button type="button" class="on" aria-pressed="${t.show!==false}" aria-label="Show on My tools" title="Show on My tools">${t.show!==false?"✓":""}</button><input type="text" class="tE" value="${esc(t.emoji||"")}" aria-label="Emoji" placeholder="🧰"><input type="text" class="tN" value="${esc(t.name||"")}" placeholder="Name" aria-label="Tool name"><input type="url" class="tU" value="${esc(t.url||"")}" placeholder="https://..." aria-label="Web address"><button class="x" data-tlx="${gi}:${ti}" aria-label="Remove tool">✕</button></div>`).join("")}
+  <div class="row"><button class="btn gh sm" data-tadd="${gi}">+ Add tool</button></div></div>`).join("");
+ document.querySelectorAll("#cTools .on").forEach(b=>b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);b.textContent=on?"✓":"";b.closest(".ed-row").classList.toggle("off",!on);drawPins()});
+ document.querySelectorAll("[data-tadd]").forEach(b=>b.onclick=()=>{const G2=readTools(true);G2[+b.dataset.tadd].tools.push({name:"",url:"",emoji:"🧰",show:true,_i:-1});drawToolEditor(G2)});
+ document.querySelectorAll("[data-tlx]").forEach(b=>b.onclick=()=>{const [gi,ti]=b.dataset.tlx.split(":").map(Number);const G2=readTools(true);const [gone]=G2[gi].tools.splice(ti,1);if(gone&&gone.url&&!TOOLS_REMOVED.includes(gone.url))TOOLS_REMOVED.push(gone.url);drawToolEditor(G2)});
+ document.querySelectorAll("[data-tgx]").forEach(b=>b.onclick=()=>{const G2=readTools(true);const [gone]=G2.splice(+b.dataset.tgx,1);(gone?.tools||[]).forEach(t=>{if(t.url&&!TOOLS_REMOVED.includes(t.url))TOOLS_REMOVED.push(t.url)});drawToolEditor(G2)});
+ $("#cTools").oninput=()=>drawPins();
+}
+/* Reads the tool editor. Keeps each tool's description, areas and keywords. */
+function readTools(keepBlank){
+ return [...document.querySelectorAll("#cTools .ed-group")].map(el=>{const title=el.querySelector(".gT").value.trim()||"Tools";return {title,tools:[...el.querySelectorAll(".ed-row")].map(r=>{const i=+r.dataset.i;const prev=i>=0&&CFG.tools[i]?CFG.tools[i]:{};return {...prev,_i:i,name:r.querySelector(".tN").value.trim(),url:r.querySelector(".tU").value.trim(),emoji:r.querySelector(".tE").value.trim(),show:r.querySelector(".on").getAttribute("aria-pressed")==="true",group:title}}).filter(t=>keepBlank||t.name||t.url)}});
+}
 function drawLinkEditor(G){
  G=G||JSON.parse(JSON.stringify(CFG.linkGroups));
  $("#cLinks").innerHTML=G.map((g,gi)=>`<div class="ed-group" data-g="${gi}"><div class="row" style="margin:0"><input type="text" class="gT" value="${esc(g.title)}" aria-label="Group name" style="flex:1;font-weight:900"><button class="x" data-gx="${gi}" aria-label="Remove group">✕</button></div>
@@ -783,21 +808,22 @@ function readLinks(){
 }
 function drawPins(){
  const el=$("#cPins");if(!el)return;const cur=new Set(el.children.length?[...el.querySelectorAll("[aria-pressed=true]")].map(b=>b.dataset.pin):CFG.pinned);
- const tools=CFG.tools.filter((t,i)=>document.querySelector(`[data-tool="${i}"]`)?.getAttribute("aria-pressed")==="true").map(t=>t.name);
+ const tools=readTools().flatMap(g=>g.tools).filter(t=>t.show&&t.name).map(t=>t.name);
  const names=[...tools,...readLinks().flatMap(g=>g.links.map(l=>l.name)).filter(Boolean)];
  el.innerHTML=names.map(n=>`<button class="chip" data-pin="${esc(n)}" aria-pressed="${cur.has(n)}">${esc(n)}</button>`).join("");
  el.querySelectorAll("[data-pin]").forEach(b=>b.onclick=()=>b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true"));
 }
 function readSetup(){
  const sched=CFG.schedule;
- const tools=CFG.tools.map((t,i)=>({...t,show:document.querySelector(`[data-tool="${i}"]`)?.getAttribute("aria-pressed")==="true"}));
+ const TG=readTools();const tools=TG.flatMap(g=>g.tools).map(({_i,...t})=>t);const toolGroups=TG.map(g=>g.title);
+ const removedTools=TOOLS_REMOVED.filter(u=>!tools.some(t=>t.url===u));
  const lines=id=>$(id).value.split("\n").map(x=>x.trim()).filter(Boolean);
  const homeNotes={...(CFG.homeNotes||{}),ratings:lines("#hnR"),needs:lines("#hnN"),signOff:$("#hnS").value.trim(),appUrl:$("#hnU").value.trim()};
  const col=id=>$("#"+id+"A").checked?"":$("#"+id).value;
  return {homeNotes,title1:$("#cT1").value.trim(),title2:$("#cT2").value.trim(),logo:LOGO,headerTextColor:col("cHT"),titleColor:col("cTC"),textColor:col("cPT"),teacherName:$("#cName").value.trim(),school:$("#cSchool").value.trim(),room:$("#cRoom").value.trim(),accentColor:$("#cColor").value,tagline:$("#cTag").value.trim(),
-  schedule:sched,tools,linkGroups:readLinks(),pinned:[...document.querySelectorAll("#cPins [aria-pressed=true]")].map(b=>b.dataset.pin)};
+  schedule:sched,tools,toolGroups,removedTools,linkGroups:readLinks(),pinned:[...document.querySelectorAll("#cPins [aria-pressed=true]")].map(b=>b.dataset.pin)};
 }
-const SETTINGS_KEYS=["title1","title2","logo","teacherName","school","room","tagline","accentColor","headerTextColor","titleColor","textColor","schedule","tools","resourceSheetCsv","resourceLibraryName","homeNotes","home","linkGroups","pinned"];
+const SETTINGS_KEYS=["title1","title2","logo","teacherName","school","room","tagline","accentColor","headerTextColor","titleColor","textColor","schedule","tools","toolGroups","removedTools","resourceSheetCsv","resourceLibraryName","homeNotes","home","linkGroups","pinned"];
 function myName(){const r=GH.repo()||guessRepo();return (r.split("/")[0]||"my").toLowerCase()}
 function configFile(c){
  const keep={};SETTINGS_KEYS.forEach(k=>{const v=k==="home"?(store.get("home",null)||c.home):c[k];if(v!==undefined)keep[k]=v});

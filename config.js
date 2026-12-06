@@ -37,7 +37,8 @@ window.TEACHER_DASH = {
   /* ---------- Your tools ----------
      These all live in the hubs folder of your copy. "areas" are ABLLS-R area
      letters and "keywords" help the Find tab match tools to a student.
-     Add your own apps in Settings or here: { name, emoji, url, about, show: true } */
+     Add your own apps in Settings or here: { name, emoji, url, about, show: true, group: "My tools" }
+     "group" puts a tool under a heading on the My tools tab, like School links. */
   tools: [
     { name: "Screens", emoji: "📺", url: "hubs/screens/index.html", show: true,
       about: "Your class display for the board: visual schedule, now and next, timers, First-Then, voice level, name picker. Press Present for full screen.",
