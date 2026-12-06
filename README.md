@@ -29,7 +29,7 @@ Your copy starts blank. Your own settings are saved in `settings/YOUR-GITHUB-NAM
 
 ## My Home (private teacher page)
 
-Open `your-site/home/` (for example `https://yourname.github.io/teacher-dash/home/`) and bookmark it. It is a blank home screen just for you: add your own tools in **Settings**, pick home cards (clock, to-do, sticky note), and make schedules. **Show a schedule** presents any schedule as First-Then, First-Then-Next, One at a time, Now and Next, the Whole schedule, or a Big timer, with optional timers, chimes and follow-the-clock. My Home is saved only in your browser and is never published, so nobody else sees it. It is not linked from the main dash.
+Open `your-site/home/` (for example `https://yourname.github.io/teacher-dash/home/`) and bookmark it. It is a blank home screen just for you: add your own tools in **Settings**, pick home cards (clock, to-do, sticky note), and make schedules. **Give each schedule its days (Mon–Fri, just Fridays, weekends); **Today's schedule (auto)** picks the right one each day. **Show a schedule** presents any schedule as First-Then, First-Then-Next, One at a time, Now and Next, the Whole schedule, or a Big timer, with optional timers, chimes and follow-the-clock. My Home is saved only in your browser and is never published, so nobody else sees it. It is not linked from the main dash.
 
 ## The hubs folder
 

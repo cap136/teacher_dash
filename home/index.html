@@ -223,7 +223,7 @@ const KEY="tdhome:data";
 const DEF={title:"My Home",name:"",accent:"#5b3c88",logo:"🏡",
   tools:[],cards:{present:true,clock:true,todo:false,sticky:false},
   schedules:[],sticky:"",todo:[],pin:"",
-  pres:{sid:"",mode:"ft",timers:true,times:true,words:true,clock:true,auto:false,chime:true,layout:"down",bg:"sky"}};
+  pres:{sid:"auto",mode:"ft",timers:true,times:true,words:true,clock:true,auto:false,chime:true,layout:"down",bg:"sky"}};
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v)return Object.assign({},DEF,v,{cards:Object.assign({},DEF.cards,v.cards),pres:Object.assign({},DEF.pres,v.pres)})}catch(e){}return JSON.parse(JSON.stringify(DEF))}
 let D=load();
 let savedTimer;
@@ -238,6 +238,9 @@ const fmt=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor
 function hash(s){let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return "h"+h.toString(36)}
 function pickPic(q,cb){if(window.TDPics)TDPics.open({query:q,title:"Pick a picture",onPick:cb});else{const v=prompt("Type an emoji or paste a picture link");if(v!=null)cb(v.trim())}}
 const MAIN=window.TEACHER_DASH||{};
+const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function dayLabel(s){const d=(s.days||[]).slice().sort();if(!d.length)return"Every day";if(d.join()==="1,2,3,4,5")return"Mon–Fri";if(d.join()==="0,6")return"Weekends";return d.map(x=>DAYS[x]).join(", ")}
+function schedOpts(sel){const t=todaySched();return `<option value="auto" ${sel==="auto"?"selected":""}>📅 Today's schedule (auto)${t?": "+esc(t.name):""}</option>`+D.schedules.map(s=>`<option value="${s.id}" ${s.id===sel?"selected":""}>${esc(s.name)} · ${dayLabel(s)}</option>`).join("")}
 
 /* ---------- Presentation modes ---------- */
 const MODES=[
@@ -272,15 +275,15 @@ setInterval(tickTop,10000);
 
 /* ---------- HOME ---------- */
 function home(){
-  const S=D.schedules;let sid=S.some(s=>s.id===D.pres.sid)?D.pres.sid:(S[0]&&S[0].id)||"";D.pres.sid=sid;
-  const cur=S.find(s=>s.id===sid);
+  const S=D.schedules;let sid=D.pres.sid==="auto"||S.some(s=>s.id===D.pres.sid)?D.pres.sid:"auto";D.pres.sid=sid;
+  const cur=sched();
   let h=topBar()+`<main><div class="grid">`;
   if(D.cards.present){
     h+=`<section class="card wide"><h2>📺 Show a schedule</h2>`;
     if(!S.length){
       h+=`<p class="note" style="margin-top:0">Make a schedule first, then pick how it shows: First-Then, one at a time, with timers and more.</p><div class="row"><a class="btn main" href="#settings" data-go="sched">＋ Make a schedule</a>${mainSched().length?`<button class="btn" id="impHome">Copy today's schedule from my Teacher Dash</button>`:""}</div>`;
     }else{
-      h+=`<div class="row"><label class="field">Schedule<select id="hSched">${S.map(s=>`<option value="${s.id}" ${s.id===sid?"selected":""}>${esc(s.name)} (${s.steps.length} steps)</option>`).join("")}</select></label></div>
+      h+=`<div class="row"><label class="field">Schedule<select id="hSched">${schedOpts(sid)}</select></label>${sid==="auto"?`<span class="note">${todaySched()?"Showing <b>"+esc(todaySched().name)+"</b> because it's set for "+DAYS[new Date().getDay()]+".":"No schedule is set for today, so the first one shows. Set days in Settings → My schedules."}</span>`:""}</div>
       <h3>How should it look?</h3>
       <div class="modes">${MODES.map(m=>`<button class="mode" data-mode="${m.k}" aria-pressed="${D.pres.mode===m.k}"><span class="mini">${m.mini}</span><b>${m.n}</b><small>${m.d}</small></button>`).join("")}</div>
       <div class="opts">
@@ -377,7 +380,7 @@ function settings(){
 
   <section class="card" id="secSched"><h2>🗓️ My schedules</h2>
     <p class="note" style="margin-top:0">Make as many as you want: your day, a morning routine, one student's work list, a calm-down sequence. <b>Day schedule</b> uses clock times. <b>Step list</b> uses minutes for each step (or no time at all).</p>
-    <div class="tabsrow">${D.schedules.map(s=>`<button data-esid="${s.id}" aria-pressed="${s.id===editSid}">${esc(s.name)}</button>`).join("")}<button id="newDay">＋ Day schedule</button><button id="newList">＋ Step list</button>${mainSched().length?`<button id="impMain">⇣ Copy from my Teacher Dash</button>`:""}</div>
+    <div class="tabsrow">${D.schedules.map(s=>`<button data-esid="${s.id}" aria-pressed="${s.id===editSid}">${esc(s.name)} <small style="opacity:.75">· ${dayLabel(s)}</small></button>`).join("")}<button id="newDay">＋ Day schedule</button><button id="newList">＋ Step list</button>${mainSched().length?`<button id="impMain">⇣ Copy from my Teacher Dash</button>`:""}</div>
     ${cur?schedEditor(cur):`<p class="note">No schedules yet. Add one above.</p>`}
   </section>
 
@@ -403,8 +406,13 @@ function schedEditor(s){
     <label class="field">Kind<select id="scKind"><option value="day" ${day?"selected":""}>Day schedule (clock times)</option><option value="list" ${!day?"selected":""}>Step list (minutes)</option></select></label>
     <button class="btn sm" id="scAuto">✨ Find pictures for me</button>
     <button class="btn sm" id="scPres">▶ Present this</button>
+    <button class="btn sm" id="scDup">⧉ Copy for another day</button>
     <button class="btn del sm" id="scDel">Delete schedule</button>
   </div>
+  <div class="row" style="margin-top:10px"><b style="font-size:14px">Use on:</b>
+    <div class="tabsrow" style="margin:0"><button data-dall aria-pressed="${!(s.days||[]).length}">Every day</button>${[1,2,3,4,5,6,0].map(d=>`<button data-day="${d}" aria-pressed="${(s.days||[]).includes(d)}">${DAYS[d]}</button>`).join("")}<button data-dwk>Mon–Fri</button></div>
+  </div>
+  <p class="note" style="margin:4px 0 0">"Today's schedule (auto)" on your home picks the schedule set for today, so a Monday schedule shows on Mondays and a Friday one on Fridays.</p>
   <div class="list">${s.steps.map((x,i)=>`<div class="item">
     <button class="picbtn" data-spic="${i}" aria-label="Change picture">${x.pic?pic(x.pic):"＋"}</button>
     <input class="grow" type="text" data-sf="what" data-i="${i}" value="${esc(x.what)}" placeholder="What happens" aria-label="What happens">
@@ -443,8 +451,14 @@ function wireSettings(cur){
   $("#newDay").onclick=()=>mk("day");$("#newList").onclick=()=>mk("list");
   if($("#impMain"))$("#impMain").onclick=()=>{const n=importMain();if(n)editSid=n.id;goS()};
   if(!cur)return wirePriv();
-  $("#scName").oninput=e=>{cur.name=e.target.value;save();const b=document.querySelector(`[data-esid="${cur.id}"]`);if(b)b.textContent=cur.name};
+  $("#scName").oninput=e=>{cur.name=e.target.value;save();const b=document.querySelector(`[data-esid="${cur.id}"]`);if(b)b.innerHTML=esc(cur.name)+` <small style="opacity:.75">· ${dayLabel(cur)}</small>`};
   $("#scKind").onchange=e=>{cur.kind=e.target.value;save();goS()};
+  const setDays=d=>{cur.days=d;save();goS()};
+  document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{const d=+b.dataset.day;const a=(cur.days||[]).slice();const i=a.indexOf(d);if(i>-1)a.splice(i,1);else a.push(d);
+    D.schedules.forEach(o=>{if(o!==cur&&o.days&&o.days.includes(d)&&i===-1)o.days=o.days.filter(x=>x!==d)});setDays(a)});
+  $("[data-dall]").onclick=()=>setDays([]);
+  $("[data-dwk]").onclick=()=>{D.schedules.forEach(o=>{if(o!==cur&&o.days)o.days=o.days.filter(x=>x<1||x>5)});setDays([1,2,3,4,5])};
+  $("#scDup").onclick=()=>{const c=JSON.parse(JSON.stringify(cur));c.id=uid();c.name=cur.name+" (copy)";c.days=[];c.steps.forEach(x=>x.id=uid());D.schedules.push(c);editSid=c.id;save();goS()};
   $("#scDel").onclick=()=>{if(!confirm("Delete \""+cur.name+"\"?"))return;D.schedules=D.schedules.filter(s=>s!==cur);save();goS()};
   $("#scPres").onclick=()=>{D.pres.sid=cur.id;save();present()};
   $("#scAuto").onclick=async()=>{const b=$("#scAuto");b.textContent="Looking…";for(const x of cur.steps){if(!x.pic&&x.what&&window.TDPics){try{const r=await TDPics.search(x.what.split(/[ ,(]/)[0]);if(r[0])x.pic=r[0].url}catch(e){}}}save();goS()};
@@ -479,7 +493,8 @@ function lockScreen(){
    ===================================================================== */
 const P={idx:0,done:{},tEnd:null,tLeft:null,paused:false,ended:-1,lastIdx:-1,manual:false,iv:null,key:""};
 const pres=$("#pres");
-function sched(){return D.schedules.find(s=>s.id===D.pres.sid)||D.schedules[0]}
+function todaySched(){const d=new Date().getDay();return D.schedules.find(s=>(s.days||[]).includes(d))||D.schedules.find(s=>!(s.days||[]).length)||null}
+function sched(){if(D.pres.sid==="auto")return todaySched()||D.schedules[0];return D.schedules.find(s=>s.id===D.pres.sid)||D.schedules[0]}
 function steps(){const s=sched();return s?s.steps.filter(x=>x.what||x.pic):[]}
 function isClock(){const s=sched();return s&&s.kind==="day"&&D.pres.clock&&!P.manual&&steps().some(x=>toMin(x.start)!=null)}
 function dur(x){const s=sched();if(s&&s.kind==="day"){const a=toMin(x.start),b=toMin(x.end);if(a!=null&&b!=null&&b>a)return (b-a)*60}const m=parseFloat(x.mins);return m>0?m*60:0}
@@ -500,7 +515,7 @@ function closePres(){pres.classList.remove("on");clearInterval(P.iv);document.bo
 function resetTimer(){P.tEnd=null;P.tLeft=null;P.paused=false;P.ended=-1}
 function fillBar(){
   $("#pMode").innerHTML=MODES.map(m=>`<option value="${m.k}" ${m.k===D.pres.mode?"selected":""}>${m.n}</option>`).join("");
-  $("#pSched").innerHTML=D.schedules.map(s=>`<option value="${s.id}" ${s===sched()?"selected":""}>${esc(s.name)}</option>`).join("");
+  $("#pSched").innerHTML=schedOpts(D.pres.sid);
   ["timers","times","words","clock","auto","chime"].forEach(k=>$("#p"+k[0].toUpperCase()+k.slice(1)).checked=!!D.pres[k]);
   $("#pClockL").style.display=sched()&&sched().kind==="day"?"":"none";
   $("#pLay").value=D.pres.layout;$("#pLayL").style.display=D.pres.mode==="list"?"":"none";
