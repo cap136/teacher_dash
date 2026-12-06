@@ -35,6 +35,9 @@ button{cursor:pointer}
 @media(max-width:950px){.panel{position:static;max-height:none}}
 .step{border-bottom:2px dashed var(--soft);padding:10px 0}
 .step:last-child{border-bottom:none}
+.grip{cursor:grab;color:var(--mute);font-size:16px;padding:0 6px 0 0;touch-action:none;user-select:none;opacity:.55}
+.grip:hover{opacity:1}
+#panel .lift{background:var(--soft);border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
 .step>h3{display:flex;align-items:center;gap:8px;font-size:19px}
 .step>h3 .n{width:28px;height:28px;border-radius:50%;background:var(--yel);border:2px solid #1d1626;display:grid;place-items:center;font-size:15px}
 label.f{display:block;margin:8px 0}
@@ -70,7 +73,17 @@ textarea{min-height:120px;resize:vertical}
 .resume{margin-bottom:10px;background:#fff8e1}
 .pages{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
 .pages .sheet{zoom:var(--pz,.6);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+[hidden]{display:none!important}
 .pg{position:relative}
+#pages [data-mv]{cursor:move;border-radius:6px;touch-action:none}
+#pages [data-mv]:hover{outline:2px dashed #5b3c88;outline-offset:3px}
+#pages .drag{outline:2px solid #5b3c88!important;opacity:.9;z-index:4;position:relative}
+.sheet .tb{position:absolute;z-index:4;white-space:pre-wrap;line-height:1.3;padding:.04in .06in;min-height:1.2em;overflow-wrap:anywhere}
+#pages .tb{cursor:move;outline:1px dashed #bbb;touch-action:none}
+#pages .tb.sel{outline:2px solid #5b3c88}
+#pages .tb .tx[contenteditable=true]{cursor:text;outline:none;background:#fffbe6}
+#pages .tb .rz{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#5b3c88;border:2px solid #fff;border-radius:50%;cursor:ew-resize}
+#tbTools{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .pg .warn{position:absolute;top:6px;left:6px;z-index:2;background:var(--coral);color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:900}
 /* ---------- the printed page ---------- */
 .sheet{width:8.5in;height:11in;padding:.5in .55in;background:#fff;color:#111;position:relative;overflow:hidden;display:flex;flex-direction:column;font-size:var(--fs,15pt);line-height:var(--lh,1.35);font-family:var(--ff,Nunito),system-ui,sans-serif;flex:none}
@@ -199,7 +212,11 @@ function settingsFor(who){
 }
 
 /* ---------- state ---------- */
-const blankSrc=()=>({id:uid(),type:"text",title:"",directions:"",items:"",bank:"",pages:[],keep:[],itemPics:{},choicePics:{}});
+const blankSrc=()=>({id:uid(),type:"text",title:"",directions:"",items:"",bank:"",pages:[],keep:[],itemPics:{},choicePics:{},moves:{},boxes:[]});
+/* Moved blocks: SRC.moves[key]={x,y} in inches from where the block normally sits. */
+function mv(src,key){const m=(src.moves||{})[key];return ` data-mv="${key}"${m?` style="translate:${m.x.toFixed(3)}in ${m.y.toFixed(3)}in"`:""}`}
+/* Your own text boxes: {id,p:page,x,y,w (inches),fs (size),b (bold),text}. */
+function boxesHTML(src,pi){return (src.boxes||[]).filter(b=>(b.p||0)===pi).map(b=>`<div class="tb" data-tb="${b.id}" style="left:${b.x}in;top:${b.y}in;width:${b.w}in;font-size:${b.fs||1}em;${b.b?"font-weight:800;":""}"><div class="tx">${esc(b.text||"")}</div></div>`).join("")}
 let SRC=blankSrc(),SET={...BASE,...LEVELS.L4.s},WHO="L4",DIRTY=false,UNSAVED=false,ASK=false,SAMPLE=false;
 /* Is there anything on the page yet? */
 const hasWork=()=>!!(SRC.title||SRC.items||SRC.directions||(SRC.pages&&SRC.pages.length));
@@ -225,27 +242,27 @@ function wantPic(map,key,text){
 function buildPages(src,set,name,forPrint){
  const pages=[];const fs=SIZES[set.size]||SIZES.m;
  const style=`--fs:${fs};--ff:${set.font==="easy"?"'Atkinson Hyperlegible'":"Nunito"};--lh:${set.spacing==="wide"?1.7:1.35};--line:${set.size==="xl"?".6in":set.size==="l"?".5in":".42in"};--gap:${set.spacing==="wide"?".26in":".16in"};--tint:${set.tint||"transparent"}`;
- const head=(p,total)=>`<div class="hd"><h1>${esc(src.title||"Untitled")}</h1>${set.nameLine?`<div class="nm">${name?"":"Name"} <span class="ln">${esc(name||"")}</span></div>`:""}</div>
-  ${src.directions?`<div class="dir">${set.picDirs&&dirIcons(src.directions)?`<span class="ic">${dirIcons(src.directions)}</span>`:""}<span>${rich(src.directions,set.hilite)}</span></div>`:""}`;
- const foot=(p,total)=>`<div class="ft"><span>${esc([CFG.room,CFG.teacherName].filter(Boolean).join(" · "))}</span><span>${total>1?`Page ${p} of ${total}`:""}</span></div>`;
+ const head=(p,total)=>`<div class="hd"><h1${mv(src,"title")}>${esc(src.title||"Untitled")}</h1>${set.nameLine?`<div class="nm"${mv(src,"name")}>${name?"":"Name"} <span class="ln">${esc(name||"")}</span></div>`:""}</div>
+  ${src.directions?`<div class="dir"${mv(src,"dir")}>${set.picDirs&&dirIcons(src.directions)?`<span class="ic">${dirIcons(src.directions)}</span>`:""}<span>${rich(src.directions,set.hilite)}</span></div>`:""}`;
+ const foot=(p,total)=>`<div class="ft"${mv(src,"foot")}><span>${esc([CFG.room,CFG.teacherName].filter(Boolean).join(" · "))}</span><span>${total>1?`Page ${p} of ${total}`:""}</span></div>`;
  if(src.type==="text"){
   const items=parseItems(src.items);const per=set.perPage||items.length||1;const chunks=[];
   for(let i=0;i<Math.max(items.length,1);i+=per)chunks.push(items.slice(i,i+per).map((x,k)=>({...x,i:i+k})));
   const bank=String(src.bank||"").split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
   chunks.forEach((ch,ci)=>{
    const html=`${head(ci+1,chunks.length)}
-    ${bank.length&&set.answer!=="choices"?`<div class="bank"><b>Word bank</b>${bank.map(w=>{const pic=set.choicePics?src.choicePics[w]:"";if(set.choicePics&&!forPrint)wantPic(src.choicePics,w,w);return `<span>${pic&&window.TDPics?TDPics.html(pic,"tdpic"):""}${esc(w)}</span>`}).join("")}</div>`:""}
-    ${set.check&&ch.length>1?`<div class="chk">I finished: ${ch.map(()=>"<i></i>").join("")} → ⭐</div>`:""}
+    ${bank.length&&set.answer!=="choices"?`<div class="bank"${mv(src,"bank")}><b>Word bank</b>${bank.map(w=>{const pic=set.choicePics?src.choicePics[w]:"";if(set.choicePics&&!forPrint)wantPic(src.choicePics,w,w);return `<span>${pic&&window.TDPics?TDPics.html(pic,"tdpic"):""}${esc(w)}</span>`}).join("")}</div>`:""}
+    ${set.check&&ch.length>1?`<div class="chk"${mv(src,"chk")}>I finished: ${ch.map(()=>"<i></i>").join("")} → ⭐</div>`:""}
     <div class="items ${ch.length<=2?"spread":""}">${ch.map(it=>itemHTML(src,set,it,forPrint)).join("")||`<div class="note">Type your items on the left to see them here.</div>`}</div>
-    ${foot(ci+1,chunks.length)}`;
+    ${foot(ci+1,chunks.length)}${boxesHTML(src,ci)}`;
    pages.push(`<div class="sheet" style="${style}">${html}</div>`);
   });
  }else{
   const keep=src.pages.map((p,i)=>i).filter(i=>src.keep[i]!==false);const parts=Math.max(1,set.split||1);const total=keep.length*parts;let n=0;
   keep.forEach(i=>{const p=src.pages[i];const cuts=cutPoints(p,parts);for(let k=0;k<parts;k++){n++;
    const a=cuts[k],b=cuts[k+1];const ratio=((b-a)*p.h)/p.w;
-   pages.push(`<div class="sheet" style="${style}">${(src.title||src.directions||set.nameLine)?head(n,total):""}<div class="crop"><div class="cw" style="--ar:${(1/ratio).toFixed(5)}"><img src="${p.img}" alt="" style="transform:translateY(-${(a*100).toFixed(4)}%)"></div></div>${foot(n,total)}</div>`)}});
-  if(!keep.length)pages.push(`<div class="sheet" style="${style}">${head(1,1)}<p class="note">Choose a PDF or pictures on the left.</p></div>`);
+   pages.push(`<div class="sheet" style="${style}">${(src.title||src.directions||set.nameLine)?head(n,total):""}<div class="crop"${mv(src,"pg"+n)}><div class="cw" style="--ar:${(1/ratio).toFixed(5)}"><img src="${p.img}" alt="" style="transform:translateY(-${(a*100).toFixed(4)}%)"></div></div>${foot(n,total)}${boxesHTML(src,n-1)}</div>`)}});
+  if(!keep.length)pages.push(`<div class="sheet" style="${style}">${head(1,1)}<p class="note">Choose a PDF or pictures on the left.</p>${boxesHTML(src,0)}</div>`);
  }
  return pages;
 }
@@ -261,7 +278,7 @@ function itemHTML(src,set,it,forPrint){
    return `<button type="button" class="ch ${cp?"pic":""}" data-c="${c===right?1:0}">${cp&&window.TDPics?TDPics.html(cp,"tdpic"):`<span class="o"></span>`}<span>${rich(c,set.hilite)}</span></button>`}).join("")}</div>`;
  }else if(!/_{3,}/.test(it.q)||set.answer==="lines"){const nl=set.size==="xl"?1:it.q.length>70?2:1;ans=`<div class="lines">${"<div></div>".repeat(nl)}</div>`}
  const q=rich(it.q,set.hilite).replace(/_{3,}/g,'<span style="display:inline-block;min-width:1.3in;border-bottom:2px solid #111"></span>');
- return `<div class="it ${set.boxes?"box":""}"><span class="num ${set.nums&&set.size!=="m"?"big":""}">${set.nums?it.i+1+(set.size==="m"?".":""):""}</span><div class="body"><div class="q">${set.pics?`<span class="qp ${pic?"":"empty"}" data-qp="${it.i}" title="Change picture">${pic&&window.TDPics?TDPics.html(pic,"tdpic"):(pending.has(it.i)?"…":"+ picture")}</span>`:""}<span>${q}</span></div>${ans}</div></div>`;
+ return `<div class="it ${set.boxes?"box":""}"${mv(src,"i"+it.i)}><span class="num ${set.nums&&set.size!=="m"?"big":""}">${set.nums?it.i+1+(set.size==="m"?".":""):""}</span><div class="body"><div class="q">${set.pics?`<span class="qp ${pic?"":"empty"}" data-qp="${it.i}" title="Change picture">${pic&&window.TDPics?TDPics.html(pic,"tdpic"):(pending.has(it.i)?"…":"+ picture")}</span>`:""}<span>${q}</span></div>${ans}</div></div>`;
 }
 
 /* ---------- views ---------- */
@@ -281,25 +298,25 @@ function armDiscard(b,label){if(!UNSAVED||!hasWork()||b.dataset.arm||b.closest("
 function makeView(){
  const studs=STU();const S=settingsFor(WHO);const custom=!LEVELS[WHO]&&!studs.find(x=>x.id===WHO);
  V().innerHTML=`<div class="make">
- <div class="card panel">
-  <div class="step"><h3><span class="n">1</span>What are you adapting?</h3>
+ <div class="card panel" id="panel"><div class="row" style="margin:0 0 4px;justify-content:flex-end"><button class="btn sm gh" id="pnReset" hidden>↺ Original order</button></div>
+  <div class="step" data-k="s1"><h3><span class="grip" title="Drag to move" aria-label="Drag to move">⠿</span><span class="n">1</span>What are you adapting?</h3>
    <div class="srcTabs">${seg("type",[["text","✏️ Type or paste it"],["pdf","📄 PDF or pictures"]],SRC.type)}</div>
-   <label class="f"><span>Title</span><input type="text" id="sTitle" value="${esc(SRC.title)}" placeholder="e.g. Adding to 10"></label>
-   <label class="f"><span>Directions</span><input type="text" id="sDir" value="${esc(SRC.directions)}" placeholder="e.g. Circle the right answer."></label>
+   <label class="f" data-k="title"><span><span class="grip" title="Drag to move" aria-label="Drag to move">⠿</span>Title</span><input type="text" id="sTitle" value="${esc(SRC.title)}" placeholder="e.g. Adding to 10"></label>
+   <label class="f" data-k="dir"><span><span class="grip" title="Drag to move" aria-label="Drag to move">⠿</span>Directions</span><input type="text" id="sDir" value="${esc(SRC.directions)}" placeholder="e.g. Circle the right answer."></label>
    ${SRC.type==="text"?`
-   <label class="f"><span>Items, one per line</span><textarea id="sItems" placeholder="2 + 3 = ___ | 5 | 6 | 4&#10;Which one is a *fruit*? | apple | car | shoe&#10;What do you wear on your feet?">${esc(SRC.items)}</textarea></label>
-   <p class="note">Answer choices go after a <b>|</b> with the <b>right answer first</b> (they get mixed up on the page). Put *stars* around key words to highlight them. <b>___</b> makes a blank.</p>
-   <label class="f"><span>Word bank (optional, commas)</span><input type="text" id="sBank" value="${esc(SRC.bank)}" placeholder="apple, banana, grapes"></label>`:`
+   <div data-k="items"><label class="f"><span><span class="grip" title="Drag to move" aria-label="Drag to move">⠿</span>Items, one per line</span><textarea id="sItems" placeholder="2 + 3 = ___ | 5 | 6 | 4&#10;Which one is a *fruit*? | apple | car | shoe&#10;What do you wear on your feet?">${esc(SRC.items)}</textarea></label>
+   <p class="note">Answer choices go after a <b>|</b> with the <b>right answer first</b> (they get mixed up on the page). Put *stars* around key words to highlight them. <b>___</b> makes a blank.</p></div>
+   <label class="f" data-k="bank"><span><span class="grip" title="Drag to move" aria-label="Drag to move">⠿</span>Word bank (optional, commas)</span><input type="text" id="sBank" value="${esc(SRC.bank)}" placeholder="apple, banana, grapes"></label>`:`
    <div class="row"><label class="btn alt sm" style="cursor:pointer">📄 Choose a PDF or pictures<input type="file" id="sFile" accept="application/pdf,image/*" multiple hidden></label><span class="note" id="fMsg" style="margin:0"></span></div>
    ${SRC.pages.length?`<p class="note">Untick pages you don't need.</p><div class="thumbs">${SRC.pages.map((p,i)=>`<label title="Page ${i+1}"><input type="checkbox" data-keep="${i}" ${SRC.keep[i]!==false?"checked":""}><img src="${p.img}" alt="Page ${i+1}"></label>`).join("")}</div>`:`<p class="note">Use resources you have the right to adapt (check the license for anything you bought).</p>`}`}
   </div>
-  <div class="step"><h3><span class="n">2</span>Who is it for?</h3>
+  <div class="step" data-k="s2"><h3><span class="grip" title="Drag to move" aria-label="Drag to move">⠿</span><span class="n">2</span>Who is it for?</h3>
    <select id="who"><optgroup label="Levels">${Object.entries(LEVELS).map(([k,v])=>`<option value="${k}" ${WHO===k?"selected":""}>${v.name}: ${v.d.split(",")[0]}</option>`).join("")}</optgroup>
     ${studs.length?`<optgroup label="Students (from Teacher Dash)">${studs.map(s=>`<option value="${s.id}" ${WHO===s.id?"selected":""}>${esc(s.name)} · ${LEVELS[stuLevel(s)].name}</option>`).join("")}</optgroup>`:""}
     <option value="custom" ${custom?"selected":""}>My own settings</option></select>
    <p class="note">${LEVELS[WHO]?esc(LEVELS[WHO].d)+".":studs.find(x=>x.id===WHO)?"Uses this student's level (set on the Students tab). Changes below make it your own settings.":"Your own mix of settings."}</p>
   </div>
-  <div class="step"><h3><span class="n">3</span>Adjust it</h3>
+  <div class="step" data-k="s3"><h3><span class="grip" title="Drag to move" aria-label="Drag to move">⠿</span><span class="n">3</span>Adjust it</h3>
    <div class="opt"><b>Print size</b>${seg("size",[["m","Regular"],["l","Large"],["xl","Extra large"]],S.size)}</div>
    <div class="opt"><b>Letters</b>${seg("font",[["reg","Regular"],["easy","Easy-read"]],S.font)}</div>
    <div class="opt"><b>Spacing</b>${seg("spacing",[["norm","Regular"],["wide","Roomy"]],S.spacing)}</div>
@@ -319,7 +336,7 @@ function makeView(){
    <label class="tog"><input type="checkbox" data-t="nameLine" ${S.nameLine?"checked":""}> Name line</label>
    <div class="opt"><b>Paper color</b>${seg("tint",[["","White"],["#fff4d6","Cream"],["#e3f0ff","Blue"],["#e6f7e6","Green"],["#fffbc8","Yellow"],["#f3e6ff","Purple"]],S.tint)}</div>
   </div>
-  <div class="step"><h3><span class="n">4</span>Use it</h3>
+  <div class="step" data-k="s4"><h3><span class="grip" title="Drag to move" aria-label="Drag to move">⠿</span><span class="n">4</span>Use it</h3>
    <div class="row"><button class="btn" id="aPrint">🖨️ Print</button><button class="btn pl" id="aScreen">🖐️ Use on screen</button></div>
    <div class="row"><button class="btn alt" id="aPer">👥 A version for each student</button></div>
    <div class="row"><button class="btn mint" data-save>💾 Save to library</button><button class="btn gh sm" data-blank="🗒️ Start a blank page">🗒️ Start a blank page</button></div>
@@ -328,10 +345,10 @@ function makeView(){
  </div>
  <div>${ASK&&hasWork()?`<div class="card resume" id="resume"><b>You were working on “${esc(SRC.title||"Untitled")}”, and it isn't in your library yet.</b><div class="row"><button class="btn sm alt" id="rKeep">Keep working</button><button class="btn sm mint" data-save>💾 Save to library</button><button class="btn sm gh" data-blank="Discard, start blank">🗑️ Discard, start blank</button></div></div>`:""}
   <div class="pvbar actbar"><span class="svState chip"></span><button class="btn sm mint" data-save>💾 Save to library</button><button class="btn sm gh" data-blank="🗒️ Start a blank page">🗒️ Start a blank page</button><span class="note aMsg" style="margin:0"></span></div>
-  <div class="pvbar"><b id="pvCount"></b><span class="sp"></span><label class="note" style="margin:0">Preview size <input type="range" min="0.35" max="1" step="0.05" value="${store.get("adaptZoom",0.6)}" id="pz" style="vertical-align:middle"></label></div><div class="pages" id="pages"></div>
-  <p class="note">Tap a picture on the page to change it.</p></div>
+  <div class="pvbar"><b id="pvCount"></b><button class="btn sm alt" id="addTb">＋ Text box</button><span id="tbTools" hidden><span class="note" style="margin:0">Text box:</span><button class="btn sm gh" data-tbf="-1" aria-label="Smaller text">A−</button><button class="btn sm gh" data-tbf="1" aria-label="Bigger text">A+</button><button class="btn sm gh" data-tbb aria-label="Bold">B</button><button class="btn sm gh" data-tbx>🗑️ Delete</button></span><button class="btn sm gh" id="mvReset" hidden>↺ Put things back</button><span class="sp"></span><label class="note" style="margin:0">Preview size <input type="range" min="0.35" max="1" step="0.05" value="${store.get("adaptZoom",0.6)}" id="pz" style="vertical-align:middle"></label></div><div class="pages" id="pages"></div>
+  <p class="note">Drag anything on the page to move it. Tap a picture to change it. Double-click a text box to type in it.</p></div>
  </div>`;
- bindMake();drawPreview();
+ bindMake();drawPreview();sortables();
 }
 function drawPreview(){
  const el=$("#pages");if(!el)return;const S=settingsFor(WHO);const stu=STU().find(x=>x.id===WHO);
@@ -339,11 +356,67 @@ function drawPreview(){
  el.style.setProperty("--pz",store.get("adaptZoom",0.6));
  el.innerHTML=pages.map(p=>`<div class="pg">${p}</div>`).join("");
  $("#pvCount").textContent=pages.length+(pages.length===1?" page":" pages");
+ const r=$("#mvReset");if(r)r.hidden=!Object.keys(SRC.moves||{}).length;
+ if(SEL){const b=el.querySelector(`[data-tb="${SEL}"]`);if(b)selectTb(b);else selectTb(null)}
  requestAnimationFrame(()=>$$("#pages .sheet").forEach(sh=>{const it=sh.querySelector(".items");if(it&&it.scrollHeight>it.clientHeight+4){const w=document.createElement("div");w.className="warn";w.textContent="Too full: pick fewer items a page or a smaller print size";sh.parentNode.prepend(w)}}));
 }
 function setOpt(k,v){
  if(LEVELS[WHO]||STU().find(x=>x.id===WHO)){SET={...settingsFor(WHO)};WHO="custom"}
  SET[k]=v;touch();makeView();
+}
+/* ---------- moving things on the page ---------- */
+let SEL=null,LASTPAGE=0,JUSTDRAGGED=false;
+const inch=()=>96*(+store.get("adaptZoom",0.6)||0.6);
+function pageOf(el){return [...$$("#pages .sheet")].indexOf(el.closest(".sheet"))}
+function selectTb(b){$$("#pages .tb.sel").forEach(x=>{x.classList.remove("sel");x.querySelector(".rz")?.remove()});SEL=b?b.dataset.tb:null;const t=$("#tbTools");if(t)t.hidden=!b;
+ if(b){b.classList.add("sel");const h=document.createElement("i");h.className="rz";h.title="Drag to make wider";b.appendChild(h)}}
+const boxOf=id=>(SRC.boxes||[]).find(x=>x.id===id);
+function editTb(b){const tx=b.querySelector(".tx");tx.contentEditable="true";tx.focus();const r=document.createRange();r.selectNodeContents(tx);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);
+ tx.onblur=()=>{tx.contentEditable="false";const o=boxOf(b.dataset.tb);if(o&&o.text!==tx.innerText){o.text=tx.innerText.replace(/\n$/,"");touch()}};
+ tx.onkeydown=e=>{if(e.key==="Escape")tx.blur()}}
+function bindPageDrag(){
+ const P=$("#pages");if(!P)return;
+ P.onpointerdown=e=>{
+  const sheet=e.target.closest(".sheet");if(sheet)LASTPAGE=pageOf(sheet);
+  if(e.target.closest('.tx[contenteditable="true"]'))return;
+  const tb=e.target.closest(".tb"),rz=e.target.closest(".rz"),blk=tb||e.target.closest("[data-mv]");
+  if(!tb&&SEL)selectTb(null);
+  if(!blk||e.button>0)return;
+  if(tb)selectTb(tb);
+  const sx=e.clientX,sy=e.clientY;let moved=false;
+  const o=tb?boxOf(tb.dataset.tb):null;const start=o?{...o}:{...((SRC.moves||{})[blk.dataset.mv]||{x:0,y:0})};
+  const mvf=ev=>{const dx=(ev.clientX-sx)/inch(),dy=(ev.clientY-sy)/inch();if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5)return;
+   if(!moved){moved=true;blk.classList.add("drag");try{blk.setPointerCapture(e.pointerId)}catch(_){}}
+   ev.preventDefault();
+   if(o&&rz){o.w=Math.max(.8,start.w+dx);tb.style.width=o.w+"in"}
+   else if(o){o.x=start.x+dx;o.y=start.y+dy;tb.style.left=o.x+"in";tb.style.top=o.y+"in"}
+   else{blk.style.translate=`${start.x+dx}in ${start.y+dy}in`;blk._mv={x:start.x+dx,y:start.y+dy}}};
+  const up=()=>{removeEventListener("pointermove",mvf);removeEventListener("pointerup",up);blk.classList.remove("drag");
+   if(!moved)return;JUSTDRAGGED=true;setTimeout(()=>JUSTDRAGGED=false,50);
+   if(!o&&blk._mv){SRC.moves=SRC.moves||{};const m=blk._mv;if(Math.abs(m.x)<.03&&Math.abs(m.y)<.03)delete SRC.moves[blk.dataset.mv];else SRC.moves[blk.dataset.mv]={x:+m.x.toFixed(3),y:+m.y.toFixed(3)};$("#mvReset").hidden=!Object.keys(SRC.moves).length}
+   touch()};
+  addEventListener("pointermove",mvf);addEventListener("pointerup",up)};
+ P.ondblclick=e=>{const tb=e.target.closest(".tb");if(tb){selectTb(tb);editTb(tb)}};
+ $("#addTb").onclick=()=>{SRC.boxes=SRC.boxes||[];const id=uid();SRC.boxes.push({id,p:Math.max(0,LASTPAGE),x:1,y:1.6,w:3.2,fs:1,b:false,text:"Type here"});SEL=id;touch();drawPreview();const b=$(`#pages [data-tb="${id}"]`);if(b){b.scrollIntoView({block:"center",behavior:"smooth"});editTb(b)}};
+ $$("[data-tbf]").forEach(x=>x.onclick=()=>{const o=boxOf(SEL);if(!o)return;o.fs=Math.min(3,Math.max(.5,+((o.fs||1)+ +x.dataset.tbf*.15).toFixed(2)));touch();drawPreview()});
+ $("[data-tbb]").onclick=()=>{const o=boxOf(SEL);if(!o)return;o.b=!o.b;touch();drawPreview()};
+ $("[data-tbx]").onclick=()=>{SRC.boxes=(SRC.boxes||[]).filter(x=>x.id!==SEL);SEL=null;touch();drawPreview();$("#tbTools").hidden=true};
+ $("#mvReset").onclick=()=>{SRC.moves={};touch();drawPreview()};
+ document.onkeydown=e=>{if(SEL&&(e.key==="Delete"||e.key==="Backspace")&&!(e.target.closest&&e.target.closest("input,textarea,[contenteditable=true]"))){e.preventDefault();$("[data-tbx]").click()}};
+}
+/* ---------- rearrange the left panel (order kept on this device) ---------- */
+function sortables(){
+ const sets=[[$("#panel"),"s"],[$('#panel [data-k="s1"]'),"f"]];
+ const O=store.get("adaptPanelOrder",{});
+ sets.forEach(([box,name])=>{if(!box)return;const kids=()=>[...box.children].filter(c=>c.dataset.k);const ord=O[name]||[];
+  if(ord.length){const slots=kids().map(c=>{const m=document.createComment("");c.before(m);return m});const sorted=kids().sort((a,b)=>{const ia=ord.indexOf(a.dataset.k),ib=ord.indexOf(b.dataset.k);return (ia<0?99:ia)-(ib<0?99:ib)});slots.forEach((m,i)=>m.replaceWith(sorted[i]))}
+  box.querySelectorAll(":scope > [data-k] .grip").forEach(g=>{if(g.closest("[data-k]").parentElement!==box)return;
+   g.onpointerdown=e=>{e.preventDefault();const it=g.closest("[data-k]");it.classList.add("lift");
+    const mv=ev=>{ev.preventDefault();const pr=$("#panel").getBoundingClientRect();if(ev.clientY<pr.top+40)$("#panel").scrollTop-=14;else if(ev.clientY>pr.bottom-40)$("#panel").scrollTop+=14;const sib=kids().filter(c=>c!==it);const after=sib.find(c=>{const r=c.getBoundingClientRect();return ev.clientY<r.top+r.height/2});if(after){if(it.nextElementSibling!==after)box.insertBefore(it,after)}else if(sib.at(-1).nextElementSibling!==it)sib.at(-1).after(it)};
+    const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);it.classList.remove("lift");const O2=store.get("adaptPanelOrder",{});O2[name]=kids().map(c=>c.dataset.k);store.set("adaptPanelOrder",O2);number()};
+    addEventListener("pointermove",mv,{passive:false});addEventListener("pointerup",up);addEventListener("pointercancel",up)}})});
+ const number=()=>{$$("#panel > .step .n").forEach((n,i)=>n.textContent=i+1);const r=$("#pnReset");if(r)r.hidden=!Object.keys(store.get("adaptPanelOrder",{})).length};
+ number();$("#pnReset").onclick=()=>{store.set("adaptPanelOrder",{});makeView()};
 }
 function bindMake(){
  $$("[data-seg]").forEach(g=>g.onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;const k=g.dataset.seg;let v=b.dataset.v;if(["perPage","nChoices","split"].includes(k))v=+v;
@@ -355,7 +428,8 @@ function bindMake(){
  $("#pz").oninput=e=>{store.set("adaptZoom",+e.target.value);$("#pages").style.setProperty("--pz",e.target.value)};
  const f=$("#sFile");if(f)f.onchange=e=>loadFiles([...e.target.files]);
  $$("[data-keep]").forEach(c=>c.onchange=()=>{SRC.keep[+c.dataset.keep]=c.checked;touch();drawPreview()});
- $("#pages").onclick=e=>{const q=e.target.closest("[data-qp]");if(q){const i=+q.dataset.qp;const it=parseItems(SRC.items)[i];TDPics.open({query:it?picQ(it.q):"",onPick:p=>{SRC.itemPics[i]=p;touch();drawPreview()}});return}
+ bindPageDrag();
+ $("#pages").onclick=e=>{if(JUSTDRAGGED)return;const q=e.target.closest("[data-qp]");if(q){const i=+q.dataset.qp;const it=parseItems(SRC.items)[i];TDPics.open({query:it?picQ(it.q):"",onPick:p=>{SRC.itemPics[i]=p;touch();drawPreview()}});return}
   const c=e.target.closest(".ch");if(c&&c.querySelector(".tdpic")){const t=c.textContent.trim();TDPics.open({query:t,title:"Picture for "+t,onPick:p=>{SRC.choicePics[t]=p;touch();drawPreview()}})}};
  $("#aPrint").onclick=()=>printPages(buildPages(SRC,settingsFor(WHO),(STU().find(x=>x.id===WHO)||{}).name||"",true));
  $("#aScreen").onclick=()=>onScreen(buildPages(SRC,settingsFor(WHO),(STU().find(x=>x.id===WHO)||{}).name||"",true));
