@@ -338,9 +338,5 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
       ]
     }
   ],
-  "pinned": [
-    "Lesson plans",
-    "IEP data sheets",
-    "Read-aloud stories"
-  ]
+  "pinned": []
 });
