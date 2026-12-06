@@ -304,7 +304,7 @@ function home(){
   h+=D.tools.length?`<div class="tools" style="margin-top:10px">${D.tools.map(t=>`<a class="tool" href="${esc(t.url)}" ${t.same?"":'target="_blank" rel="noopener"'}>${pic(t.pic||"🔗",t.name)}<span>${esc(t.name)}</span>${t.about?`<small>${esc(t.about)}</small>`:""}</a>`).join("")}</div>`
     :`<div class="empty" style="margin-top:10px"><b>Your home is empty, on purpose.</b>Add the tools you actually use in <a href="#settings" data-go="tools">⚙️ Settings</a>: any website, a Google Sheet, an app, a folder.</div>`;
   h+=`</section>`;
-  h+=lplCards();if(D.cards.clock)h+=`<section class="card"><h2>🕒 Clock</h2><div class="bigclock" id="bigClk"></div><p class="note" style="text-align:center;margin:6px 0 0">${new Date().toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"})}</p></section>`;
+  h+=(typeof lplCards==="function"?lplCards():"");if(D.cards.clock)h+=`<section class="card"><h2>🕒 Clock</h2><div class="bigclock" id="bigClk"></div><p class="note" style="text-align:center;margin:6px 0 0">${new Date().toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"})}</p></section>`;
   if(D.cards.todo)h+=`<section class="card"><h2>✅ To do</h2><ul class="todo">${D.todo.map((t,i)=>`<li class="${t.d?"d":""}"><input type="checkbox" data-td="${i}" ${t.d?"checked":""} aria-label="Done"><span>${esc(t.t)}</span><button class="btn gh sm" data-tdx="${i}" aria-label="Remove">✕</button></li>`).join("")||'<li class="note">Nothing yet.</li>'}</ul><div class="row"><input type="text" id="tdNew" placeholder="Add a to-do" style="flex:1"><button class="btn sm" id="tdAdd">Add</button></div>${D.todo.some(t=>t.d)?`<button class="btn gh sm" id="tdClr" style="margin-top:8px">Clear finished</button>`:""}</section>`;
   if(D.cards.sticky)h+=`<section class="card" style="background:#fff7c2"><h2>📝 Sticky note</h2><textarea id="sticky" rows="7" placeholder="Jot it here. It saves as you type." style="background:transparent;border-color:#e6d77a">${esc(D.sticky)}</textarea></section>`;
   if(!Object.values(D.cards).some(Boolean)&&!D.tools.length)h+=`<div class="empty">Turn on home cards in <a href="#settings">⚙️ Settings</a>.</div>`;
@@ -644,6 +644,7 @@ function lplCards(){const u=((D.lpl&&D.lpl.url)||"").trim();let h="";
   return h}
 window.addEventListener("message",e=>{if(!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin))return;const d=e.data||{};if(!d.lplW)return;
   document.querySelectorAll('iframe.lplf[data-w="'+d.lplW+'"]').forEach(f=>f.style.height=Math.min(900,Math.max(80,(d.lplH||0)+30))+"px")});
+if(typeof route==="function")route();
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="sLplUrl"||t.id==="sLplBand"){D.lpl=Object.assign({url:"",band:"K-2"},D.lpl);if(t.id==="sLplUrl")D.lpl.url=t.value.trim();else D.lpl.band=t.value;save()}});
 </script>
 <!-- ===================== LESSON PLAN LIBRARY CARDS (end) ===================== -->
