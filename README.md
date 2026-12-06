@@ -27,6 +27,10 @@ Student profiles, to-dos and notes are saved only in your own web browser. They 
 
 Your copy starts blank. Your own settings are saved in `settings/YOUR-GITHUB-NAME.js`, which only your site reads, so anyone who copies your dash starts fresh too. Students, home notes, to-dos and sticky notes are never uploaded: they stay in your browser.
 
+## My Home (private teacher page)
+
+Open `your-site/home/` (for example `https://yourname.github.io/teacher-dash/home/`) and bookmark it. It is a blank home screen just for you: add your own tools in **Settings**, pick home cards (clock, to-do, sticky note), and make schedules. **Show a schedule** presents any schedule as First-Then, First-Then-Next, One at a time, Now and Next, the Whole schedule, or a Big timer, with optional timers, chimes and follow-the-clock. My Home is saved only in your browser and is never published, so nobody else sees it. It is not linked from the main dash.
+
 ## The hubs folder
 
 | Folder | What it is |
