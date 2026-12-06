@@ -222,7 +222,7 @@ main{max-width:1200px;margin:0 auto;padding:20px max(3vw,14px) 60px}
    ===================================================================== */
 const KEY="tdhome:data";
 const DEF={title:"My Home",name:"",accent:"#5b3c88",logo:"🏡",
-  tools:[],cards:{present:true,clock:true,todo:false,sticky:false},
+  tools:[],cards:{present:true,clock:true,todo:false,sticky:false,lplWeek:false,lplSoon:false,lplAttn:false,lplStd:false},lpl:{url:"",band:"K-2"},
   schedules:[],sticky:"",todo:[],pin:"",
   pres:{sid:"auto",mode:"ft",timers:true,times:true,words:true,clock:true,auto:false,chime:true,layout:"down",bg:"sky"}};
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v)return Object.assign({},DEF,v,{cards:Object.assign({},DEF.cards,v.cards),pres:Object.assign({},DEF.pres,v.pres)})}catch(e){}return JSON.parse(JSON.stringify(DEF))}
@@ -304,7 +304,7 @@ function home(){
   h+=D.tools.length?`<div class="tools" style="margin-top:10px">${D.tools.map(t=>`<a class="tool" href="${esc(t.url)}" ${t.same?"":'target="_blank" rel="noopener"'}>${pic(t.pic||"🔗",t.name)}<span>${esc(t.name)}</span>${t.about?`<small>${esc(t.about)}</small>`:""}</a>`).join("")}</div>`
     :`<div class="empty" style="margin-top:10px"><b>Your home is empty, on purpose.</b>Add the tools you actually use in <a href="#settings" data-go="tools">⚙️ Settings</a>: any website, a Google Sheet, an app, a folder.</div>`;
   h+=`</section>`;
-  if(D.cards.clock)h+=`<section class="card"><h2>🕒 Clock</h2><div class="bigclock" id="bigClk"></div><p class="note" style="text-align:center;margin:6px 0 0">${new Date().toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"})}</p></section>`;
+  h+=lplCards();if(D.cards.clock)h+=`<section class="card"><h2>🕒 Clock</h2><div class="bigclock" id="bigClk"></div><p class="note" style="text-align:center;margin:6px 0 0">${new Date().toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"})}</p></section>`;
   if(D.cards.todo)h+=`<section class="card"><h2>✅ To do</h2><ul class="todo">${D.todo.map((t,i)=>`<li class="${t.d?"d":""}"><input type="checkbox" data-td="${i}" ${t.d?"checked":""} aria-label="Done"><span>${esc(t.t)}</span><button class="btn gh sm" data-tdx="${i}" aria-label="Remove">✕</button></li>`).join("")||'<li class="note">Nothing yet.</li>'}</ul><div class="row"><input type="text" id="tdNew" placeholder="Add a to-do" style="flex:1"><button class="btn sm" id="tdAdd">Add</button></div>${D.todo.some(t=>t.d)?`<button class="btn gh sm" id="tdClr" style="margin-top:8px">Clear finished</button>`:""}</section>`;
   if(D.cards.sticky)h+=`<section class="card" style="background:#fff7c2"><h2>📝 Sticky note</h2><textarea id="sticky" rows="7" placeholder="Jot it here. It saves as you type." style="background:transparent;border-color:#e6d77a">${esc(D.sticky)}</textarea></section>`;
   if(!Object.values(D.cards).some(Boolean)&&!D.tools.length)h+=`<div class="empty">Turn on home cards in <a href="#settings">⚙️ Settings</a>.</div>`;
@@ -377,6 +377,18 @@ function settings(){
       <label class="ck"><input type="checkbox" data-card="todo" ${D.cards.todo?"checked":""}> ✅ To do</label>
       <label class="ck"><input type="checkbox" data-card="sticky" ${D.cards.sticky?"checked":""}> 📝 Sticky note</label>
     </div>
+  </section>
+
+  <section class="card" id="secLpl"><h2>📚 Lesson Plan Library cards</h2>
+    <p class="note" style="margin-top:0">Pin cards from your private Lesson Plan Library. Only you can see them, while you're signed in to the Google account that owns it. Tap anything on a card to open it in the full app.</p>
+    <label class="field" style="display:block">Lesson Plan Library link<input type="url" id="sLplUrl" value="${esc((D.lpl&&D.lpl.url)||"")}" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%"></label>
+    <div class="opts">
+      <label class="ck"><input type="checkbox" data-card="lplWeek" ${D.cards.lplWeek?"checked":""}> 📅 Lessons this week</label>
+      <label class="ck"><input type="checkbox" data-card="lplSoon" ${D.cards.lplSoon?"checked":""}> ⏭️ Coming up</label>
+      <label class="ck"><input type="checkbox" data-card="lplAttn" ${D.cards.lplAttn?"checked":""}> 🧹 Plans to tidy</label>
+      <label class="ck"><input type="checkbox" data-card="lplStd" ${D.cards.lplStd?"checked":""}> 🧭 Standards coverage</label>
+    </div>
+    <label class="field">Standards band<select id="sLplBand">${["K-2","3-5","6-8","9-12"].map(b=>`<option ${((D.lpl&&D.lpl.band)||"K-2")===b?"selected":""}>${b}</option>`).join("")}</select></label>
   </section>
 
   <section class="card" id="secSched"><h2>🗓️ My schedules</h2>
@@ -621,5 +633,19 @@ function chime(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)
 route();lockScreen();
 if(location.hash==="#present"&&D.schedules.length)present();
 </script>
+<!-- ===================== LESSON PLAN LIBRARY CARDS (start) ===================== -->
+<style>.lplf{display:block;width:100%;height:180px;border:0;background:transparent}</style>
+<script>
+const LPLC=[["lplWeek","week","📅 Lessons this week",true],["lplSoon","soon","⏭️ Coming up",false],["lplAttn","attn","🧹 Plans to tidy",false],["lplStd","std","🧭 Standards coverage",false]];
+function lplCards(){const u=((D.lpl&&D.lpl.url)||"").trim();let h="";
+  LPLC.forEach(([k,w,t,wide])=>{if(!D.cards[k])return;
+    const src=u+(u.includes("?")?"&":"?")+"w="+w+(w==="std"?"&b="+encodeURIComponent((D.lpl&&D.lpl.band)||"K-2"):"");
+    h+=`<section class="card${wide?" wide":""}"><h2>${t}</h2>`+(/^https:\/\/script\.google\.com\//.test(u)?`<iframe class="lplf" data-w="${w}" src="${esc(src)}" title="${esc(t)}" loading="lazy"></iframe>`:`<p class="note">Add your Lesson Plan Library link in Settings → 📚 Lesson Plan Library cards.</p>`)+`</section>`});
+  return h}
+window.addEventListener("message",e=>{if(!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin))return;const d=e.data||{};if(!d.lplW)return;
+  document.querySelectorAll('iframe.lplf[data-w="'+d.lplW+'"]').forEach(f=>f.style.height=Math.min(900,Math.max(80,d.lplH||0))+"px")});
+document.addEventListener("change",e=>{const t=e.target;if(t.id==="sLplUrl"||t.id==="sLplBand"){D.lpl=Object.assign({url:"",band:"K-2"},D.lpl);if(t.id==="sLplUrl")D.lpl.url=t.value.trim();else D.lpl.band=t.value;save()}});
+</script>
+<!-- ===================== LESSON PLAN LIBRARY CARDS (end) ===================== -->
 </body>
 </html>
