@@ -22,19 +22,21 @@ window.TEACHER_DASH = {
   tagline: "Everything for my classroom in one place.",
   accentColor: "#5b3c88",                // header color (any color code)
 
-  /* ---------- Your daily schedule (shows on the Today tab) ----------
-     Use 24-hour times "HH:MM" so the dash can highlight what's happening now. */
+  /* ---------- Your daily schedule (Today tab, Screens and home notes) ----------
+     Use 24-hour times "HH:MM" so the dash can highlight what's happening now.
+     "pic" is an emoji or a picture link. Easiest: on the Today tab click Edit on the schedule, tap a
+     picture box (or "Add pictures for me"), Save, then Settings → Download my config.js. */
   schedule: [
-    { start: "08:00", end: "08:30", what: "Morning meeting" },
-    { start: "08:30", end: "09:15", what: "Reading centers" },
-    { start: "09:15", end: "10:00", what: "Math" },
-    { start: "10:00", end: "10:20", what: "Sensory break" },
-    { start: "10:20", end: "11:00", what: "Social skills (PATHS)" },
-    { start: "11:00", end: "11:45", what: "Lunch and recess" },
-    { start: "11:45", end: "12:30", what: "Life skills" },
-    { start: "12:30", end: "13:15", what: "Specials" },
-    { start: "13:15", end: "14:00", what: "Independent work and IEP data" },
-    { start: "14:00", end: "14:30", what: "Pack up and dismissal" }
+    { start: "08:00", end: "08:30", what: "Morning meeting", pic: "🌅" },
+    { start: "08:30", end: "09:15", what: "Reading centers", pic: "📖" },
+    { start: "09:15", end: "10:00", what: "Math", pic: "🔢" },
+    { start: "10:00", end: "10:20", what: "Sensory break", pic: "🧘" },
+    { start: "10:20", end: "11:00", what: "Social skills (PATHS)", pic: "🌈" },
+    { start: "11:00", end: "11:45", what: "Lunch and recess", pic: "🍽️" },
+    { start: "11:45", end: "12:30", what: "Life skills", pic: "🧼" },
+    { start: "12:30", end: "13:15", what: "Specials", pic: "🎨" },
+    { start: "13:15", end: "14:00", what: "Independent work and IEP data", pic: "✏️" },
+    { start: "14:00", end: "14:30", what: "Pack up and dismissal", pic: "🎒" }
   ],
 
   /* ---------- Your tools (the hubs folder) ----------
@@ -42,6 +44,9 @@ window.TEACHER_DASH = {
      them (and the "keywords") to match tools to a student's needs.
      Set show: false to hide a tool you don't use. */
   tools: [
+    { name: "Screens", emoji: "📺", url: "hubs/screens/index.html", show: true,
+      about: "Your class display for the board: visual schedule, now and next, timers, First-Then, voice level, name picker. Press Present for full screen.",
+      areas: ["A","M","N"], keywords: "screen projector board display visual schedule timer first then now next transitions voice level name picker classroomscreen" },
     { name: "made4u", emoji: "🖨️", url: "hubs/made4u/index.html", show: true,
       about: "One activity in, every learner's version out. Print or play adapted worksheets by profile.",
       areas: ["B","C","G","Q","R","S","T","Z"], keywords: "worksheet print adapt colors shapes counting matching sorting letters words play" },
@@ -74,8 +79,25 @@ window.TEACHER_DASH = {
     /* ---- Lesson planning ---- */
     { name: "Lesson Planner", emoji: "📝", url: "https://script.google.com/macros/s/AKfycbx6l0ShkhO00UWZuDZUixnfIMewYk8pM9H4hXGtlWllU5CT5Zl0dHGprzp3AlprFdMK/exec", show: true,
       about: "Lesson Plan Library: plan board, linked resources, standards map and Print day (one merged PDF).",
-      areas: [], keywords: "lesson plan planning standards holidays print day unit" }
+      areas: [], keywords: "lesson plan planning standards holidays print day unit" },
+
+    /* ---- Staff and families ---- */
+    { name: "I.S. Dash", emoji: "🗂️", url: "https://script.google.com/macros/s/AKfycbwetPt4rdL15xGOKmP0JMszQka_NjK4Guxvzh2CYdvVbQv5gPZQ7IPpTZCvCrwZg4UTDg/exec", show: true,
+      about: "Staff home notes (assign, staff fill in, you approve, emailed home), staff tasks and contact log. Staff sign in with their PIN.",
+      areas: [], keywords: "home notes staff tasks families parents contact log email" }
   ],
+
+  /* ---------- Home notes (the Home notes tab) ----------
+     appUrl: a button to another home notes app (leave "" for none).
+     Change the lists to match your room. signOff is the last line of every note. */
+  homeNotes: {
+    appName: "I.S. Dash home notes",
+    appUrl: "https://script.google.com/macros/s/AKfycbwetPt4rdL15xGOKmP0JMszQka_NjK4Guxvzh2CYdvVbQv5gPZQ7IPpTZCvCrwZg4UTDg/exec",
+    signOff: "",
+    ratings: ["Followed directions", "Did my work", "Was kind to friends", "Used my calm-down tools"],
+    needs: ["Change of clothes", "Snack", "Water bottle", "Diapers or pull-ups", "Wipes", "Signed paper", "Library book", "Headphones"],
+    phrases: ["Ask me about", "I worked hard on", "I'm proud of", "I had a great time at", "Tomorrow we will", "Please practice"]
+  },
 
   /* ---------- Your Resource Directory sheet ----------
      In Google Sheets: File > Share > Publish to web > pick the sheet > CSV > Publish.
@@ -107,5 +129,5 @@ window.TEACHER_DASH = {
   ],
 
   /* Which items show as big buttons on the Today tab (tool or link names). */
-  pinned: ["made4u", "IEP Goal Bank", "Lesson Planner", "Resource Library", "Calm Tools Library", "Visual Tools", "Brain Games", "PATHS Extended"]
+  pinned: ["Screens", "made4u", "IEP Goal Bank", "Lesson Planner", "Resource Library", "Calm Tools Library", "Visual Tools", "I.S. Dash", "Brain Games", "PATHS Extended"]
 };

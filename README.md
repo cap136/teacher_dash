@@ -41,6 +41,6 @@ Prefer to type? Click `config.js` in your repository, click the pencil, change t
 
 ## Tips
 
-- Use the **Back up** button on the Set up tab to move students and notes to another computer.
+- Use the **Back up** button in Settings to move students and notes to another computer.
 - "Send to your other tools" on a student copies them into made4u and the IEP Goal Bank, because they all live on the same site.
 - Use initials instead of full names if you share a computer.

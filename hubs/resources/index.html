@@ -381,7 +381,7 @@ function escHtml(str) {
 
 var urls = Array.isArray(CSV_URL) ? CSV_URL.filter(Boolean) : (CSV_URL ? [CSV_URL] : []);
 if (!urls.length) {
-  document.getElementById('grid').innerHTML = '<div class="state-msg">No resource sheet connected yet. Open config.js in your Teacher Dash and paste your published Google Sheet link next to resourceSheetCsv. The Set up tab shows how.</div>';
+  document.getElementById('grid').innerHTML = '<div class="state-msg">No resource sheet connected yet. Open config.js in your Teacher Dash and paste your published Google Sheet link next to resourceSheetCsv. Settings shows how.</div>';
 } else Promise.all(urls.map(function(u) {
     return fetch(u).then(function(res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); });
   }))

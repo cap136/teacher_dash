@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
 <!-- Your settings. Edit config.js (not this file) to make the dash yours. -->
 <script src="config.js"></script>
+<script src="pics.js"></script>
 <!-- made4u's activity bank and worksheet levels, used to match students to activities -->
 <script>var M4U={bank:[],presets:[],domains:{}};</script>
 <script src="hubs/made4u/data/profiles.js"></script>
@@ -100,6 +101,85 @@ label>span{display:block;font-weight:900;font-size:14px;margin-bottom:2px}
 .ed-group{border:2px solid var(--soft);border-radius:12px;padding:10px;margin-top:10px}
 .toast{font-weight:900;color:var(--plum)}
 .empty{text-align:center;color:var(--mute);font-weight:700;padding:24px}
+.hello{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.nowbox{display:flex;gap:10px;flex-wrap:wrap}
+.nowbox .nb{display:flex;gap:10px;align-items:center;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:8px 14px;min-width:200px}
+.nowbox .nb.now{background:var(--yel);color:#1d1626;border-color:#1d1626}
+.nowbox .nb small{display:block;font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.05em;opacity:.75}
+.nowbox .nb b{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:18px}
+.pins.compact{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pins.compact .tile{padding:10px;flex-direction:row;text-align:left;align-items:center}
+.pins.compact .tile .em{width:38px;height:38px;font-size:24px}
+.pins.compact .tile b{font-size:16px}
+.sched li .pic{width:34px;height:34px;flex:none;display:grid;place-items:center}
+.sched li .pic img,.sched li .pic .tdpic{width:34px;height:34px;font-size:26px}
+.sched li{align-items:center}
+.sc-row{display:grid;grid-template-columns:56px 108px 108px 1fr 40px;gap:6px;align-items:center;margin-top:6px}
+.sc-row input{min-height:42px}
+.picbtn{width:56px;height:52px;border:2px dashed var(--mute);background:var(--card);border-radius:12px;display:grid;place-items:center;cursor:pointer;color:var(--mute);font-weight:900;font-size:12px;padding:2px;overflow:hidden}
+.picbtn.has{border-style:solid;border-color:var(--line);background:#fff}
+.picbtn img,.picbtn .tdpic{width:44px;height:44px;font-size:30px}
+@media(max-width:600px){.sc-row{grid-template-columns:56px 1fr 1fr 40px}.sc-row .sW{grid-column:2/4}.sc-row .x{grid-row:1;grid-column:4}}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.shot{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px;font-weight:900;font-size:14px;text-align:center;background:var(--card)}
+.shot span{font-size:26px}
+.shot:hover{background:var(--soft)}
+.faces{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.faces button{border:2px solid var(--soft);background:var(--card);border-radius:12px;padding:6px 2px;font-weight:900;font-size:13px;color:var(--ink);min-height:70px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.faces button span{font-size:28px}
+.faces button[aria-pressed=true]{background:var(--yel);color:#1d1626;border-color:#1d1626}
+.rate{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:4px 0;border-bottom:2px dashed var(--soft)}
+.rate .opts{display:flex;gap:4px}
+.rate .opts button{width:44px;height:40px;border:2px solid var(--soft);background:var(--card);border-radius:10px;font-size:22px}
+.rate .opts button[aria-pressed=true]{background:var(--yel);border-color:#1d1626}
+.chip .tdpic{width:22px;height:22px;font-size:17px;margin-right:3px}
+.hn-card{background:#fff;color:#1d1626;border:3px solid #1d1626;border-radius:16px;padding:16px 18px;font-size:16px}
+.hn-card h3{margin:0;font:600 24px Fredoka,Nunito,sans-serif}
+.hn-card .dt{color:#5d5269;font-weight:800;margin-bottom:8px}
+.hn-card .big{display:flex;gap:10px;align-items:center;font:600 22px Fredoka,sans-serif;margin:6px 0 10px}
+.hn-card .big span{font-size:44px}
+.hn-card h4{margin:12px 0 4px;font:900 13px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#5d5269}
+.hn-card .rr{display:flex;justify-content:space-between;border-bottom:1px dashed #ddd;padding:3px 0}
+.hn-card .rr span:last-child{font-size:22px}
+.hn-card .did{display:flex;flex-wrap:wrap;gap:8px}
+.hn-card .did div{display:flex;flex-direction:column;align-items:center;width:78px;font-size:12px;font-weight:800;text-align:center;line-height:1.15}
+.hn-card .did .tdpic{width:52px;height:52px;font-size:40px}
+.hn-card .msg{white-space:pre-wrap;background:#fff8dd;border-radius:10px;padding:8px 10px}
+.hn-card .sign{margin-top:12px;font-weight:800}
+.hist{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:2px dashed var(--soft)}
+#printArea{display:none}
+.home{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.home .wide{grid-column:1/-1}
+@media(max-width:900px){.home{grid-template-columns:1fr}}
+.sticky textarea{background:transparent;border:none;min-height:130px;color:#1d1626;padding:0;resize:vertical}
+.sticky .sttl{background:transparent;border:none;font:600 20px Fredoka,Nunito,sans-serif;padding:0;min-height:32px;color:#1d1626;margin-bottom:4px}
+.swatch{width:26px;height:26px;border-radius:50%;border:2px solid #1d1626;min-height:0;padding:0}
+.photo{display:grid;place-items:center;background:var(--soft);border-radius:12px;padding:8px}
+.photo .ph{max-width:100%;max-height:260px;width:auto;height:auto;object-fit:contain;border-radius:8px}
+.photo .ph.tdpic-emoji{font-size:110px}
+.cap{margin-top:8px;font-weight:800}
+.cd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.cd b{font:700 56px/1 Fredoka,sans-serif;color:var(--plum)}
+.cd span{font-weight:900;font-size:18px}
+.minis{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mini{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:12px;padding:6px 10px;text-decoration:none;color:var(--ink);font-weight:900;font-size:14px;background:var(--card)}
+.mini:hover{background:var(--soft)}
+.drawer-back{position:fixed;inset:0;background:rgba(20,14,30,.45);z-index:500;display:flex;justify-content:flex-end}
+.drawer{background:var(--bg);width:min(520px,100%);height:100%;overflow:auto;border-left:3px solid var(--line);box-shadow:-6px 0 0 var(--line)}
+.drawer .dh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:var(--plum);color:#fff;position:sticky;top:0;z-index:2}
+.drawer .dh h2{color:#fff;font-size:24px}.drawer .dh .x{color:#fff}
+.drawer .db{padding:14px 18px 30px}
+.clist{list-style:none;padding:0;margin:0}
+.clist li{display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 8px;margin-bottom:6px}
+.clist .ce{font-size:22px;width:30px;text-align:center}
+.clist .cn{flex:1;min-width:0}
+.clist .btn.sm{min-height:34px;padding:2px 8px;box-shadow:none}
+.addgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.addc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);color:var(--ink);border:2px dashed var(--mute);border-radius:12px;padding:10px}
+.addc:hover{border-style:solid;border-color:var(--line)}
+.addc span{font-size:24px}.addc b{font-size:15px}.addc small{color:var(--mute);font-weight:700;font-size:12px;line-height:1.3}
+
+@media print{body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block}#printArea .hn-card{break-inside:avoid;margin:0 0 14px;box-shadow:none}}
 @media print{.top,.noprint{display:none!important}body{background:#fff;color:#000}.card{border-color:#000}}
 </style>
 </head>
@@ -110,7 +190,7 @@ label>span{display:block;font-weight:900;font-size:14px;margin-bottom:2px}
   <div><h1>Teacher <span>Dash</span></h1><p id="tagline"></p></div>
   <div class="who" id="who"></div>
  </div>
- <nav class="tabs" id="tabs"><a href="#today">Today</a><a href="#students">Students</a><a href="#find">Find for a student</a><a href="#tools">My tools</a><a href="#links">School links</a><a href="#setup">Set up</a></nav>
+ <nav class="tabs" id="tabs"><a href="#today">Today</a><a href="#students">Students</a><a href="#notes">Home notes</a><a href="#find">Find for a student</a><a href="#tools">My tools</a><a href="#links">School links</a><a href="#setup">Settings</a></nav>
 </header>
 <main class="wrap" id="view"></main>
 
@@ -123,7 +203,7 @@ const store={get(k,d){try{const v=localStorage.getItem("td:"+k);return v?JSON.pa
 /* Other hubs keep their data in this same browser; Teacher Dash can hand students to them. */
 const ext={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-/* ============ Settings: config.js, plus any changes saved on this device from the Set up tab ============ */
+/* ============ Settings: config.js, plus any changes saved on this device from the Settings tab ============ */
 const FILE_CFG=window.TEACHER_DASH||{};
 let CFG=Object.assign({},FILE_CFG,store.get("cfg",{}));
 CFG.schedule=CFG.schedule||[];CFG.tools=CFG.tools||[];CFG.linkGroups=CFG.linkGroups||[];CFG.pinned=CFG.pinned||[];
@@ -152,7 +232,7 @@ function suggestWs(s){const r=rated(s);if(!r.length)return"";const f=focusAreas(
 function wsOf(s){return s.ws||suggestWs(s)||"p3"}
 
 /* ============ Routing ============ */
-const routes={today:todayView,students:studentsView,find:findView,tools:toolsView,links:linksView,setup:setupView};
+const routes={today:todayView,notes:notesView,students:studentsView,find:findView,tools:toolsView,links:linksView,setup:setupView};
 function go(){const h=(location.hash||"#today").slice(1).split("/")[0];const r=routes[h]?h:"today";document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+r?"page":"false"));routes[r]();window.scrollTo(0,0)}
 window.addEventListener("hashchange",go);
 function header(){
@@ -169,36 +249,130 @@ function tileHTML(t,small){return `<a class="tile" href="${esc(t.url||"#")}"${ex
 const hm=d=>d.getHours()*60+d.getMinutes();
 const toMin=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||"");return m?+m[1]*60+ +m[2]:null};
 const nice=t=>{const m=toMin(t);if(m==null)return t||"";let h=Math.floor(m/60),mm=String(m%60).padStart(2,"0");const ap=h>=12?"PM":"AM";h=h%12||12;return `${h}:${mm} ${ap}`};
+function schedNow(){const n=hm(new Date());const S=CFG.schedule.map(x=>({...x,a:toMin(x.start),b:toMin(x.end)})).filter(x=>x.a!=null);const now=S.find(x=>n>=x.a&&x.b!=null&&n<x.b);const next=S.find(x=>x.a>n);return {now,next}}
+/* ============ Today: a dash of cards you choose ============
+   Saved as a list of cards: {id, type, wide, opt}. Customize adds, removes, moves and resizes them.
+   The list lives on this device, and goes into config.js (home) when you download it from Settings. */
+const CARDS={
+ apps:{n:"Big buttons",e:"🚀",d:"Your pinned apps and links.",wide:true},
+ nownext:{n:"Now and next",e:"➡️",d:"What's happening now and what's next, with pictures.",wide:true},
+ schedule:{n:"Today's schedule",e:"🗓️",d:"Your day with pictures. Edit it right on the card."},
+ homenotes:{n:"Home notes",e:"✉️",d:"Who has a note today, and a shortcut to write them."},
+ screens:{n:"Big screen",e:"📺",d:"Open a class screen: schedule, timer, First-Then and more."},
+ todo:{n:"To do",e:"✅",d:"A quick checklist."},
+ sticky:{n:"Sticky note",e:"🟨",d:"Reminders or sub notes. Add as many as you like.",multi:true},
+ photo:{n:"Picture",e:"🖼️",d:"A photo or visual: class picture, a reminder, today's focus.",multi:true},
+ countdown:{n:"Countdown",e:"⏳",d:"Days until a break, a field trip or an IEP meeting.",multi:true},
+ links:{n:"Link group",e:"🔗",d:"One of your School links groups as small buttons.",multi:true},
+ students:{n:"My students",e:"👥",d:"Jump to a student's profile, Find or home note."}
+};
+const HOME_DEF=[{type:"apps",wide:true},{type:"nownext",wide:true},{type:"schedule"},{type:"screens"},{type:"homenotes"},{type:"todo"},{type:"sticky"}];
+function homeCards(){let H=store.get("home",null)||CFG.home||HOME_DEF;H=H.filter(c=>CARDS[c.type]).map(c=>({id:c.id||uid(),type:c.type,wide:c.wide??!!CARDS[c.type].wide,opt:c.opt||{}}));return H}
+let HOME=homeCards();
+const saveHome=()=>store.set("home",HOME);
 function todayView(){
  const d=new Date(),hr=d.getHours();const hi=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
- const items=allItems();const pins=(CFG.pinned||[]).map(n=>items.find(i=>i.name===n)).filter(Boolean);
- V().innerHTML=`<div class="sect"><h2>${hi}${CFG.teacherName?", "+esc(CFG.teacherName):""}!</h2><p>${d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})}</p>
- <div class="pins" style="margin-bottom:18px">${(pins.length?pins:items.slice(0,6)).map(t=>tileHTML(t)).join("")}</div>
- <div class="grid g2">
-  <div class="card"><h3>Today's schedule</h3><ul class="sched" id="sched"></ul>${CFG.schedule.length?"":`<p class="note">Add your schedule on the Set up tab.</p>`}</div>
-  <div class="grid" style="align-content:start">
-   <div class="card"><h3>Timer</h3><div class="timer" id="tmr" aria-live="polite">00:00</div>
-    <div class="row" style="justify-content:center">${[1,2,5,10,15].map(m=>`<button class="btn gh sm" data-t="${m}">${m} min</button>`).join("")}</div>
-    <div class="row" style="justify-content:center"><button class="btn" id="tgo">Start</button><button class="btn gh" id="treset">Reset</button></div></div>
-   <div class="card"><h3>To do</h3><ul class="todo" id="todo"></ul>
-    <form class="row" id="todoF"><input type="text" id="todoIn" placeholder="Add a to-do" aria-label="New to-do" style="flex:1"><button class="btn alt">Add</button></form></div>
-   <div class="card"><h3>Sticky note</h3><textarea id="sticky" aria-label="Sticky note" placeholder="Reminders, sub notes, anything...">${esc(store.get("sticky",""))}</textarea><p class="note">Saved on this device as you type.</p></div>
-  </div>
- </div></div>`;
- drawSched();drawTodo();
- $("#sticky").oninput=e=>store.set("sticky",e.target.value);
- $("#todoF").onsubmit=e=>{e.preventDefault();const v=$("#todoIn").value.trim();if(!v)return;const T=store.get("todo",[]);T.push({id:uid(),t:v,ok:false});store.set("todo",T);$("#todoIn").value="";drawTodo()};
- TM.bind();
+ V().innerHTML=`<div class="sect">
+ <div class="hello"><div><h2>${hi}${CFG.teacherName?", "+esc(CFG.teacherName):""}!</h2><p style="margin:0">${d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})}</p></div><button class="btn gh" id="custBtn">⚙️ Customize</button></div>
+ <div class="home">${HOME.map(c=>`<div class="hc ${c.wide?"wide":""}" data-card="${c.id}"></div>`).join("")||`<div class="card empty wide">Your dash is empty. Click Customize to add cards.</div>`}</div></div>`;
+ HOME.forEach(drawCard);
+ $("#custBtn").onclick=openCustomize;
 }
-function drawSched(){const el=$("#sched");if(!el)return;const n=hm(new Date());el.innerHTML=CFG.schedule.map(s=>{const a=toMin(s.start),b=toMin(s.end);const cls=a!=null&&b!=null?(n>=a&&n<b?"now":n>=b?"done":""):"";return `<li class="${cls}"><span class="t">${esc(nice(s.start))}</span><span>${esc(s.what)}${cls==="now"?" ← now":""}</span></li>`}).join("")}
+function drawCard(c){
+ const el=document.querySelector(`[data-card="${c.id}"]`);if(!el)return;const o=c.opt;
+ const card=(h,inner)=>`<div class="card" style="height:100%">${h?`<h3>${h}</h3>`:""}${inner}</div>`;
+ const today=dkey();const N=store.get("notes",{});
+ switch(c.type){
+  case"apps":{const items=allItems();const pins=(CFG.pinned||[]).map(n=>items.find(i=>i.name===n)).filter(Boolean);
+   el.innerHTML=`<div class="pins compact">${(pins.length?pins:items.slice(0,8)).map(t=>tileHTML(t)).join("")}</div>`;break}
+  case"nownext":el.innerHTML=`<div class="nowbox" id="nowbox"></div>`;drawSched();break;
+  case"schedule":el.innerHTML=`<div class="card" id="schedCard" style="height:100%"></div>`;drawSchedCard();break;
+  case"homenotes":{const done=STU.filter(x=>N[x.id+"|"+today]);
+   el.innerHTML=card("",`<div class="row" style="margin:0;justify-content:space-between"><h3 style="margin:0">Home notes today</h3><a class="btn alt sm" href="#notes">Write notes →</a></div>
+    ${STU.length?`<p class="note">${done.length} of ${STU.length} written.</p><div class="chips" style="margin-top:8px">${STU.map(x=>`<a class="chip" href="#notes" data-gostu="${x.id}" style="text-decoration:none;color:inherit" aria-pressed="${!!N[x.id+"|"+today]}">${N[x.id+"|"+today]?"✓ ":""}${esc(x.name)}</a>`).join("")}</div>`:`<p class="note">Add students on the Students tab to start writing home notes.</p>`}
+    ${CFG.homeNotes?.appUrl?`<div class="row"><a class="btn gh sm" href="${esc(CFG.homeNotes.appUrl)}" target="_blank" rel="noopener">${esc(CFG.homeNotes.appName||"Staff home notes app")} ↗</a></div>`:""}`);break}
+  case"screens":el.innerHTML=card("📺 Put it on the big screen",`<p class="note" style="margin-top:0">Opens Screens, the class display, in a new tab. Press Present for full screen.</p>
+    <div class="shots" style="margin-top:8px">${[["schedule","🗓️","Visual schedule"],["nownext","➡️","Now and next"],["timer","⏱️","Timer"],["firstthen","1️⃣","First, then"],["work","✏️","Work time"],["pick","🎯","Name picker"]].map(([k,e,n])=>`<a class="shot" href="hubs/screens/index.html#${k}" target="_blank" rel="noopener"><span>${e}</span>${n}</a>`).join("")}</div>`);break;
+  case"todo":el.innerHTML=card("To do",`<ul class="todo" id="todo"></ul><form class="row" id="todoF"><input type="text" id="todoIn" placeholder="Add a to-do" aria-label="New to-do" style="flex:1"><button class="btn alt">Add</button></form>`);
+   drawTodo();$("#todoF").onsubmit=e=>{e.preventDefault();const v=$("#todoIn").value.trim();if(!v)return;const T=store.get("todo",[]);T.push({id:uid(),t:v,ok:false});store.set("todo",T);$("#todoIn").value="";drawTodo()};break;
+  case"sticky":{const k=HOME.filter(x=>x.type==="sticky")[0]===c?"sticky":"sticky:"+c.id;
+   el.innerHTML=`<div class="card sticky" style="height:100%;background:${esc(o.color||"#fff3b0")};color:#1d1626"><input class="sttl" value="${esc(o.title||"Sticky note")}" aria-label="Sticky note title"><textarea aria-label="Sticky note" placeholder="Reminders, sub notes, anything...">${esc(store.get(k,""))}</textarea>
+    <div class="row" style="margin-top:4px">${["#fff3b0","#ffd6e0","#cdeffd","#d4f5dd","#e6dcff"].map(col=>`<button class="swatch" data-col="${col}" style="background:${col}" aria-label="Note color"></button>`).join("")}</div></div>`;
+   el.querySelector("textarea").oninput=e=>store.set(k,e.target.value);
+   el.querySelector(".sttl").onchange=e=>{o.title=e.target.value;saveHome()};
+   el.querySelectorAll("[data-col]").forEach(b=>b.onclick=()=>{o.color=b.dataset.col;saveHome();drawCard(c)});break}
+  case"photo":el.innerHTML=card("",`${o.pic?`<div class="photo">${TDPics.html(o.pic,"ph",o.caption)}</div>`:`<div class="empty" style="padding:14px">No picture yet.</div>`}
+    <input type="text" class="cap" value="${esc(o.caption||"")}" placeholder="Caption (optional)" aria-label="Caption"><div class="row"><button class="btn gh sm" data-pp>🖼️ ${o.pic?"Change":"Pick a"} picture</button></div>`);
+   el.querySelector("[data-pp]").onclick=()=>TDPics.open({query:o.caption||"",onPick:p=>{o.pic=p;saveHome();drawCard(c)}});
+   el.querySelector(".cap").onchange=e=>{o.caption=e.target.value;saveHome()};break;
+  case"countdown":{let days=null;if(o.date){const [y,m,dd]=o.date.split("-").map(Number);days=Math.round((new Date(y,m-1,dd)-new Date(d0().getFullYear(),d0().getMonth(),d0().getDate()))/864e5)}
+   el.innerHTML=card("",`<div class="cd">${o.date?`<b>${days>0?days:days===0?"Today!":"✓"}</b><span>${days>0?(days===1?"day until":"days until"):days===0?"":"done:"} ${esc(o.what||"")}</span>`:`<span class="note">Set a date below.</span>`}</div>
+    <div class="row"><input type="text" class="cdw" value="${esc(o.what||"")}" placeholder="Winter break" aria-label="What" style="flex:1"><input type="date" class="cdd" value="${esc(o.date||"")}" aria-label="Date"></div>`);
+   el.querySelector(".cdw").oninput=e=>{o.what=e.target.value;saveHome();const sp=el.querySelector(".cd span");if(sp&&o.date)sp.textContent=sp.textContent.replace(/(until|done:)\s.*$/,"$1 "+o.what)};el.querySelector(".cdd").onchange=e=>{o.date=e.target.value;saveHome();drawCard(c)};break}
+  case"links":{const G=CFG.linkGroups;const g=G.find(x=>x.title===o.group)||G[0];
+   el.innerHTML=card("",`<div class="row" style="margin:0;justify-content:space-between"><h3 style="margin:0">${esc(g?.title||"Links")}</h3>${G.length>1?`<select class="lg" aria-label="Which group" style="width:auto;min-height:36px">${G.map(x=>`<option ${x===g?"selected":""}>${esc(x.title)}</option>`).join("")}</select>`:""}</div>
+    <div class="minis">${(g?.links||[]).map(l=>`<a class="mini" href="${esc(l.url)}"${ext_(l.url)}><span>${esc(l.emoji||"🔗")}</span>${esc(l.name)}</a>`).join("")||`<p class="note">No links in this group. Add some in Settings.</p>`}</div>`);
+   const sel=el.querySelector(".lg");if(sel)sel.onchange=e=>{o.group=e.target.value;saveHome();drawCard(c)};break}
+  case"students":el.innerHTML=card("👥 My students",STU.length?STU.map(x=>`<div class="res"><span><b>${esc(x.name)}</b><small>${rated(x).length} areas · ${N[x.id+"|"+today]?"note written":"no note yet"}</small></span><span class="row" style="margin:0"><a class="btn gh sm" href="#students" data-gostu="${x.id}">Profile</a><a class="btn gh sm" href="#find" data-gostu="${x.id}">Find</a><a class="btn gh sm" href="#notes" data-gostu="${x.id}">Note</a></span></div>`).join(""):`<p class="note">Add students on the Students tab.</p>`);break;
+ }
+ el.querySelectorAll("[data-gostu]").forEach(a=>a.onclick=()=>{curStu=a.dataset.gostu;store.set("cur",curStu)});
+}
+const d0=()=>new Date();
+function openCustomize(){
+ const back=document.createElement("div");back.className="drawer-back";
+ back.innerHTML=`<aside class="drawer" role="dialog" aria-modal="true" aria-label="Customize your dash"><div class="dh"><h2 style="margin:0">Customize your dash</h2><button class="x" data-close aria-label="Close">✕</button></div><div class="db"></div></aside>`;
+ document.body.appendChild(back);
+ const close=()=>{back.remove();todayView()};
+ back.addEventListener("click",e=>{if(e.target===back||e.target.closest("[data-close]"))close()});
+ const draw=()=>{
+  const on=new Set(HOME.map(c=>c.type));
+  back.querySelector(".db").innerHTML=`<h3>On your dash</h3><p class="note" style="margin-top:0">Move cards up or down, make them wide or half width, or take them off.</p>
+   <ol class="clist">${HOME.map((c,i)=>{const k=CARDS[c.type];return `<li><span class="ce">${k.e}</span><span class="cn"><b>${esc(c.type==="sticky"&&c.opt.title?c.opt.title:c.type==="countdown"&&c.opt.what?k.n+": "+c.opt.what:k.n)}</b></span>
+    <button class="btn gh sm" data-mv="${i}:-1" ${i===0?"disabled":""} aria-label="Move up">▲</button><button class="btn gh sm" data-mv="${i}:1" ${i===HOME.length-1?"disabled":""} aria-label="Move down">▼</button>
+    <button class="btn gh sm" data-wd="${i}" title="Width">${c.wide?"⬌ Wide":"◧ Half"}</button><button class="x" data-rm="${i}" aria-label="Remove">✕</button></li>`}).join("")||`<li class="note">Nothing on your dash yet.</li>`}</ol>
+   <h3 style="margin-top:18px">Add to your dash</h3><div class="addgrid">${Object.entries(CARDS).filter(([k,v])=>v.multi||!on.has(k)).map(([k,v])=>`<button class="addc" data-add="${k}"><span>${v.e}</span><b>${v.n}</b><small>${esc(v.d)}</small></button>`).join("")}</div>
+   <div class="row" style="margin-top:18px"><button class="btn gh sm" data-reset>Start over with the starter dash</button></div>
+   <p class="note">Saved on this computer. To keep this layout on every device, go to Settings and click Download my config.js.</p>
+   <p class="note">Which apps show as big buttons? Pick them in <a href="#setup" data-close>Settings → Big buttons</a>.</p>`;
+ };
+ back.querySelector(".db").addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.mv){const [i,dir]=t.dataset.mv.split(":").map(Number);const j=i+dir;[HOME[i],HOME[j]]=[HOME[j],HOME[i]]}
+  else if(t.dataset.wd){const c=HOME[+t.dataset.wd];c.wide=!c.wide}
+  else if(t.dataset.rm){HOME.splice(+t.dataset.rm,1)}
+  else if(t.dataset.add){HOME.push({id:uid(),type:t.dataset.add,wide:!!CARDS[t.dataset.add].wide,opt:{}})}
+  else if(t.dataset.reset!==undefined){HOME=HOME_DEF.map(c=>({id:uid(),type:c.type,wide:!!c.wide,opt:{}}))}
+  else return;
+  saveHome();draw();
+ });
+ draw();back.querySelector("[data-close]").focus();
+}
+let schEdit=false;
+function drawSchedCard(){
+ const c=$("#schedCard");if(!c)return;
+ if(!schEdit){
+  c.innerHTML=`<div class="row" style="margin:0;justify-content:space-between"><h3 style="margin:0">Today's schedule</h3><button class="btn gh sm" id="schEditBtn">✏️ Edit</button></div><ul class="sched" id="sched" style="margin-top:8px"></ul>${CFG.schedule.length?"":`<p class="note">No schedule yet. Click Edit to add your day.</p>`}`;
+  $("#schEditBtn").onclick=()=>{schEdit=true;SCH=JSON.parse(JSON.stringify(CFG.schedule));drawSchedCard()};drawSched();return;
+ }
+ c.innerHTML=`<h3>Edit schedule</h3><p class="note" style="margin-top:0">Tap a picture box to search picture symbols, pick an emoji or use your own photo. Or let the dash pick pictures for you, then change any you don't like. Pictures show here, on Screens and on home notes.</p>
+  <div id="cSched"></div>
+  <div class="row"><button class="btn gh sm" id="schAdd">+ Add activity</button><button class="btn pl sm" id="schAuto">✨ Add pictures for me</button></div>
+  <div class="row"><button class="btn" id="schSave">Save</button><button class="btn gh" id="schCancel">Cancel</button></div><p class="note toast" id="schMsg"></p>
+  <p class="note">Saves on this computer. To keep it for every device, go to Settings and click Download my config.js.</p>`;
+ drawSchedEditor();
+ $("#schAdd").onclick=()=>{readSchedRows();const last=SCH[SCH.length-1];SCH.push({start:last?.end||"08:00",end:"",what:"",pic:""});drawSchedEditor();const r=document.querySelectorAll("#cSched .sW");r[r.length-1]?.focus()};
+ $("#schAuto").onclick=async()=>{readSchedRows();const todo=SCH.filter(x=>x.what&&!x.pic);if(!todo.length){$("#schMsg").textContent="Every activity already has a picture.";return}let n=0;for(const x of todo){$("#schMsg").textContent=`Finding pictures… ${++n} of ${todo.length}`;x.pic=await TDPics.autoFind(x.what)}drawSchedEditor();const miss=todo.filter(x=>!x.pic).length;$("#schMsg").textContent=`Added ${todo.length-miss} picture${todo.length-miss===1?"":"s"}${miss?`. ${miss} still need one: tap their box`:""}. Click Save to keep them.`};
+ $("#schCancel").onclick=()=>{schEdit=false;drawSchedCard()};
+ $("#schSave").onclick=()=>{readSchedRows();const sched=SCH.filter(x=>x.what).map(x=>{const o={start:x.start,end:x.end,what:x.what};if(x.pic)o.pic=x.pic;return o}).sort((a,b)=>(toMin(a.start)??9999)-(toMin(b.start)??9999));
+  const saved=store.get("cfg",{});saved.schedule=sched;store.set("cfg",saved);CFG.schedule=sched;schEdit=false;drawSchedCard()};
+}
+function drawSched(){
+ const el=$("#sched");if(!el)return;const n=hm(new Date());
+ el.innerHTML=CFG.schedule.map(s=>{const a=toMin(s.start),b=toMin(s.end);const cls=a!=null&&b!=null?(n>=a&&n<b?"now":n>=b?"done":""):"";return `<li class="${cls}"><span class="t">${esc(nice(s.start))}</span><span class="pic">${TDPics.html(s.pic,"tdpic",s.what)}</span><span>${esc(s.what)}${cls==="now"?" ← now":""}</span></li>`}).join("");
+ const nb=$("#nowbox");if(nb){const {now,next}=schedNow();nb.innerHTML=(now?`<div class="nb now">${TDPics.html(now.pic,"tdpic")}<div><small>Now · until ${esc(nice(now.end))}</small><b>${esc(now.what)}</b></div></div>`:"")+(next?`<div class="nb">${TDPics.html(next.pic,"tdpic")}<div><small>Next · ${esc(nice(next.start))}</small><b>${esc(next.what)}</b></div></div>`:"")+(!now&&!next?`<div class="nb"><span class="tdpic tdpic-emoji">🏠</span><div><small>${CFG.schedule.length?"All done":"No schedule yet"}</small><b>${CFG.schedule.length?"The school day is over":"Add one on the schedule card"}</b></div></div>`:"")}
+}
 setInterval(drawSched,30000);
 function drawTodo(){const el=$("#todo");if(!el)return;const T=store.get("todo",[]);el.innerHTML=T.map(t=>`<li class="${t.ok?"ok":""}"><input type="checkbox" data-td="${t.id}" ${t.ok?"checked":""} aria-label="Done"><span>${esc(t.t)}</span><button class="x" data-tdx="${t.id}" aria-label="Remove">✕</button></li>`).join("")||`<li class="note">Nothing yet.</li>`}
-const TM={left:0,end:0,int:null,
- show(){const el=$("#tmr");if(!el)return;const s=Math.max(0,Math.round(this.end?(this.end-Date.now())/1000:this.left));el.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");el.classList.toggle("end",this.end&&s===0);const b=$("#tgo");if(b)b.textContent=this.end?"Pause":"Start"},
- tick(){if(this.end&&Date.now()>=this.end){this.end=0;this.left=0;clearInterval(this.int);this.int=null;try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=660;o.start();o.stop(c.currentTime+.6)}catch(e){}const el=$("#tmr");if(el){el.textContent="Time!";el.classList.add("end")}return}this.show()},
- bind(){this.show();document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{this.end=0;clearInterval(this.int);this.int=null;this.left=+b.dataset.t*60;this.show()});
-  $("#tgo").onclick=()=>{if(this.end){this.left=(this.end-Date.now())/1000;this.end=0;clearInterval(this.int);this.int=null}else if(this.left>0){this.end=Date.now()+this.left*1000;this.int=setInterval(()=>this.tick(),250)}this.show()};
-  $("#treset").onclick=()=>{this.end=0;this.left=0;clearInterval(this.int);this.int=null;this.show()}}};
 
 /* ============ Students ============ */
 function studentsView(){
@@ -262,6 +436,104 @@ function sendTo(s,where){
  }
 }
 
+/* ============ Home notes ============
+   One note per student per day, saved on this device: {day, rate:{item:"g|o|t"}, did:[activity], needs:[item], msg, sent}
+   Family name and email are kept on the student (this device only). */
+const HN_DEF={ratings:["Followed directions","Did my work","Was kind to friends","Used my calm-down tools"],
+ needs:["Change of clothes","Snack","Water bottle","Diapers or pull-ups","Wipes","Signed paper","Library book","Headphones"],
+ phrases:["Ask me about","I worked hard on","I'm proud of","I had a great time at","Tomorrow we will","Please practice"],
+ days:[["great","😀","Great day"],["good","🙂","Good day"],["mixed","😐","Up and down"],["tough","😟","Tough day"]]};
+const hnCfg=()=>Object.assign({},HN_DEF,CFG.homeNotes||{});
+const RATE={g:"😀",o:"🙂",t:"😕"};
+const dkey=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dnice=k=>{const [y,m,dd]=k.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})};
+let hnDay=dkey();
+function notesView(){
+ const H=hnCfg();const s=stuBy(curStu)||STU[0];if(s)curStu=s.id;
+ const N=store.get("notes",{});const key=s?s.id+"|"+hnDay:"";const n=s?(N[key]||{}):{};
+ const did=CFG.schedule.filter(x=>x.what);
+ V().innerHTML=`<div class="sect"><div class="row" style="margin:0;justify-content:space-between;align-items:flex-end"><div><h2>Home notes</h2><p style="margin:0">Tap through a quick note for each student, then print it, copy it or open it as an email. Notes are saved only on this device.</p></div>
+  ${H.appUrl?`<a class="btn pl" href="${esc(H.appUrl)}" target="_blank" rel="noopener">${esc(H.appName||"Staff home notes app")} ↗</a>`:""}</div>
+ ${STU.length?`<div class="row"><label style="width:190px"><span>Day</span><input type="date" id="hnDay" value="${hnDay}"></label><div class="stu-list" style="margin:0;align-self:flex-end">${STU.map(x=>`<button class="chip" data-hnstu="${x.id}" aria-pressed="${x.id===curStu}">${N[x.id+"|"+hnDay]?"✓ ":""}${esc(x.name)}</button>`).join("")}</div></div>
+ <div class="grid g2" style="margin-top:12px">
+  <div class="card">
+   <h3>Family</h3><div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+    <label><span>Name on the note</span><input type="text" id="hnName" value="${esc(s.noteName||s.name)}" placeholder="First name"></label>
+    <label><span>Family greeting</span><input type="text" id="hnFam" value="${esc(s.family||"")}" placeholder="e.g. Ms. Lee"></label>
+    <label style="grid-column:1/-1"><span>Family email (for the email button)</span><input type="email" id="hnEmail" value="${esc(s.email||"")}" placeholder="family@example.com"></label></div>
+   <h3 style="margin-top:16px">How was the day?</h3><div class="faces">${H.days.map(([k,e,t])=>`<button data-hnday="${k}" aria-pressed="${n.day===k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>
+   <h3 style="margin-top:16px">Today I…</h3>${H.ratings.map((r,i)=>`<div class="rate"><span>${esc(r)}</span><span class="opts">${Object.entries(RATE).map(([k,e])=>`<button data-hnrate="${i}:${k}" aria-pressed="${(n.rate||{})[r]===k}" aria-label="${esc(r)}: ${e}">${e}</button>`).join("")}</span></div>`).join("")}
+   <h3 style="margin-top:16px">What we did</h3>${did.length?`<div class="chips">${did.map(x=>`<button class="chip" data-hndid="${esc(x.what)}" aria-pressed="${(n.did||[]).includes(x.what)}">${TDPics.html(x.pic,"tdpic")}${esc(x.what)}</button>`).join("")}</div>`:`<p class="note">Add your schedule on the Today tab (Edit) to tap activities here.</p>`}
+   <h3 style="margin-top:16px">Please send</h3><div class="chips">${H.needs.map(x=>`<button class="chip" data-hnneed="${esc(x)}" aria-pressed="${(n.needs||[]).includes(x)}">${esc(x)}</button>`).join("")}</div>
+   <h3 style="margin-top:16px">Note</h3><div class="chips" style="margin-bottom:6px">${H.phrases.map(x=>`<button class="chip" data-hnph="${esc(x)}">+ ${esc(x)}…</button>`).join("")}</div>
+   <textarea id="hnMsg" placeholder="Anything else to share with home">${esc(n.msg||"")}</textarea>
+   <div class="row"><button class="btn gh sm" id="hnClear">Clear this note</button></div>
+  </div>
+  <div class="grid" style="align-content:start">
+   <div class="card"><h3>Preview</h3><div id="hnPrev"></div>
+    <div class="row"><button class="btn" id="hnPrint">🖨️ Print</button><button class="btn alt" id="hnMail">✉️ Email</button><button class="btn gh" id="hnCopy">📋 Copy</button></div>
+    <div class="row"><label class="row" style="margin:0;gap:6px;font-weight:900"><input type="checkbox" id="hnSent" ${n.sent?"checked":""} style="width:22px;height:22px"> Sent home</label><button class="btn gh sm" id="hnAll">🖨️ Print all notes for this day</button></div>
+    <p class="note toast" id="hnMsgOut"></p></div>
+   <div class="card"><h3>${esc(s.name)}'s past notes</h3><div id="hnHist"></div></div>
+  </div>
+ </div>`:`<div class="card empty">Add students on the Students tab first. Then come back to write their notes.</div>`}</div>`;
+ if(!s)return;
+ const cur=()=>{const A=store.get("notes",{});return A[s.id+"|"+hnDay]||{}};
+ const put=(f,redraw)=>{const A=store.get("notes",{});const k=s.id+"|"+hnDay;const x=A[k]||{};f(x);x.saved=Date.now();A[k]=x;store.set("notes",A);if(redraw)notesView();else hnPreview(s)};
+ $("#hnDay").onchange=e=>{hnDay=e.target.value||dkey();notesView()};
+ $("#hnName").onchange=e=>{s.noteName=e.target.value.trim();saveStu();hnPreview(s)};
+ $("#hnFam").onchange=e=>{s.family=e.target.value.trim();saveStu();hnPreview(s)};
+ $("#hnEmail").onchange=e=>{s.email=e.target.value.trim();saveStu()};
+ $("#hnMsg").oninput=e=>put(x=>x.msg=e.target.value);
+ $("#hnSent").onchange=e=>put(x=>x.sent=e.target.checked,true);
+ document.querySelectorAll("[data-hnstu]").forEach(b=>b.onclick=()=>{curStu=b.dataset.hnstu;store.set("cur",curStu);notesView()});
+ document.querySelectorAll("[data-hnday]").forEach(b=>b.onclick=()=>put(x=>x.day=x.day===b.dataset.hnday?"":b.dataset.hnday,true));
+ document.querySelectorAll("[data-hnrate]").forEach(b=>b.onclick=()=>{const [i,k]=b.dataset.hnrate.split(":");const r=hnCfg().ratings[+i];put(x=>{x.rate=x.rate||{};x.rate[r]=x.rate[r]===k?"":k},true)});
+ document.querySelectorAll("[data-hndid]").forEach(b=>b.onclick=()=>put(x=>{const v=b.dataset.hndid;x.did=x.did||[];x.did=x.did.includes(v)?x.did.filter(y=>y!==v):[...x.did,v]},true));
+ document.querySelectorAll("[data-hnneed]").forEach(b=>b.onclick=()=>put(x=>{const v=b.dataset.hnneed;x.needs=x.needs||[];x.needs=x.needs.includes(v)?x.needs.filter(y=>y!==v):[...x.needs,v]},true));
+ document.querySelectorAll("[data-hnph]").forEach(b=>b.onclick=()=>{const t=$("#hnMsg");t.value=(t.value&&!/\s$/.test(t.value)?t.value+" ":t.value)+b.dataset.hnph+" ";t.focus();put(x=>x.msg=t.value)});
+ let arm=false;$("#hnClear").onclick=e=>{if(!arm){arm=true;e.target.textContent="Click again to clear";setTimeout(()=>{arm=false;if(e.target.isConnected)e.target.textContent="Clear this note"},3000);return}const A=store.get("notes",{});delete A[s.id+"|"+hnDay];store.set("notes",A);notesView()};
+ $("#hnPrint").onclick=()=>hnPrint([[s,cur()]]);
+ $("#hnAll").onclick=()=>{const A=store.get("notes",{});const L=STU.map(x=>[x,A[x.id+"|"+hnDay]]).filter(v=>v[1]);if(!L.length){$("#hnMsgOut").textContent="No notes written for this day yet.";return}hnPrint(L)};
+ $("#hnCopy").onclick=async()=>{try{await navigator.clipboard.writeText(hnText(s,cur(),hnDay));$("#hnMsgOut").textContent="Copied. Paste it into ClassDojo, Remind, a text or an email."}catch(e){$("#hnMsgOut").textContent="Your browser blocked copying. Select the preview and copy it instead."}};
+ $("#hnMail").onclick=()=>{const subj=(s.noteName||s.name)+"'s day: "+dnice(hnDay);location.href="mailto:"+encodeURIComponent(s.email||"")+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(hnText(s,cur(),hnDay));put(x=>x.sent=true);$("#hnSent").checked=true};
+ hnPreview(s);
+ const A=store.get("notes",{});const past=Object.keys(A).filter(k=>k.startsWith(s.id+"|")).map(k=>k.split("|")[1]).sort().reverse();
+ $("#hnHist").innerHTML=past.length?past.slice(0,30).map(dk=>{const x=A[s.id+"|"+dk];const d=H.days.find(v=>v[0]===x.day);return `<div class="hist"><span><b>${esc(dnice(dk))}</b> ${d?d[1]:""} ${x.sent?`<span class="tag">sent</span>`:""}</span><button class="btn gh sm" data-hnopen="${dk}">Open</button></div>`}).join(""):`<p class="note">No notes yet.</p>`;
+ document.querySelectorAll("[data-hnopen]").forEach(b=>b.onclick=()=>{hnDay=b.dataset.hnopen;notesView()});
+}
+function hnSign(){const H=hnCfg();return H.signOff||[CFG.teacherName,CFG.room].filter(Boolean).join(", ")}
+function hnCardHTML(s,n,day){
+ const H=hnCfg();const d=H.days.find(v=>v[0]===n.day);const rated=H.ratings.filter(r=>(n.rate||{})[r]);
+ const did=(n.did||[]).map(w=>CFG.schedule.find(x=>x.what===w)||{what:w});
+ return `<div class="hn-card"><h3>${esc(s.noteName||s.name)}'s day</h3><div class="dt">${esc(dnice(day))}${CFG.room?" · "+esc(CFG.room):""}</div>
+ ${s.family?`<div>Hi ${esc(s.family)},</div>`:""}
+ ${d?`<div class="big"><span>${d[1]}</span>${esc(d[2])}</div>`:""}
+ ${rated.length?`<h4>Today I…</h4>${rated.map(r=>`<div class="rr"><span>${esc(r)}</span><span>${RATE[n.rate[r]]}</span></div>`).join("")}`:""}
+ ${did.length?`<h4>What we did</h4><div class="did">${did.map(x=>`<div>${TDPics.html(x.pic,"tdpic")||"<span class='tdpic tdpic-emoji'>•</span>"}${esc(x.what)}</div>`).join("")}</div>`:""}
+ ${(n.needs||[]).length?`<h4>Please send</h4><div>${n.needs.map(esc).join(" · ")}</div>`:""}
+ ${n.msg?`<h4>Note</h4><div class="msg">${esc(n.msg)}</div>`:""}
+ ${hnSign()?`<div class="sign">${esc(hnSign())}</div>`:""}</div>`;
+}
+function hnPreview(s){const el=$("#hnPrev");if(!el)return;const A=store.get("notes",{});const n=A[s.id+"|"+hnDay]||{};el.innerHTML=hnCardHTML(s,n,hnDay)}
+function hnText(s,n,day){
+ const H=hnCfg();const d=H.days.find(v=>v[0]===n.day);const L=[];
+ L.push(s.family?`Hi ${s.family},`:"Hi,","");
+ L.push(`Here's ${s.noteName||s.name}'s day on ${dnice(day)}${d?": "+d[2]+" "+d[1]:"."}`);
+ const rated=H.ratings.filter(r=>(n.rate||{})[r]);if(rated.length){L.push("");rated.forEach(r=>L.push(`${RATE[n.rate[r]]} ${r}`))}
+ if((n.did||[]).length)L.push("","What we did: "+n.did.join(", "));
+ if((n.needs||[]).length)L.push("","Please send: "+n.needs.join(", "));
+ if(n.msg)L.push("",n.msg.trim());
+ if(hnSign())L.push("",hnSign());
+ return L.join("\n");
+}
+function hnPrint(list){
+ let pa=$("#printArea");if(!pa){pa=document.createElement("div");pa.id="printArea";document.body.appendChild(pa)}
+ pa.innerHTML=list.map(([s,n])=>hnCardHTML(s,n||{},hnDay)).join("");
+ document.body.classList.add("printing");const off=()=>{document.body.classList.remove("printing");window.removeEventListener("afterprint",off)};window.addEventListener("afterprint",off);
+ const imgs=[...pa.querySelectorAll("img")].filter(i=>!i.complete);Promise.all(imgs.map(i=>new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,2500)}))).then(()=>window.print());
+}
+
 /* ============ Find for a student (matching) ============ */
 function myActs(){return [...M4U.bank,...ext.get("m4u-acts",[])]}
 function words(q){return String(q||"").toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2)}
@@ -308,24 +580,15 @@ function toolsView(){
  <div class="grid g3">${CFG.tools.filter(t=>t.show!==false).map(t=>tileHTML(t,true)).join("")||`<div class="card empty">No tools turned on. See config.js.</div>`}</div></div>`;
 }
 function linksView(){
- V().innerHTML=`<div class="sect"><h2>School links</h2><p>Websites you use every day. Change them on the Set up tab or in config.js.</p>
+ V().innerHTML=`<div class="sect"><h2>School links</h2><p>Websites you use every day. Change them in Settings or in config.js.</p>
  ${CFG.linkGroups.map(g=>`<h3 style="margin:18px 0 8px">${esc(g.title)}</h3><div class="grid g3">${(g.links||[]).map(l=>tileHTML(l,true)).join("")}</div>`).join("")||`<div class="card empty">No links yet.</div>`}</div>`;
 }
 
 /* ============ Set up ============ */
 function setupView(){
  const repo=guessRepo();
- V().innerHTML=`<div class="sect"><h2>Set up your own Teacher Dash</h2><p>About 10 minutes, no coding. You need a free GitHub account.</p>
- <div class="grid g2">
- <div class="card"><h3>Make your copy</h3><ol class="steps">
-  <li>Sign in (or sign up free) at <a href="https://github.com" target="_blank" rel="noopener">github.com</a>.</li>
-  <li>Open the Teacher Dash template${repo?`: <a href="https://github.com/${repo}" target="_blank" rel="noopener">github.com/${esc(repo)}</a>`:""} and click the green <b>Use this template</b> button, then <b>Create a new repository</b>.</li>
-  <li>Name it <span class="mono">teacher-dash</span>, choose <b>Public</b>, and click <b>Create repository</b>.</li>
-  <li>In your new repository click <b>Settings</b>, then <b>Pages</b> on the left. Under "Branch" choose <b>main</b> and <b>/ (root)</b>, then <b>Save</b>.</li>
-  <li>Wait about a minute and refresh. GitHub shows your web address, like <span class="mono">yourname.github.io/teacher-dash</span>. Bookmark it!</li>
-  <li>Make it yours: fill in the boxes on the right, click <b>Download my config.js</b>, then in your repository click <b>Add file → Upload files</b>, drop the file in, and click <b>Commit changes</b>.</li>
- </ol>
- <p class="note">Your students, to-dos, sticky note and timer stay in your own browser. They are never uploaded to GitHub. Use Back up below to move them to another computer.</p></div>
+ V().innerHTML=`<div class="sect"><h2>Settings</h2><p>Change your name, tools, links and home note lists. Edit your schedule right on the Today tab.</p>
+ <div class="grid">
  <div class="card"><h3>About you</h3>
   <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
    <label><span>Your name (for the greeting)</span><input type="text" id="cName" value="${esc(CFG.teacherName||"")}"></label>
@@ -334,28 +597,50 @@ function setupView(){
    <label><span>Header color</span><input type="color" id="cColor" value="${esc(CFG.accentColor||"#5b3c88")}" style="width:100%;height:44px"></label>
    <label style="grid-column:1/-1"><span>Tagline</span><input type="text" id="cTag" value="${esc(CFG.tagline||"")}"></label>
   </div>
-  <h3 style="margin-top:16px">Schedule</h3><p class="note" style="margin-top:0">One per line: start, end, what. Example: <span class="mono">8:00, 8:30, Morning meeting</span> (use 13:15 for 1:15 PM)</p>
-  <textarea id="cSched">${esc(CFG.schedule.map(s=>`${s.start}, ${s.end}, ${s.what}`).join("\n"))}</textarea>
+
   <h3 style="margin-top:16px">Tools to show</h3><div class="chips">${CFG.tools.map((t,i)=>`<button class="chip" data-tool="${i}" aria-pressed="${t.show!==false}">${esc(t.emoji||"")} ${esc(t.name)}</button>`).join("")}</div>
   <h3 style="margin-top:16px">School links</h3><div id="cLinks"></div>
   <div class="row"><button class="btn gh sm" id="addGroup">+ Add a group</button></div>
   <h3 style="margin-top:16px">Big buttons on Today</h3><div class="chips" id="cPins"></div>
+  <h3 style="margin-top:16px">Home notes</h3>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+   <label><span>"Today I…" items (one per line)</span><textarea id="hnR">${esc(hnCfg().ratings.join("\n"))}</textarea></label>
+   <label><span>"Please send" items (one per line)</span><textarea id="hnN">${esc(hnCfg().needs.join("\n"))}</textarea></label>
+   <label><span>Sign-off (last line of each note)</span><input type="text" id="hnS" value="${esc(hnCfg().signOff||"")}" placeholder="${esc(hnSign())}"></label>
+   <label><span>Button to another home notes app (link, optional)</span><input type="url" id="hnU" value="${esc(hnCfg().appUrl||"")}" placeholder="https://..."></label>
+  </div>
   <div class="row" style="margin-top:16px"><button class="btn" id="cSave">Save on this computer</button><button class="btn alt" id="cDl">Download my config.js</button><button class="btn gh" id="cReset">Undo my changes</button></div>
   <p class="note toast" id="cMsg"></p>
-  <p class="note">"Save on this computer" shows your changes right away, only here. "Download my config.js" makes them permanent for everyone who opens your dash once you upload it (step 6).</p>
+  <p class="note">"Save on this computer" shows your changes right away, only here. "Download my config.js" makes them permanent: upload it to your repository (Add file → Upload files → Commit changes) and every device gets them.</p>
  </div></div>
- <div class="card" style="margin-top:16px"><h3>Back up everything</h3><p class="note" style="margin-top:0">Students, to-dos, sticky note and settings saved on this computer.</p>
+ <div class="card" style="margin-top:16px"><h3>Back up everything</h3><p class="note" style="margin-top:0">Students, home notes, to-dos, sticky note, Screens and settings saved on this computer.</p>
   <div class="row"><button class="btn gh" id="bkDl">Download a backup</button><label class="btn gh" style="cursor:pointer">Restore a backup<input type="file" id="bkUp" accept=".json,application/json" hidden></label></div><p class="note toast" id="bkMsg"></p></div>
+ <details class="card" style="margin-top:16px"><summary style="cursor:pointer;font:600 20px Fredoka,Nunito,sans-serif">Make a new copy of Teacher Dash (for you or another teacher)</summary><ol class="steps">
+  <li>Sign in (or sign up free) at <a href="https://github.com" target="_blank" rel="noopener">github.com</a>.</li>
+  <li>Open the Teacher Dash template${repo?`: <a href="https://github.com/${repo}" target="_blank" rel="noopener">github.com/${esc(repo)}</a>`:""} and click the green <b>Use this template</b> button, then <b>Create a new repository</b>.</li>
+  <li>Name it <span class="mono">teacher-dash</span>, choose <b>Public</b>, and click <b>Create repository</b>.</li>
+  <li>In your new repository click <b>Settings</b>, then <b>Pages</b> on the left. Under "Branch" choose <b>main</b> and <b>/ (root)</b>, then <b>Save</b>.</li>
+  <li>Wait about a minute and refresh. GitHub shows your web address, like <span class="mono">yourname.github.io/teacher-dash</span>. Bookmark it!</li>
+  <li>Make it yours: fill in Settings above, click <b>Download my config.js</b>, then in your repository click <b>Add file → Upload files</b>, drop the file in, and click <b>Commit changes</b>.</li>
+ </ol>
+ <p class="note">Your students, home notes, to-dos and sticky note stay in your own browser. They are never uploaded to GitHub. Use Back up above to move them to another computer.</p></details>
  </div>`;
  drawLinkEditor();drawPins();
  document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");drawPins()});
  $("#addGroup").onclick=()=>{const G=readLinks();G.push({title:"New group",links:[{name:"",url:"",emoji:"🔗"}]});drawLinkEditor(G)};
  $("#cSave").onclick=()=>{const c=readSetup();store.set("cfg",c);CFG=Object.assign({},FILE_CFG,c);header();$("#cMsg").textContent="Saved on this computer. Check the Today tab."};
- $("#cDl").onclick=()=>{const c=Object.assign({},FILE_CFG,readSetup());download("config.js",configFile(c),"text/javascript");$("#cMsg").textContent="Downloaded. Now upload it to your repository (step 6)."};
+ $("#cDl").onclick=()=>{const c=Object.assign({},FILE_CFG,readSetup());download("config.js",configFile(c),"text/javascript");$("#cMsg").textContent="Downloaded. Now upload it to your repository: Add file → Upload files → Commit changes."};
  $("#cReset").onclick=()=>{store.set("cfg",{});localStorage.removeItem("td:cfg");CFG=Object.assign({},FILE_CFG);CFG.schedule=CFG.schedule||[];CFG.tools=CFG.tools||[];CFG.linkGroups=CFG.linkGroups||[];CFG.pinned=CFG.pinned||[];header();setupView()};
  $("#bkDl").onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("td:"))o[k]=localStorage.getItem(k)}download("teacher-dash-backup.json",JSON.stringify(o,null,1),"application/json");$("#bkMsg").textContent="Backup downloaded."};
  $("#bkUp").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());Object.entries(o).forEach(([k,v])=>{if(k.startsWith("td:"))localStorage.setItem(k,v)});$("#bkMsg").textContent="Restored. Reloading...";setTimeout(()=>location.reload(),600)}catch(err){$("#bkMsg").textContent="That file didn't look like a Teacher Dash backup."}};
 }
+let SCH=[];
+function drawSchedEditor(){
+ $("#cSched").innerHTML=SCH.map((x,i)=>`<div class="sc-row" data-i="${i}"><button type="button" class="picbtn${x.pic?" has":""}" data-pk="${i}" aria-label="Picture for ${esc(x.what||"activity")}">${x.pic?TDPics.html(x.pic,"tdpic",x.what):"+ pic"}</button><input type="time" class="sS" value="${esc(x.start||"")}" aria-label="Start"><input type="time" class="sE" value="${esc(x.end||"")}" aria-label="End"><input type="text" class="sW" value="${esc(x.what||"")}" placeholder="Activity" aria-label="Activity"><button type="button" class="x" data-scx="${i}" aria-label="Remove">✕</button></div>`).join("")||`<p class="note">No activities yet.</p>`;
+ document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{readSchedRows();const i=+b.dataset.pk;TDPics.open({query:SCH[i].what,title:"Picture for "+(SCH[i].what||"this activity"),onPick:p=>{SCH[i].pic=p;drawSchedEditor()}})});
+ document.querySelectorAll("[data-scx]").forEach(b=>b.onclick=()=>{readSchedRows();SCH.splice(+b.dataset.scx,1);drawSchedEditor()});
+}
+function readSchedRows(){document.querySelectorAll("#cSched .sc-row").forEach(r=>{const x=SCH[+r.dataset.i];if(!x)return;x.start=r.querySelector(".sS").value;x.end=r.querySelector(".sE").value;x.what=r.querySelector(".sW").value.trim()})}
 function guessRepo(){const m=/^([^.]+)\.github\.io$/.exec(location.hostname);const p=location.pathname.split("/").filter(Boolean)[0];return m&&p?m[1]+"/"+p:""}
 function drawLinkEditor(G){
  G=G||JSON.parse(JSON.stringify(CFG.linkGroups));
@@ -379,15 +664,17 @@ function drawPins(){
  el.querySelectorAll("[data-pin]").forEach(b=>b.onclick=()=>b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true"));
 }
 function readSetup(){
- const sched=$("#cSched").value.split("\n").map(l=>l.split(",").map(x=>x.trim())).filter(p=>p.length>=3&&p[0]).map(p=>{const fix=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t);return m?m[1].padStart(2,"0")+":"+m[2]:t};return {start:fix(p[0]),end:fix(p[1]),what:p.slice(2).join(", ")}});
+ const sched=CFG.schedule;
  const tools=CFG.tools.map((t,i)=>({...t,show:document.querySelector(`[data-tool="${i}"]`)?.getAttribute("aria-pressed")==="true"}));
- return {teacherName:$("#cName").value.trim(),school:$("#cSchool").value.trim(),room:$("#cRoom").value.trim(),accentColor:$("#cColor").value,tagline:$("#cTag").value.trim(),
+ const lines=id=>$(id).value.split("\n").map(x=>x.trim()).filter(Boolean);
+ const homeNotes={...(CFG.homeNotes||{}),ratings:lines("#hnR"),needs:lines("#hnN"),signOff:$("#hnS").value.trim(),appUrl:$("#hnU").value.trim()};
+ return {homeNotes,teacherName:$("#cName").value.trim(),school:$("#cSchool").value.trim(),room:$("#cRoom").value.trim(),accentColor:$("#cColor").value,tagline:$("#cTag").value.trim(),
   schedule:sched,tools,linkGroups:readLinks(),pinned:[...document.querySelectorAll("#cPins [aria-pressed=true]")].map(b=>b.dataset.pin)};
 }
 function configFile(c){
- const keep={teacherName:c.teacherName,school:c.school,room:c.room,tagline:c.tagline,accentColor:c.accentColor,schedule:c.schedule,tools:c.tools,resourceSheetCsv:c.resourceSheetCsv??"",resourceLibraryName:c.resourceLibraryName??"",linkGroups:c.linkGroups,pinned:c.pinned};
+ const keep={teacherName:c.teacherName,school:c.school,room:c.room,tagline:c.tagline,accentColor:c.accentColor,schedule:c.schedule,tools:c.tools,resourceSheetCsv:c.resourceSheetCsv??"",resourceLibraryName:c.resourceLibraryName??"",homeNotes:c.homeNotes,home:store.get("home",null)||c.home,linkGroups:c.linkGroups,pinned:c.pinned};
  return `/* TEACHER DASH SETTINGS
-   Made with the Set up tab on ${new Date().toLocaleDateString()}.
+   Made with the Settings tab on ${new Date().toLocaleDateString()}.
    Upload this file to your repository to replace config.js (Add file > Upload files > Commit changes).
    You can also edit it right on GitHub: keep the "quote marks" and commas. */
 
