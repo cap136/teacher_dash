@@ -11,7 +11,7 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
   "teacherName": "Ms. Britany",
   "school": "The Acatamy",
   "room": "Room 101",
-  "tagline": "Everything for my classroom in one place.",
+  "tagline": "",
   "accentColor": "#f7e0ff",
   "headerTextColor": "",
   "titleColor": "",
@@ -83,7 +83,7 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
       "name": "Screens",
       "emoji": "📺",
       "url": "hubs/screens/index.html",
-      "show": true,
+      "show": false,
       "about": "Your class display for the board: visual schedule, now and next, timers, First-Then, voice level, name picker. Press Present for full screen.",
       "areas": [
         "A",
@@ -96,7 +96,7 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
       "name": "made4u",
       "emoji": "🖨️",
       "url": "hubs/made4u/index.html",
-      "show": true,
+      "show": false,
       "about": "One activity in, every learner's version out. Print or play adapted worksheets by profile.",
       "areas": [
         "B",
@@ -114,7 +114,7 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
       "name": "IEP Goal Bank",
       "emoji": "🎯",
       "url": "hubs/iep-goal-bank/index.html",
-      "show": true,
+      "show": false,
       "about": "Search, individualize and print IEP goals and objectives, with ABLLS-R levels and student scores.",
       "areas": [
         "A",
@@ -148,7 +148,7 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
       "name": "PATHS Extended",
       "emoji": "🌈",
       "url": "hubs/paths-extended/index.html",
-      "show": true,
+      "show": false,
       "about": "Games, Stand or Sit, worksheets and cue cards for PATHS Units 1 to 10.",
       "areas": [
         "L",
@@ -162,7 +162,7 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
       "name": "Brain Games",
       "emoji": "🧠",
       "url": "hubs/brain-games/index.html",
-      "show": true,
+      "show": false,
       "about": "Relaxed and Regulated games for kids and for staff training.",
       "areas": [
         "A",
@@ -176,7 +176,7 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
       "name": "Resource Library",
       "emoji": "📚",
       "url": "hubs/resources/index.html",
-      "show": true,
+      "show": false,
       "about": "Ohio Standards Resource Library: 2,000+ worksheets, lessons and sites. Search by grade band, subject, source or standard.",
       "areas": [],
       "keywords": "resources library worksheets lessons ohio standards extended sel reading math science social studies"
@@ -185,7 +185,7 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
       "name": "Calm Tools Library",
       "emoji": "🌿",
       "url": "https://script.google.com/macros/s/AKfycbzZZV_ikj0O-wJh2uFeHhC5ypGPpm23FVecrwEhuSSK0cB_cpV7ok9Y9dUhBteTQVXwNw/exec",
-      "show": true,
+      "show": false,
       "about": "Calming sites and kid videos sorted by 5 regulation strategies, with student profile boards (staff PIN to exit).",
       "areas": [
         "A",
@@ -198,7 +198,7 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
       "name": "Visual Tools",
       "emoji": "🧰",
       "url": "https://script.google.com/macros/s/AKfycbyChUn4lQNhuv_SoJLjWQxbQeZmlU6p53ubKAKnY_EOnApoiUyyZixl15Qpl_sNUAof/exec",
-      "show": true,
+      "show": false,
       "about": "One-tap visual timer, First-Then, visual schedule, token and choice boards, calm-down choices, feelings check-in, break/help cards and voice level.",
       "areas": [
         "A",
@@ -212,7 +212,7 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
       "name": "Reinforcer Library",
       "emoji": "🎁",
       "url": "https://script.google.com/macros/s/AKfycbwMv0vCfO109zUaYqOedT0-D30AjibSi6GSxlGGnFQDLHz4k0G3sw4TttR6Xn2BNnBzsQ/exec",
-      "show": true,
+      "show": false,
       "about": "Visual Supports & Reinforcers Library: reinforcers, tokens, interest ideas, preference tips and printable boards.",
       "areas": [
         "A",
@@ -224,7 +224,7 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
       "name": "Lesson Planner",
       "emoji": "📝",
       "url": "https://script.google.com/macros/s/AKfycbx6l0ShkhO00UWZuDZUixnfIMewYk8pM9H4hXGtlWllU5CT5Zl0dHGprzp3AlprFdMK/exec",
-      "show": true,
+      "show": false,
       "about": "Lesson Plan Library: plan board, linked resources, standards map and Print day (one merged PDF).",
       "areas": [],
       "keywords": "lesson plan planning standards holidays print day unit"
@@ -233,7 +233,7 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
       "name": "I.S. Dash",
       "emoji": "🗂️",
       "url": "https://script.google.com/macros/s/AKfycbwetPt4rdL15xGOKmP0JMszQka_NjK4Guxvzh2CYdvVbQv5gPZQ7IPpTZCvCrwZg4UTDg/exec",
-      "show": true,
+      "show": false,
       "about": "Staff home notes (assign, staff fill in, you approve, emailed home), staff tasks and contact log. Staff sign in with their PIN.",
       "areas": [],
       "keywords": "home notes staff tasks families parents contact log email"
@@ -339,16 +339,6 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
     }
   ],
   "pinned": [
-    "Screens",
-    "made4u",
-    "IEP Goal Bank",
-    "PATHS Extended",
-    "Brain Games",
-    "Resource Library",
-    "Calm Tools Library",
-    "Visual Tools",
-    "Lesson Planner",
-    "I.S. Dash",
     "Lesson plans",
     "IEP data sheets",
     "Read-aloud stories"
