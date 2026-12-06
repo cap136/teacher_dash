@@ -157,6 +157,25 @@ label>span{display:block;font-weight:900;font-size:14px;margin-bottom:2px}
 .hn-card .msg{white-space:pre-wrap;background:#fff8dd;border-radius:10px;padding:8px 10px}
 .hn-card .sign{margin-top:12px;font-weight:800}
 .hist{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:2px dashed var(--soft)}
+.seg{display:inline-flex;border:3px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:none;background:var(--card);color:var(--ink);font-weight:900;padding:8px 14px;min-height:42px}
+.seg button+button{border-left:3px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--plum);color:#fff}
+.who{font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:6px 0 3px}
+.optcol{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.rate .opts small{font-size:11px;font-weight:900;color:var(--mute);align-self:center;margin-right:3px;min-width:44px;text-align:right}
+.chip.more{border-style:dashed}
+.hn-more{background:var(--soft);border-radius:12px;padding:10px;margin-top:8px}
+.chip.ed{display:inline-flex;align-items:center;gap:4px}
+.chip.ed button{border:none;background:transparent;color:var(--coral);font-weight:900;font-size:15px;padding:0 0 0 4px;cursor:pointer}
+.hne{border:2px solid var(--soft);border-radius:14px;padding:12px;margin:10px 0}
+.hne-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hne-t{flex:1;min-width:160px;font-weight:900;font-size:17px}
+.faces-ed{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:8px}
+.faces-ed div{display:flex;gap:6px}
+details.bank{margin-top:4px}details.bank summary{cursor:pointer;font-weight:900;color:var(--plum)}
+details.bank .chips{margin-top:6px}
+.hn-card .big small{font:800 14px Nunito,sans-serif;color:#5d5269}
 #printArea{display:none}
 .pubbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:400;display:flex;gap:10px;align-items:center;background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:14px;box-shadow:4px 4px 0 var(--line);padding:8px 10px 8px 14px;font-weight:800;max-width:calc(100% - 24px);width:max-content}
 .pubbar .x{min-height:30px}
@@ -513,101 +532,234 @@ function sendTo(s,where){
 }
 
 /* ============ Home notes ============
-   One note per student per day, saved on this device: {day, rate:{item:"g|o|t"}, did:[activity], needs:[item], msg, sent}
-   Family name and email are kept on the student (this device only). */
+   One note per student per day, saved on this device:
+   {day, sday, rate:{item:"g|o|t"}, srate:{…}, did:[…], needs:[…], sec:{id:[…]}, msg, pdf:{boxId:value}, sent}
+   day/rate are the staff answers, sday/srate the student's.
+   Family name and email are kept on the student (this device only).
+   Everything about how the note looks (sections, choices, banks, who answers, the PDF form) is in CFG.homeNotes. */
 const HN_DEF={ratings:["Followed directions","Did my work","Was kind to friends","Used my calm-down tools"],
  needs:["Change of clothes","Snack","Water bottle","Diapers or pull-ups","Wipes","Signed paper","Library book","Headphones"],
  phrases:["Ask me about","I worked hard on","I'm proud of","I had a great time at","Tomorrow we will","Please practice"],
- days:[["great","😀","Great day"],["good","🙂","Good day"],["mixed","😐","Up and down"],["tough","😟","Tough day"]]};
-const hnCfg=()=>Object.assign({},HN_DEF,CFG.homeNotes||{});
+ days:[["great","😀","Great day"],["good","🙂","Good day"],["mixed","😐","Up and down"],["tough","😟","Tough day"]],
+ didList:[],didSchedule:true,
+ who:{day:"both",rate:"both"},whoLabels:{student:"Student",staff:"Staff"},
+ titles:{day:"How was the day?",rate:"Today I…",did:"What we did",needs:"Please send",note:"Note"},
+ show:{day:true,rate:true,did:true,needs:true,note:true},
+ custom:[],bankAdd:{ratings:[],did:[],needs:[],phrases:[]},style:"quick",pdf:null};
+/* The bank: ready-made choices you can add with one tap. Anything you remove from a list goes back into its bank. */
+const HN_BANK={
+ ratings:["Followed directions","Did my work","Was kind to friends","Used my calm-down tools","Listened to my teacher","Stayed in my space","Used kind words","Kept my hands to myself","Asked for help","Took a break when I needed it","Finished my work","Tried something new","Shared with friends","Used my words","Moved between activities well","Followed my schedule","Ate my lunch","Used the bathroom","Stayed safe","Raised my hand","Waited my turn","Cleaned up","Joined the group","Used my communication device"],
+ did:["Circle time","Reading","Writing","Math","Science","Social studies","Centers","Computer","Art","Music","Gym","Library","Recess","Indoor recess","Snack","Lunch","Sensory room","Calm corner","Speech","OT","PT","Counseling","Social skills","Life skills","Cooking","Story time","Assembly","Field trip","Job time","Choice time"],
+ needs:["Change of clothes","Snack","Water bottle","Diapers or pull-ups","Wipes","Signed paper","Library book","Headphones","Extra socks","Spare underwear","Coat","Hat and gloves","Boots","Gym shoes","Sunscreen","Lunch money","Permission slip","Picture day form","Medication form","Tissues","Folder","Pencils","Crayons","Glue sticks","Diaper cream","Lunch","Charged device","Comfort item"],
+ phrases:["Ask me about","I worked hard on","I'm proud of","I had a great time at","Tomorrow we will","Please practice","I need help with","I loved","A great moment today was","We are learning about","Please remember","I tried","Something hard today was","Coming up:","Thank you for","I used my words to","My favorite part was"]};
+const hnCfg=()=>{const c=CFG.homeNotes||{},D=HN_DEF;return Object.assign({},D,c,{who:{...D.who,...(c.who||{})},whoLabels:{...D.whoLabels,...(c.whoLabels||{})},titles:{...D.titles,...(c.titles||{})},show:{...D.show,...(c.show||{})},bankAdd:{...D.bankAdd,...(c.bankAdd||{})},custom:c.custom||[]})};
+function saveHN(f){const c=JSON.parse(JSON.stringify(hnCfg()));f(c);const s=store.get("cfg",{});s.homeNotes=c;store.set("cfg",s);CFG.homeNotes=c;changed()}
 const RATE={g:"😀",o:"🙂",t:"😕"};
 const dkey=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const dnice=k=>{const [y,m,dd]=k.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})};
-let hnDay=dkey();
+let hnDay=dkey(),hnEdit=false,hnMore="";
+const whoOf=(H,k)=>H.who[k]==="both"?["student","staff"]:[H.who[k]==="student"?"student":"staff"];
+const dayKey=w=>w==="student"?"sday":"day",rateKey=w=>w==="student"?"srate":"rate";
+const uniq=a=>[...new Set(a.filter(Boolean))];
+/* Lists the note shows: "ratings","did","needs","phrases" or "c:<id>" for your own sections */
+function hnList(H,sec){if(sec.startsWith("c:")){const c=H.custom.find(x=>x.id===sec.slice(2));return c?c.items:[]}return sec==="did"?H.didList:H[sec]}
+function hnBank(H,sec){const cur=hnList(H,sec);if(sec.startsWith("c:")){const c=H.custom.find(x=>x.id===sec.slice(2));return uniq(c?c.bank||[]:[]).filter(v=>!cur.includes(v))}
+ const sch=sec==="did"&&H.didSchedule?CFG.schedule.map(x=>x.what):[];return uniq([...HN_BANK[sec],...(H.bankAdd[sec]||[])]).filter(v=>!cur.includes(v)&&!sch.includes(v))}
+function hnSetList(c,sec,arr){if(sec.startsWith("c:")){const x=c.custom.find(v=>v.id===sec.slice(2));if(x)x.items=arr}else if(sec==="did")c.didList=arr;else c[sec]=arr}
+function hnToBank(c,sec,v){if(sec.startsWith("c:")){const x=c.custom.find(o=>o.id===sec.slice(2));if(x){x.bank=uniq([...(x.bank||[]),v])}}else if(!HN_BANK[sec].includes(v))c.bankAdd[sec]=uniq([...(c.bankAdd[sec]||[]),v])}
+const hnSel=(n,sec)=>sec==="did"?(n.did||[]):sec==="needs"?(n.needs||[]):((n.sec||{})[sec.slice(2)]||[]);
+function hnDidOpts(H){return uniq([...(H.didSchedule?CFG.schedule.filter(x=>x.what).map(x=>x.what):[]),...H.didList])}
+const hnPic=w=>{const x=CFG.schedule.find(v=>v.what===w);return x&&x.pic?TDPics.html(x.pic,"tdpic"):""};
+function withHNpdf(cb){if(window.TDHN)return cb();const s=document.createElement("script");s.src="hubs/shared/homenote-pdf.js";s.onload=cb;s.onerror=()=>{const o=$("#hnMsgOut");if(o)o.textContent="The PDF tools didn't load. Check your internet."};document.head.appendChild(s)}
+
 function notesView(){
  const H=hnCfg();const s=stuBy(curStu)||STU[0];if(s)curStu=s.id;
+ const pdf=H.style==="pdf";
  const N=store.get("notes",{});const key=s?s.id+"|"+hnDay:"";const n=s?(N[key]||{}):{};
- const did=CFG.schedule.filter(x=>x.what);
- V().innerHTML=`<div class="sect"><div class="row" style="margin:0;justify-content:space-between;align-items:flex-end"><div><h2>Home notes</h2><p style="margin:0">Tap through a quick note for each student, then print it, copy it or open it as an email. Notes are saved only on this device.</p></div>
-  ${H.appUrl?`<a class="btn pl" href="${esc(H.appUrl)}" target="_blank" rel="noopener">${esc(H.appName||"Staff home notes app")} ↗</a>`:""}</div>
+ const top=`<div class="row" style="margin:0;justify-content:space-between;align-items:flex-end"><div><h2>Home notes</h2><p style="margin:0">${pdf?"Fill in your own PDF home note for each student, then print it, download it or email it.":"Tap through a quick note for each student, then print it, copy it or open it as an email."} Notes are saved only on this device.</p></div>
+  <div class="row" style="margin:0">${H.appUrl?`<a class="btn pl" href="${esc(H.appUrl)}" target="_blank" rel="noopener">${esc(H.appName||"Staff home notes app")} ↗</a>`:""}</div></div>
+  <div class="row"><div class="seg" role="group" aria-label="Kind of note"><button data-hstyle="quick" aria-pressed="${!pdf}">📝 Quick note</button><button data-hstyle="pdf" aria-pressed="${pdf}">📄 My PDF form</button></div>
+  ${!pdf?`<button class="btn ${hnEdit?"mint":"gh"} sm" id="hnEditBtn">${hnEdit?"✓ Done editing":"✏️ Edit options"}</button>`:""}</div>`;
+ if(!pdf&&hnEdit){V().innerHTML=`<div class="sect">${top}<div class="card" style="margin-top:12px">${hnEditorHTML(H)}</div></div>`;wireHN();wireEditor();return}
+ V().innerHTML=`<div class="sect">${top}
  ${STU.length?`<div class="row"><label style="width:190px"><span>Day</span><input type="date" id="hnDay" value="${hnDay}"></label><div class="stu-list" style="margin:0;align-self:flex-end">${STU.map(x=>`<button class="chip" data-hnstu="${x.id}" aria-pressed="${x.id===curStu}">${N[x.id+"|"+hnDay]?"✓ ":""}${esc(x.name)}</button>`).join("")}</div></div>
- <div class="grid g2" style="margin-top:12px">
-  <div class="card">
-   <h3>Family</h3><div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
-    <label><span>Name on the note</span><input type="text" id="hnName" value="${esc(s.noteName||s.name)}" placeholder="First name"></label>
-    <label><span>Family greeting</span><input type="text" id="hnFam" value="${esc(s.family||"")}" placeholder="e.g. Ms. Lee"></label>
-    <label style="grid-column:1/-1"><span>Family email (for the email button)</span><input type="email" id="hnEmail" value="${esc(s.email||"")}" placeholder="family@example.com"></label></div>
-   <h3 style="margin-top:16px">How was the day?</h3><div class="faces">${H.days.map(([k,e,t])=>`<button data-hnday="${k}" aria-pressed="${n.day===k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>
-   <h3 style="margin-top:16px">Today I…</h3>${H.ratings.map((r,i)=>`<div class="rate"><span>${esc(r)}</span><span class="opts">${Object.entries(RATE).map(([k,e])=>`<button data-hnrate="${i}:${k}" aria-pressed="${(n.rate||{})[r]===k}" aria-label="${esc(r)}: ${e}">${e}</button>`).join("")}</span></div>`).join("")}
-   <h3 style="margin-top:16px">What we did</h3>${did.length?`<div class="chips">${did.map(x=>`<button class="chip" data-hndid="${esc(x.what)}" aria-pressed="${(n.did||[]).includes(x.what)}">${TDPics.html(x.pic,"tdpic")}${esc(x.what)}</button>`).join("")}</div>`:`<p class="note">Add your schedule on the Today tab (Edit) to tap activities here.</p>`}
-   <h3 style="margin-top:16px">Please send</h3><div class="chips">${H.needs.map(x=>`<button class="chip" data-hnneed="${esc(x)}" aria-pressed="${(n.needs||[]).includes(x)}">${esc(x)}</button>`).join("")}</div>
-   <h3 style="margin-top:16px">Note</h3><div class="chips" style="margin-bottom:6px">${H.phrases.map(x=>`<button class="chip" data-hnph="${esc(x)}">+ ${esc(x)}…</button>`).join("")}</div>
-   <textarea id="hnMsg" placeholder="Anything else to share with home">${esc(n.msg||"")}</textarea>
-   <div class="row"><button class="btn gh sm" id="hnClear">Clear this note</button></div>
-  </div>
-  <div class="grid" style="align-content:start">
-   <div class="card"><h3>Preview</h3><div id="hnPrev"></div>
-    <div class="row"><button class="btn" id="hnPrint">🖨️ Print</button><button class="btn alt" id="hnMail">✉️ Email</button><button class="btn gh" id="hnCopy">📋 Copy</button></div>
-    <div class="row"><label class="row" style="margin:0;gap:6px;font-weight:900"><input type="checkbox" id="hnSent" ${n.sent?"checked":""} style="width:22px;height:22px"> Sent home</label><button class="btn gh sm" id="hnAll">🖨️ Print all notes for this day</button></div>
-    <p class="note toast" id="hnMsgOut"></p></div>
-   <div class="card"><h3>${esc(s.name)}'s past notes</h3><div id="hnHist"></div></div>
-  </div>
- </div>`:`<div class="card empty">Add students on the Students tab first. Then come back to write their notes.</div>`}</div>`;
+ ${pdf?hnPdfLayout(s,n):hnQuickLayout(H,s,n)}`:`<div class="card empty">Add students on the Students tab first. Then come back to write their notes.</div>`}</div>`;
+ wireHN();
  if(!s)return;
  const cur=()=>{const A=store.get("notes",{});return A[s.id+"|"+hnDay]||{}};
  const put=(f,redraw)=>{const A=store.get("notes",{});const k=s.id+"|"+hnDay;const x=A[k]||{};f(x);x.saved=Date.now();A[k]=x;store.set("notes",A);if(redraw)notesView();else hnPreview(s)};
  $("#hnDay").onchange=e=>{hnDay=e.target.value||dkey();notesView()};
- $("#hnName").onchange=e=>{s.noteName=e.target.value.trim();saveStu();hnPreview(s)};
- $("#hnFam").onchange=e=>{s.family=e.target.value.trim();saveStu();hnPreview(s)};
+ $("#hnName").onchange=e=>{s.noteName=e.target.value.trim();saveStu();pdf?notesView():hnPreview(s)};
+ $("#hnFam").onchange=e=>{s.family=e.target.value.trim();saveStu();pdf?notesView():hnPreview(s)};
  $("#hnEmail").onchange=e=>{s.email=e.target.value.trim();saveStu()};
- $("#hnMsg").oninput=e=>put(x=>x.msg=e.target.value);
  $("#hnSent").onchange=e=>put(x=>x.sent=e.target.checked,true);
  document.querySelectorAll("[data-hnstu]").forEach(b=>b.onclick=()=>{curStu=b.dataset.hnstu;store.set("cur",curStu);notesView()});
- document.querySelectorAll("[data-hnday]").forEach(b=>b.onclick=()=>put(x=>x.day=x.day===b.dataset.hnday?"":b.dataset.hnday,true));
- document.querySelectorAll("[data-hnrate]").forEach(b=>b.onclick=()=>{const [i,k]=b.dataset.hnrate.split(":");const r=hnCfg().ratings[+i];put(x=>{x.rate=x.rate||{};x.rate[r]=x.rate[r]===k?"":k},true)});
- document.querySelectorAll("[data-hndid]").forEach(b=>b.onclick=()=>put(x=>{const v=b.dataset.hndid;x.did=x.did||[];x.did=x.did.includes(v)?x.did.filter(y=>y!==v):[...x.did,v]},true));
- document.querySelectorAll("[data-hnneed]").forEach(b=>b.onclick=()=>put(x=>{const v=b.dataset.hnneed;x.needs=x.needs||[];x.needs=x.needs.includes(v)?x.needs.filter(y=>y!==v):[...x.needs,v]},true));
- document.querySelectorAll("[data-hnph]").forEach(b=>b.onclick=()=>{const t=$("#hnMsg");t.value=(t.value&&!/\s$/.test(t.value)?t.value+" ":t.value)+b.dataset.hnph+" ";t.focus();put(x=>x.msg=t.value)});
- let arm=false;$("#hnClear").onclick=e=>{if(!arm){arm=true;e.target.textContent="Click again to clear";setTimeout(()=>{arm=false;if(e.target.isConnected)e.target.textContent="Clear this note"},3000);return}const A=store.get("notes",{});delete A[s.id+"|"+hnDay];store.set("notes",A);notesView()};
  $("#hnPrint").onclick=()=>hnPrint([[s,cur()]]);
  $("#hnAll").onclick=()=>{const A=store.get("notes",{});const L=STU.map(x=>[x,A[x.id+"|"+hnDay]]).filter(v=>v[1]);if(!L.length){$("#hnMsgOut").textContent="No notes written for this day yet.";return}hnPrint(L)};
+ const A0=store.get("notes",{});const past=Object.keys(A0).filter(k=>k.startsWith(s.id+"|")).map(k=>k.split("|")[1]).sort().reverse();
+ $("#hnHist").innerHTML=past.length?past.slice(0,30).map(dk=>{const x=A0[s.id+"|"+dk];const d=H.days.find(v=>v[0]===(x.sday||x.day));return `<div class="hist"><span><b>${esc(dnice(dk))}</b> ${d?d[1]:""} ${x.sent?`<span class="tag">sent</span>`:""}</span><button class="btn gh sm" data-hnopen="${dk}">Open</button></div>`}).join(""):`<p class="note">No notes yet.</p>`;
+ document.querySelectorAll("[data-hnopen]").forEach(b=>b.onclick=()=>{hnDay=b.dataset.hnopen;notesView()});
+
+ if(pdf){
+  const ctx=hnCtx(s);
+  withHNpdf(()=>TDHN.view($("#hnPdf"),{cfg:()=>hnCfg().pdf,save:P=>saveHN(c=>c.pdf=P),ctx:()=>ctx,vals:()=>cur().pdf||{},
+   set:(id,v)=>put(x=>{x.pdf=x.pdf||{};x.pdf[id]=v}),publishPdf:hnPublishPdf,toast:m=>{$("#hnMsgOut").textContent=m}}));
+  const P=()=>hnCfg().pdf;const fname=()=>(ctx.name||"Student")+" home note "+hnDay+".pdf";
+  $("#hnDl").onclick=()=>{if(!P()||!P().fields){$("#hnMsgOut").textContent="Upload your PDF form first.";return}$("#hnMsgOut").textContent="Making the PDF…";withHNpdf(()=>TDHN.blob(P(),cur().pdf||{},ctx).then(b=>{TDHN.download(b,fname());$("#hnMsgOut").textContent="Downloaded."}).catch(e=>$("#hnMsgOut").textContent="⚠️ "+(e.message||"Couldn't make the PDF.")))};
+  $("#hnMail").onclick=()=>{if(!P()||!P().fields){$("#hnMsgOut").textContent="Upload your PDF form first.";return}$("#hnMsgOut").textContent="Making the PDF…";
+   const subj=ctx.name+"'s day: "+dnice(hnDay),body=(s.family?"Hi "+s.family+",\n\n":"Hi,\n\n")+"Here is "+ctx.name+"'s home note for "+dnice(hnDay)+". The PDF is attached."+(hnSign()?"\n\n"+hnSign():"");
+   withHNpdf(()=>TDHN.blob(P(),cur().pdf||{},ctx).then(b=>TDHN.share(b,fname(),body,"mailto:"+encodeURIComponent(s.email||"")+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body))).then(r=>{
+    if(r==="shared"||r==="mailto"){put(x=>x.sent=true);$("#hnSent").checked=true}
+    $("#hnMsgOut").textContent=r==="shared"?"Sent to your share sheet.":r==="mailto"?"The PDF downloaded and a new email opened. Drag the PDF into the email to attach it.":r==="cancelled"?"Cancelled.":"Sharing didn't work here. Use Download PDF and attach it."
+   }).catch(e=>$("#hnMsgOut").textContent="⚠️ "+(e.message||"Couldn't make the PDF.")))};
+  return;
+ }
+ /* quick note */
+ $("#hnMsg").oninput=e=>put(x=>x.msg=e.target.value);
+ document.querySelectorAll("[data-hnday]").forEach(b=>b.onclick=()=>{const [w,k]=b.dataset.hnday.split(":");const f=dayKey(w);put(x=>x[f]=x[f]===k?"":k,true)});
+ document.querySelectorAll("[data-hnrate]").forEach(b=>b.onclick=()=>{const [i,k,w]=b.dataset.hnrate.split(":");const r=hnCfg().ratings[+i],f=rateKey(w);put(x=>{x[f]=x[f]||{};x[f][r]=x[f][r]===k?"":k},true)});
+ const toggle=(x,sec,v)=>{if(sec==="did"||sec==="needs"){x[sec]=x[sec]||[];x[sec]=x[sec].includes(v)?x[sec].filter(y=>y!==v):[...x[sec],v]}else{const id=sec.slice(2);x.sec=x.sec||{};const a=x.sec[id]||[];x.sec[id]=a.includes(v)?a.filter(y=>y!==v):[...a,v]}};
+ document.querySelectorAll("[data-hsel]").forEach(b=>b.onclick=()=>put(x=>toggle(x,b.dataset.hsel,b.dataset.v),true));
+ document.querySelectorAll("[data-hmore]").forEach(b=>b.onclick=()=>{hnMore=hnMore===b.dataset.hmore?"":b.dataset.hmore;notesView()});
+ document.querySelectorAll("[data-hpick]").forEach(b=>b.onclick=()=>put(x=>toggle(x,b.dataset.hpick,b.dataset.v),true));
+ document.querySelectorAll("[data-hown]").forEach(b=>b.onclick=()=>{const sec=b.dataset.hown,inp=$("#hnOwn"),v=inp.value.trim();if(!v){inp.focus();return}
+  if($("#hnKeep").checked)saveHN(c=>hnSetList(c,sec,uniq([...hnList(c,sec),v])));put(x=>{if(!hnSel(x,sec).includes(v))toggle(x,sec,v)},true)});
+ const own=$("#hnOwn");if(own)own.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();document.querySelector("[data-hown]").click()}};
+ document.querySelectorAll("[data-hnph]").forEach(b=>b.onclick=()=>{const t=$("#hnMsg");t.value=(t.value&&!/\s$/.test(t.value)?t.value+" ":t.value)+b.dataset.hnph+" ";t.focus();put(x=>x.msg=t.value)});
+ let arm=false;$("#hnClear").onclick=e=>{if(!arm){arm=true;e.target.textContent="Click again to clear";setTimeout(()=>{arm=false;if(e.target.isConnected)e.target.textContent="Clear this note"},3000);return}const A=store.get("notes",{});delete A[s.id+"|"+hnDay];store.set("notes",A);notesView()};
  $("#hnCopy").onclick=async()=>{try{await navigator.clipboard.writeText(hnText(s,cur(),hnDay));$("#hnMsgOut").textContent="Copied. Paste it into ClassDojo, Remind, a text or an email."}catch(e){$("#hnMsgOut").textContent="Your browser blocked copying. Select the preview and copy it instead."}};
  $("#hnMail").onclick=()=>{const subj=(s.noteName||s.name)+"'s day: "+dnice(hnDay);location.href="mailto:"+encodeURIComponent(s.email||"")+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(hnText(s,cur(),hnDay));put(x=>x.sent=true);$("#hnSent").checked=true};
  hnPreview(s);
- const A=store.get("notes",{});const past=Object.keys(A).filter(k=>k.startsWith(s.id+"|")).map(k=>k.split("|")[1]).sort().reverse();
- $("#hnHist").innerHTML=past.length?past.slice(0,30).map(dk=>{const x=A[s.id+"|"+dk];const d=H.days.find(v=>v[0]===x.day);return `<div class="hist"><span><b>${esc(dnice(dk))}</b> ${d?d[1]:""} ${x.sent?`<span class="tag">sent</span>`:""}</span><button class="btn gh sm" data-hnopen="${dk}">Open</button></div>`}).join(""):`<p class="note">No notes yet.</p>`;
- document.querySelectorAll("[data-hnopen]").forEach(b=>b.onclick=()=>{hnDay=b.dataset.hnopen;notesView()});
 }
+function wireHN(){
+ document.querySelectorAll("[data-hstyle]").forEach(b=>b.onclick=()=>{saveHN(c=>c.style=b.dataset.hstyle);hnEdit=false;notesView()});
+ const e=$("#hnEditBtn");if(e)e.onclick=()=>{hnEdit=!hnEdit;notesView()};
+}
+const famCard=s=>`<h3>Family</h3><div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+    <label><span>Name on the note</span><input type="text" id="hnName" value="${esc(s.noteName||s.name)}" placeholder="First name"></label>
+    <label><span>Family greeting</span><input type="text" id="hnFam" value="${esc(s.family||"")}" placeholder="e.g. Ms. Lee"></label>
+    <label style="grid-column:1/-1"><span>Family email (for the email button)</span><input type="email" id="hnEmail" value="${esc(s.email||"")}" placeholder="family@example.com"></label></div>`;
+function hnQuickLayout(H,s,n){
+ const lab=w=>esc(H.whoLabels[w]);
+ const both=k=>H.who[k]==="both";
+ let L=famCard(s);
+ if(H.show.day)L+=`<h3 style="margin-top:16px">${esc(H.titles.day)}</h3>${whoOf(H,"day").map(w=>`${both("day")?`<div class="who">${lab(w)}</div>`:""}<div class="faces">${H.days.map(([k,e,t])=>`<button data-hnday="${w}:${k}" aria-pressed="${n[dayKey(w)]===k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>`).join("")}`;
+ if(H.show.rate&&H.ratings.length)L+=`<h3 style="margin-top:16px">${esc(H.titles.rate)}</h3>${H.ratings.map((r,i)=>`<div class="rate"><span>${esc(r)}</span><span class="optcol">${whoOf(H,"rate").map(w=>`<span class="opts">${both("rate")?`<small>${lab(w)}</small>`:""}${Object.entries(RATE).map(([k,e])=>`<button data-hnrate="${i}:${k}:${w}" aria-pressed="${(n[rateKey(w)]||{})[r]===k}" aria-label="${esc(r)}, ${lab(w)}: ${e}">${e}</button>`).join("")}</span>`).join("")}</span></div>`).join("")}`;
+ const chipSec=(sec,title,opts)=>{const sel=hnSel(n,sec);const all=uniq([...opts,...sel]);
+  return `<h3 style="margin-top:16px">${esc(title)}</h3><div class="chips">${all.map(v=>`<button class="chip" data-hsel="${sec}" data-v="${esc(v)}" aria-pressed="${sel.includes(v)}">${sec==="did"?hnPic(v):""}${esc(v)}</button>`).join("")}<button class="chip more" data-hmore="${sec}" aria-expanded="${hnMore===sec}">＋ More…</button></div>
+  ${hnMore===sec?`<div class="hn-more"><div class="note" style="margin:0 0 4px">Tap to add to just this note:</div><div class="chips">${hnBank(H,sec).filter(v=>!sel.includes(v)).map(v=>`<button class="chip" data-hpick="${sec}" data-v="${esc(v)}">+ ${esc(v)}</button>`).join("")||'<span class="note">The bank is empty. Type your own below.</span>'}</div>
+   <div class="row" style="margin:8px 0 0"><input type="text" id="hnOwn" placeholder="Or type your own" style="flex:1;min-width:140px"><label class="row" style="margin:0;gap:4px;font-weight:800;font-size:14px"><input type="checkbox" id="hnKeep" style="width:20px;height:20px"> Keep on my list</label><button class="btn gh sm" data-hown="${sec}">Add</button></div></div>`:""}`};
+ if(H.show.did)L+=chipSec("did",H.titles.did,hnDidOpts(H));
+ if(H.show.needs)L+=chipSec("needs",H.titles.needs,H.needs);
+ H.custom.forEach(c=>{if(c.show!==false)L+=chipSec("c:"+c.id,c.title||"My section",c.items)});
+ if(H.show.note)L+=`<h3 style="margin-top:16px">${esc(H.titles.note)}</h3><div class="chips" style="margin-bottom:6px">${H.phrases.map(x=>`<button class="chip" data-hnph="${esc(x)}">+ ${esc(x)}…</button>`).join("")}</div>
+   <textarea id="hnMsg" placeholder="Anything else to share with home">${esc(n.msg||"")}</textarea>`;
+ L+=`<div class="row"><button class="btn gh sm" id="hnClear">Clear this note</button></div>`;
+ return `<div class="grid g2" style="margin-top:12px"><div class="card">${L}</div>
+  <div class="grid" style="align-content:start">
+   <div class="card"><h3>Preview</h3><div id="hnPrev"></div>
+    <div class="row"><button class="btn" id="hnPrint">🖨️ Print</button><button class="btn alt" id="hnMail">✉️ Email</button><button class="btn gh" id="hnCopy">📋 Copy</button></div>
+    ${sentRow(n)}</div>
+   <div class="card"><h3>${esc(stuBy(curStu).name)}'s past notes</h3><div id="hnHist"></div></div>
+  </div></div>`;
+}
+const sentRow=n=>`<div class="row"><label class="row" style="margin:0;gap:6px;font-weight:900"><input type="checkbox" id="hnSent" ${n.sent?"checked":""} style="width:22px;height:22px"> Sent home</label><button class="btn gh sm" id="hnAll">🖨️ Print all notes for this day</button></div>
+    <p class="note toast" id="hnMsgOut"></p>`;
+function hnPdfLayout(s,n){
+ return `<div class="grid g2" style="margin-top:12px;grid-template-columns:minmax(0,2fr) minmax(260px,1fr)">
+  <div class="card"><div class="row" style="margin:0 0 6px"><button class="btn" id="hnPrint">🖨️ Print</button><button class="btn gh" id="hnDl">⬇ Download PDF</button><button class="btn alt" id="hnMail">✉️ Email</button></div>
+   ${sentRow(n)}<div id="hnPdf"></div></div>
+  <div class="grid" style="align-content:start"><div class="card">${famCard(s)}<p class="note">Name, greeting, date and sign-off boxes fill in by themselves.</p></div>
+   <div class="card"><h3>${esc(s.name)}'s past notes</h3><div id="hnHist"></div></div></div></div>`;
+}
+function hnCtx(s){return {name:s.noteName||s.name,family:s.family||"",dateText:dnice(hnDay),signOff:hnSign()}}
+async function hnPublishPdf(bytes){
+ if(!GH.on())return "";
+ const path="settings/"+myName()+"-homenote.pdf";const cur=await GH.api("/contents/"+path);const j=cur.status===404?{}:await cur.json();
+ const r=await GH.api("/contents/"+path,{method:"PUT",body:JSON.stringify({message:"Update home note PDF from Teacher Dash",content:TDHN.base64(bytes),sha:j.sha})});
+ return r.ok?path:"";
+}
+
+/* ---------- editing the note's options (✏️ Edit options) ---------- */
+function hnEditorHTML(H){
+ const listEd=(sec,items)=>`<div class="chips">${items.map(v=>`<span class="chip ed">${sec==="did"?hnPic(v):""}${esc(v)}<button data-hdel="${sec}" data-v="${esc(v)}" aria-label="Remove ${esc(v)}">✕</button></span>`).join("")||'<span class="note">Nothing yet.</span>'}</div>
+  <div class="row" style="margin:6px 0"><input type="text" data-hnew="${sec}" placeholder="Type a new choice" style="flex:1;min-width:160px"><button class="btn gh sm" data-hadd="${sec}">+ Add</button></div>
+  ${hnBank(H,sec).length?`<details class="bank"><summary>From the bank (${hnBank(H,sec).length})</summary><div class="chips">${hnBank(H,sec).map(v=>`<button class="chip" data-hbank="${sec}" data-v="${esc(v)}">+ ${esc(v)}</button>`).join("")}</div></details>`:""}`;
+ const head=(k,extra)=>`<div class="hne-h"><label class="row" style="margin:0;gap:6px;font-weight:900"><input type="checkbox" data-hshow="${k}" ${H.show[k]?"checked":""} style="width:22px;height:22px"> Show</label><input type="text" data-htitle="${k}" value="${esc(H.titles[k])}" aria-label="Section title" class="hne-t">${extra||""}</div>`;
+ const whoSel=k=>`<label class="row" style="margin:0;gap:6px;font-weight:800">Who answers?<select data-hwho="${k}"><option value="both" ${H.who[k]==="both"?"selected":""}>Student and staff</option><option value="student" ${H.who[k]==="student"?"selected":""}>Student only</option><option value="staff" ${H.who[k]==="staff"?"selected":""}>Staff only</option></select></label>`;
+ return `<h3 style="margin-top:0">✏️ Edit the note's options</h3>
+ <p class="note" style="margin-top:0">Rename sections, hide the ones you don't use, add or remove choices, or tap ones from the bank. Changes save by themselves${GH.on()?" and publish to every device":""}.</p>
+ <div class="hne"><div class="hne-h"><b>Labels for who answered:</b><input type="text" data-hlab="student" value="${esc(H.whoLabels.student)}" aria-label="Student label" style="width:130px"><input type="text" data-hlab="staff" value="${esc(H.whoLabels.staff)}" aria-label="Staff label" style="width:130px"></div><p class="note" style="margin:4px 0 0">For example "Me" and "My teacher". They show on the note when both answer.</p></div>
+ <div class="hne">${head("day",whoSel("day"))}<div class="faces-ed">${H.days.map(([k,e,t],i)=>`<div><input type="text" data-hface="${i}:1" value="${esc(e)}" aria-label="Face" style="width:56px;text-align:center;font-size:22px"><input type="text" data-hface="${i}:2" value="${esc(t)}" aria-label="Words"></div>`).join("")}</div></div>
+ <div class="hne">${head("rate",whoSel("rate"))}${listEd("ratings",H.ratings)}</div>
+ <div class="hne">${head("did",`<label class="row" style="margin:0;gap:6px;font-weight:800"><input type="checkbox" data-hdidsched ${H.didSchedule?"checked":""} style="width:20px;height:20px"> Include today's schedule</label>`)}${H.didSchedule&&CFG.schedule.length?`<p class="note" style="margin:4px 0">From your schedule: ${CFG.schedule.filter(x=>x.what).map(x=>esc(x.what)).join(", ")}. Add more of your own:</p>`:""}${listEd("did",H.didList)}</div>
+ <div class="hne">${head("needs")}${listEd("needs",H.needs)}</div>
+ ${H.custom.map(c=>`<div class="hne"><div class="hne-h"><label class="row" style="margin:0;gap:6px;font-weight:900"><input type="checkbox" data-cshow="${c.id}" ${c.show!==false?"checked":""} style="width:22px;height:22px"> Show</label><input type="text" data-ctitle="${c.id}" value="${esc(c.title||"")}" placeholder="Section title" class="hne-t"><button class="btn gh sm" data-cdel="${c.id}">🗑 Delete section</button></div>${listEd("c:"+c.id,c.items)}</div>`).join("")}
+ <div class="row"><button class="btn gh" id="hnAddSec">＋ Add my own section</button><span class="note">For things like "Bathroom", "Meals", "Therapies" or "Mood".</span></div>
+ <div class="hne">${head("note")}<p class="note" style="margin:4px 0">Sentence starters you can tap while writing:</p>${listEd("phrases",H.phrases)}</div>
+ <div class="row"><button class="btn mint" id="hnEditDone">✓ Done editing</button><button class="btn gh sm" id="hnEditReset">Put back the original options</button></div>`;
+}
+function wireEditor(){
+ const re=()=>notesView();
+ document.querySelectorAll("[data-hshow]").forEach(c=>c.onchange=()=>saveHN(h=>h.show[c.dataset.hshow]=c.checked));
+ document.querySelectorAll("[data-htitle]").forEach(i=>i.onchange=()=>saveHN(h=>h.titles[i.dataset.htitle]=i.value.trim()||HN_DEF.titles[i.dataset.htitle]));
+ document.querySelectorAll("[data-hwho]").forEach(sl=>sl.onchange=()=>saveHN(h=>h.who[sl.dataset.hwho]=sl.value));
+ document.querySelectorAll("[data-hlab]").forEach(i=>i.onchange=()=>saveHN(h=>h.whoLabels[i.dataset.hlab]=i.value.trim()||HN_DEF.whoLabels[i.dataset.hlab]));
+ document.querySelectorAll("[data-hface]").forEach(i=>i.onchange=()=>{const [k,j]=i.dataset.hface.split(":").map(Number);saveHN(h=>{h.days[k][j]=i.value.trim()||HN_DEF.days[k][j]})});
+ const dsc=$("[data-hdidsched]");if(dsc)dsc.onchange=()=>{saveHN(h=>h.didSchedule=dsc.checked);re()};
+ const add=(sec,v)=>{v=(v||"").trim();if(!v)return;saveHN(h=>hnSetList(h,sec,uniq([...hnList(h,sec),v])));re();setTimeout(()=>{const n=document.querySelector(`[data-hnew="${CSS.escape(sec)}"]`);if(n)n.focus()},20)};
+ document.querySelectorAll("[data-hadd]").forEach(b=>b.onclick=()=>add(b.dataset.hadd,document.querySelector(`[data-hnew="${CSS.escape(b.dataset.hadd)}"]`).value));
+ document.querySelectorAll("[data-hnew]").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add(i.dataset.hnew,i.value)}});
+ document.querySelectorAll("[data-hbank]").forEach(b=>b.onclick=()=>{const sec=b.dataset.hbank,v=b.dataset.v;saveHN(h=>{hnSetList(h,sec,uniq([...hnList(h,sec),v]));if(sec.startsWith("c:")){const c=h.custom.find(x=>x.id===sec.slice(2));c.bank=(c.bank||[]).filter(x=>x!==v)}});const op=b.closest("details");re();if(op){const d=document.querySelectorAll("details.bank");d.forEach(x=>{if(x.querySelector(`[data-hbank="${CSS.escape(sec)}"]`)||x.previousElementSibling&&x.previousElementSibling.querySelector(`[data-hnew="${CSS.escape(sec)}"]`))x.open=true})}});
+ document.querySelectorAll("[data-hdel]").forEach(b=>b.onclick=()=>{const sec=b.dataset.hdel,v=b.dataset.v;saveHN(h=>{hnSetList(h,sec,hnList(h,sec).filter(x=>x!==v));hnToBank(h,sec,v)});re()});
+ document.querySelectorAll("[data-cshow]").forEach(c=>c.onchange=()=>saveHN(h=>{const x=h.custom.find(v=>v.id===c.dataset.cshow);if(x)x.show=c.checked}));
+ document.querySelectorAll("[data-ctitle]").forEach(i=>i.onchange=()=>saveHN(h=>{const x=h.custom.find(v=>v.id===i.dataset.ctitle);if(x)x.title=i.value.trim()}));
+ document.querySelectorAll("[data-cdel]").forEach(b=>b.onclick=()=>{if(!confirm("Delete this section? Notes you already wrote keep their words."))return;saveHN(h=>h.custom=h.custom.filter(x=>x.id!==b.dataset.cdel));re()});
+ $("#hnAddSec").onclick=()=>{saveHN(h=>h.custom.push({id:Math.random().toString(36).slice(2,8),title:"My section",items:[],bank:[],show:true}));re();const t=[...document.querySelectorAll("[data-ctitle]")].pop();if(t){t.focus();t.select()}};
+ $("#hnEditDone").onclick=()=>{hnEdit=false;re()};
+ $("#hnEditReset").onclick=()=>{if(!confirm("Put back the original sections and choices? Your PDF form and sign-off stay."))return;saveHN(h=>{const keep={signOff:h.signOff,appUrl:h.appUrl,appName:h.appName,pdf:h.pdf,style:h.style};Object.keys(h).forEach(k=>delete h[k]);Object.assign(h,JSON.parse(JSON.stringify(HN_DEF)),keep)});re()};
+}
+
 function hnSign(){const H=hnCfg();return H.signOff||[CFG.teacherName,CFG.room].filter(Boolean).join(", ")}
+function hnAnswers(H,n,k){/* [[label,emojiOrFace]] for the day or a rating */
+ return whoOf(H,k).map(w=>[H.who[k]==="both"?H.whoLabels[w]:"",w])}
 function hnCardHTML(s,n,day){
- const H=hnCfg();const d=H.days.find(v=>v[0]===n.day);const rated=H.ratings.filter(r=>(n.rate||{})[r]);
- const did=(n.did||[]).map(w=>CFG.schedule.find(x=>x.what===w)||{what:w});
+ const H=hnCfg();const both=k=>H.who[k]==="both";
+ const days=whoOf(H,"day").map(w=>[w,H.days.find(v=>v[0]===n[dayKey(w)])]).filter(v=>v[1]);
+ const rated=H.ratings.filter(r=>whoOf(H,"rate").some(w=>(n[rateKey(w)]||{})[r]));
+ const chipOut=(t,a,did)=>a.length?`<h4>${esc(t)}</h4>`+(did?`<div class="did">${a.map(w=>`<div>${hnPic(w)||"<span class='tdpic tdpic-emoji'>•</span>"}${esc(w)}</div>`).join("")}</div>`:`<div>${a.map(esc).join(" · ")}</div>`):"";
  return `<div class="hn-card"><h3>${esc(s.noteName||s.name)}'s day</h3><div class="dt">${esc(dnice(day))}${CFG.room?" · "+esc(CFG.room):""}</div>
  ${s.family?`<div>Hi ${esc(s.family)},</div>`:""}
- ${d?`<div class="big"><span>${d[1]}</span>${esc(d[2])}</div>`:""}
- ${rated.length?`<h4>Today I…</h4>${rated.map(r=>`<div class="rr"><span>${esc(r)}</span><span>${RATE[n.rate[r]]}</span></div>`).join("")}`:""}
- ${did.length?`<h4>What we did</h4><div class="did">${did.map(x=>`<div>${TDPics.html(x.pic,"tdpic")||"<span class='tdpic tdpic-emoji'>•</span>"}${esc(x.what)}</div>`).join("")}</div>`:""}
- ${(n.needs||[]).length?`<h4>Please send</h4><div>${n.needs.map(esc).join(" · ")}</div>`:""}
- ${n.msg?`<h4>Note</h4><div class="msg">${esc(n.msg)}</div>`:""}
+ ${H.show.day&&days.length?`${days.length>1||both("day")?`<h4>${esc(H.titles.day)}</h4>`:""}${days.map(([w,d])=>`<div class="big"><span>${d[1]}</span>${both("day")?`<small>${esc(H.whoLabels[w])}:</small> `:""}${esc(d[2])}</div>`).join("")}`:""}
+ ${H.show.rate&&rated.length?`<h4>${esc(H.titles.rate)}</h4>${rated.map(r=>`<div class="rr"><span>${esc(r)}</span><span>${whoOf(H,"rate").map(w=>{const v=(n[rateKey(w)]||{})[r];return v?(both("rate")?`<small>${esc(H.whoLabels[w])}</small> `:"")+RATE[v]:""}).filter(Boolean).join(" &nbsp; ")}</span></div>`).join("")}`:""}
+ ${H.show.did?chipOut(H.titles.did,n.did||[],true):""}
+ ${H.show.needs?chipOut(H.titles.needs,n.needs||[]):""}
+ ${H.custom.filter(c=>c.show!==false).map(c=>chipOut(c.title||"",(n.sec||{})[c.id]||[])).join("")}
+ ${H.show.note&&n.msg?`<h4>${esc(H.titles.note)}</h4><div class="msg">${esc(n.msg)}</div>`:""}
  ${hnSign()?`<div class="sign">${esc(hnSign())}</div>`:""}</div>`;
 }
 function hnPreview(s){const el=$("#hnPrev");if(!el)return;const A=store.get("notes",{});const n=A[s.id+"|"+hnDay]||{};el.innerHTML=hnCardHTML(s,n,hnDay)}
 function hnText(s,n,day){
- const H=hnCfg();const d=H.days.find(v=>v[0]===n.day);const L=[];
+ const H=hnCfg();const L=[];const both=k=>H.who[k]==="both";
  L.push(s.family?`Hi ${s.family},`:"Hi,","");
- L.push(`Here's ${s.noteName||s.name}'s day on ${dnice(day)}${d?": "+d[2]+" "+d[1]:"."}`);
- const rated=H.ratings.filter(r=>(n.rate||{})[r]);if(rated.length){L.push("");rated.forEach(r=>L.push(`${RATE[n.rate[r]]} ${r}`))}
- if((n.did||[]).length)L.push("","What we did: "+n.did.join(", "));
- if((n.needs||[]).length)L.push("","Please send: "+n.needs.join(", "));
- if(n.msg)L.push("",n.msg.trim());
+ L.push(`Here's ${s.noteName||s.name}'s day on ${dnice(day)}.`);
+ if(H.show.day){whoOf(H,"day").forEach(w=>{const d=H.days.find(v=>v[0]===n[dayKey(w)]);if(d)L.push((both("day")?H.whoLabels[w]+": ":"")+d[2]+" "+d[1])})}
+ if(H.show.rate){const rated=H.ratings.filter(r=>whoOf(H,"rate").some(w=>(n[rateKey(w)]||{})[r]));if(rated.length){L.push("",H.titles.rate);rated.forEach(r=>L.push(r+": "+whoOf(H,"rate").map(w=>{const v=(n[rateKey(w)]||{})[r];return v?(both("rate")?H.whoLabels[w]+" ":"")+RATE[v]:""}).filter(Boolean).join(", ")))}}
+ if(H.show.did&&(n.did||[]).length)L.push("",H.titles.did+": "+n.did.join(", "));
+ if(H.show.needs&&(n.needs||[]).length)L.push("",H.titles.needs+": "+n.needs.join(", "));
+ H.custom.filter(c=>c.show!==false).forEach(c=>{const a=(n.sec||{})[c.id]||[];if(a.length)L.push("",(c.title||"")+": "+a.join(", "))});
+ if(H.show.note&&n.msg)L.push("",n.msg.trim());
  if(hnSign())L.push("",hnSign());
  return L.join("\n");
 }
 function hnPrint(list){
  let pa=$("#printArea");if(!pa){pa=document.createElement("div");pa.id="printArea";document.body.appendChild(pa)}
- pa.innerHTML=list.map(([s,n])=>hnCardHTML(s,n||{},hnDay)).join("");
- document.body.classList.add("printing");const off=()=>{document.body.classList.remove("printing");window.removeEventListener("afterprint",off)};window.addEventListener("afterprint",off);
- const imgs=[...pa.querySelectorAll("img")].filter(i=>!i.complete);Promise.all(imgs.map(i=>new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,2500)}))).then(()=>window.print());
+ const go=()=>{document.body.classList.add("printing");const off=()=>{document.body.classList.remove("printing");window.removeEventListener("afterprint",off)};window.addEventListener("afterprint",off);
+  const imgs=[...pa.querySelectorAll("img")].filter(i=>!i.complete);Promise.all(imgs.map(i=>new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,2500)}))).then(()=>window.print())};
+ const H=hnCfg();
+ if(H.style==="pdf"){if(!H.pdf||!H.pdf.fields){const o=$("#hnMsgOut");if(o)o.textContent="Upload your PDF form first.";return}
+  withHNpdf(()=>TDHN.printList(list.map(([s,n])=>({vals:(n||{}).pdf||{},ctx:hnCtx(s)})),H.pdf).then(h=>{pa.innerHTML=h;go()}).catch(e=>{const o=$("#hnMsgOut");if(o)o.textContent="⚠️ "+(e.message||"Couldn't print.")}));return}
+ pa.innerHTML=list.map(([s,n])=>hnCardHTML(s,n||{},hnDay)).join("");go();
 }
 
 /* ============ Find for a student (matching) ============ */
@@ -688,12 +840,29 @@ function setupView(){
   <div class="row"><button class="btn gh sm" id="addGroup">+ Add a group</button></div>
   <h3 style="margin-top:16px">Big buttons on Today</h3><div class="chips" id="cPins"></div>
   <h3 style="margin-top:16px">Home notes</h3>
+  <p class="note" style="margin-top:0">Change the note's sections, choices, banks and who answers (student, staff or both) right on the Home notes tab.</p>
+  <div class="row" style="margin-top:0"><a class="btn gh sm" href="#notes" data-hnedit>✏️ Edit home note options</a><a class="btn gh sm" href="#notes" data-hnpdf>📄 Set up my PDF home note</a></div>
   <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
-   <label><span>"Today I…" items (one per line)</span><textarea id="hnR">${esc(hnCfg().ratings.join("\n"))}</textarea></label>
-   <label><span>"Please send" items (one per line)</span><textarea id="hnN">${esc(hnCfg().needs.join("\n"))}</textarea></label>
    <label><span>Sign-off (last line of each note)</span><input type="text" id="hnS" value="${esc(hnCfg().signOff||"")}" placeholder="${esc(hnSign())}"></label>
    <label><span>Button to another home notes app (link, optional)</span><input type="url" id="hnU" value="${esc(hnCfg().appUrl||"")}" placeholder="https://..."></label>
   </div>
+  <details class="card" style="margin-top:12px"><summary style="cursor:pointer;font:600 18px Fredoka,Nunito,sans-serif">📝 How to change the quick home note</summary><ol class="steps" style="margin-top:12px">
+   <li>Open <b>Home notes</b> and tap <b>✏️ Edit options</b>.</li>
+   <li><b>Rename</b> any section by typing over its title, or untick <b>Show</b> to hide it.</li>
+   <li>For <b>How was the day?</b> and <b>Today I…</b>, pick <b>Who answers</b>: student and staff, student only, or staff only. Change the labels (like "Me" and "My teacher") at the top.</li>
+   <li><b>Add a choice</b> by typing it and tapping + Add, or open <b>From the bank</b> and tap ready-made ones. Tap ✕ to remove a choice; it goes back into the bank.</li>
+   <li>Tap <b>＋ Add my own section</b> for things like Bathroom, Meals or Therapies.</li>
+   <li>While writing a note, tap <b>＋ More…</b> in a section to add a bank choice or your own words to just that note. Tick <b>Keep on my list</b> to keep it for next time.</li>
+  </ol></details>
+  <details class="card" style="margin-top:12px"><summary style="cursor:pointer;font:600 18px Fredoka,Nunito,sans-serif">📄 How to use your own PDF home note</summary><ol class="steps" style="margin-top:12px">
+   <li>Open <b>Home notes</b> and tap <b>📄 My PDF form</b> at the top.</li>
+   <li>Tap <b>Choose a PDF</b> and pick your <b>blank</b> home note (no student names on it). From Canva: Share → Download → PDF Standard.</li>
+   <li>If your PDF already has fill-in boxes, they come in by themselves. If not, tap a kind of box (<b>Text box, Checkbox, Circle spot, Student name, Date, Family greeting, Sign-off</b>), then tap the page where it goes. Drag a box to move it, drag its orange dot to resize it, and use A− / A+ for text size. Tap the kind again to stop adding.</li>
+   <li>Tap <b>✍️ Fill in</b>. Pick a student: their name, the date, the family greeting and your sign-off fill in by themselves. Type in the boxes, tap checkboxes, and tap circle spots to circle them (great for faces like 😀 😐 😟).</li>
+   <li><b>🖨️ Print</b> prints it. <b>⬇ Download PDF</b> saves the filled-in PDF. <b>🖨️ Print all notes for this day</b> prints everyone's.</li>
+   <li><b>✉️ Email</b>: on an iPhone, iPad or phone, the share sheet opens with the PDF attached, so tap Mail or Gmail. On a computer, the PDF downloads and a new email opens: drag the PDF into it.</li>
+   <li><b>Every device:</b> when GitHub is connected (Make your changes permanent, below), the blank form and its boxes publish by themselves. Filled-in notes stay on this device only.</li>
+  </ol></details>
   <div class="row" style="margin-top:16px"><button class="btn" id="cSave">Save</button><button class="btn gh" id="cReset">Undo my changes</button></div>
   <p class="note toast" id="cMsg"></p>
  </div></div>
@@ -711,6 +880,8 @@ function setupView(){
  <p class="note">Your students, home notes, to-dos and sticky note stay in your own browser. They are never uploaded to GitHub. Use Back up above to move them to another computer.</p></details>
  </div>`;
  drawToolEditor();drawLinkEditor();drawPins();
+ document.querySelectorAll("[data-hnedit]").forEach(a=>a.onclick=()=>{hnEdit=true});
+ document.querySelectorAll("[data-hnpdf]").forEach(a=>a.onclick=()=>{saveHN(c=>c.style="pdf");hnEdit=false});
  LOGO=CFG.logo||"";
  $("#cLogo").onclick=()=>TDPics.open({title:"Pick a logo",onPick:p=>{LOGO=p;$("#cLogo").innerHTML=p?TDPics.html(p,"tdpic"):"+ pic";$("#cLogo").classList.toggle("has",!!p)}});
  $("#cLogoX").onclick=()=>{LOGO="";$("#cLogo").innerHTML="+ pic";$("#cLogo").classList.remove("has")};
@@ -823,7 +994,7 @@ function readSetup(){
  const TG=readTools();const tools=TG.flatMap(g=>g.tools).map(({_i,...t})=>t);const toolGroups=TG.map(g=>g.title);
  const removedTools=TOOLS_REMOVED.filter(u=>!tools.some(t=>t.url===u));
  const lines=id=>$(id).value.split("\n").map(x=>x.trim()).filter(Boolean);
- const homeNotes={...(CFG.homeNotes||{}),ratings:lines("#hnR"),needs:lines("#hnN"),signOff:$("#hnS").value.trim(),appUrl:$("#hnU").value.trim()};
+ const homeNotes={...(CFG.homeNotes||{}),signOff:$("#hnS").value.trim(),appUrl:$("#hnU").value.trim()};
  const col=id=>$("#"+id+"A").checked?"":$("#"+id).value;
  return {homeNotes,title1:$("#cT1").value.trim(),title2:$("#cT2").value.trim(),logo:LOGO,headerTextColor:col("cHT"),titleColor:col("cTC"),textColor:col("cPT"),teacherName:$("#cName").value.trim(),school:$("#cSchool").value.trim(),room:$("#cRoom").value.trim(),accentColor:$("#cColor").value,tagline:$("#cTag").value.trim(),
   schedule:sched,tools,toolGroups,removedTools,linkGroups:readLinks(),pinned:[...document.querySelectorAll("#cPins [aria-pressed=true]")].map(b=>b.dataset.pin)};
