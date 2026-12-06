@@ -181,6 +181,13 @@ mark{background:#ffe066;padding:0 .12em;border-radius:3px;color:inherit}
 .m-check .ch{display:flex;align-items:center}
 .m-point{gap:.6em}.m-point .ch{border:3px solid #333;border-radius:14px;padding:.5em 1em;min-width:3.5em;text-align:center}
 .m-circle .ch{padding:.15em .45em}
+.r-choices:not(.ab-none) .ch{border:3px solid #333;display:inline-flex;align-items:center;justify-content:center;gap:.3em;text-align:center;border-radius:4px}
+.r-choices.ab-round .ch{border-radius:14px}.r-choices.ab-pill .ch{border-radius:999px}.r-choices.ab-dashed .ch{border-style:dashed;border-radius:10px}
+.r-choices.abz-S:not(.ab-none) .ch{padding:.2em .6em;min-width:2.5em}
+.r-choices.abz-M:not(.ab-none) .ch{padding:.45em 1em;min-width:3.5em}
+.r-choices.abz-L:not(.ab-none) .ch{padding:.7em 1.4em;min-width:5em;min-height:3em}
+.r-choices.abz-XL:not(.ab-none) .ch{padding:1em 1.8em;min-width:6.5em;min-height:4.2em}
+.r-choices:not(.ab-none) .ch .itm-img{max-height:2.4em}
 .w-break{break-inside:avoid;margin-top:.4em;text-align:center;border:2px dashed #c9a400;border-radius:12px;padding:.3em;background:#fffbe6;font-size:.6em}
 .empty-msg{opacity:.5;text-align:center;padding:2em;font-size:.8em}
 .ch.cue-hi,.sc-ch.cue-hi{background:#fff3a3;outline:3px solid #e0b800;border-radius:10px}
@@ -451,7 +458,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const clone=o=>JSON.parse(JSON.stringify(o));
 
-const ADAPT_OPTS={nameStyle:'line',traceName:'',traceStyle:'outline',traceLines:false,numSize:'M',boxSize:'M',lineStyle:'lines',doneStyle:'box',doneSize:'M',donePos:'tr',endCard:false,breakColor:'yellow',breakSize:'M',breakText:'⭐ Great work! Take a break, then turn the page ➡️',endText:'🎉 All done! Show your teacher.',numStyle:'plain',numSupport:'none',answerCue:'none',sortColor:'header',letterHint:'first',autoHL:false,size:'M',perPage:0,response:'write',cutWhere:'page',cutExtra:false,cutHint:true,space:'M',maxChoices:0,spacing:'normal',font:'atkinson',overlay:'none',highlight:'',dirIcons:true,repeatDirs:true,wordBank:true,numbers:true,boxes:true,checks:false,nameLine:true,breakCard:false};
+const ADAPT_OPTS={nameStyle:'line',traceName:'',traceStyle:'outline',traceLines:false,numSize:'M',boxSize:'M',lineStyle:'lines',doneStyle:'box',doneSize:'M',donePos:'tr',endCard:false,breakColor:'yellow',breakSize:'M',breakText:'⭐ Great work! Take a break, then turn the page ➡️',endText:'🎉 All done! Show your teacher.',numStyle:'plain',numSupport:'none',answerCue:'none',sortColor:'header',letterHint:'first',autoHL:false,size:'M',perPage:0,response:'write',ansBox:'none',ansBoxSize:'M',cutWhere:'page',cutExtra:false,cutHint:true,space:'M',maxChoices:0,spacing:'normal',font:'atkinson',overlay:'none',highlight:'',dirIcons:true,repeatDirs:true,wordBank:true,numbers:true,boxes:true,checks:false,nameLine:true,breakCard:false};
 const DIR_OPTS={textSize:'M',numSize:'M',checkStyle:'box',checkSize:'M',numStyle:'circle',layout:'list',size:'M',textPos:'below',font:'atkinson',numbers:true,checks:true};
 const FONTS=[['atkinson','Clear'],['lexend','Lexend'],['comic','Comic'],['andika','Print a'],['mine','My font']];
 const SIZES=[['S','Small'],['M','Medium'],['L','Large'],['XL','X-Large']];
@@ -477,6 +484,8 @@ const ADAPT_UI=[
  ['space','Answer space','seg',[['S','Small'],['M','Medium'],['L','Large'],['XL','X-Large']]],
  ['lineStyle','Answer lines look like','seg',[['lines','Lines'],['dotted','Dotted lines'],['hw','Handwriting lines'],['box','Answer box'],['none','Blank space']]],
  ['maxChoices','Choices shown','seg',[[0,'All'],[2,'2'],[3,'3'],[4,'4']]],
+ ['ansBox','Box around answer choices','seg',[['none','None'],['box','▢ Square'],['round','▢ Rounded'],['pill','⬭ Oval'],['dashed','┅ Dashed']]],
+ ['ansBoxSize','Answer box size','seg',[['S','Small'],['M','Medium'],['L','Large'],['XL','X-Large']]],
  ['answerCue','Answer cue','seg',[['none','None'],['dot','Small dot'],['highlight','Highlight answer']]],
  ['letterHint','Letter boxes show','seg',[['all','All (trace)'],['first','First letter'],['none','Blank']]],
  ['sortColor','Sorting colors','seg',[['full','Words match group'],['dot','Color dot'],['header','Groups only'],['off','No color']]],
@@ -709,7 +718,7 @@ function renderItem(it,n,o,hl){
   else if(o.response==='letters'&&ans){resp=`<div class="r-letters">${lettersHTML(ans,o.letterHint,o)}</div>`}
   else if(o.response==='trace'){const t=(it.choices.find(c=>c.ok)||{}).t||it.q;resp=`<div class="r-trace ${o.traceLines?'lines':''}">${traceHTML(t,o)}</div>`}
   else if(ch.length){const m=['check','point'].includes(o.response)?o.response:'circle';
-    resp=`<div class="r-choices m-${m}">${ch.map(c=>`<span class="ch${cueCls(c,o)}">${m==='check'?'<i class="bx"></i>':''}${rich(c.t,hl,o.numSupport)}</span>`).join('')}</div>`}
+    resp=`<div class="r-choices m-${m} ab-${o.ansBox||'none'} abz-${o.ansBoxSize||'M'}">${ch.map(c=>`<span class="ch${cueCls(c,o)}">${m==='check'?'<i class="bx"></i>':''}${rich(c.t,hl,o.numSupport)}</span>`).join('')}</div>`}
   else if(o.response==='point'||o.response==='check')resp=`<div class="r-box" style="height:${sp*2}em"></div>`;
   else resp=linesHTML(o,sp);
   return `<div class="item ${o.boxes?'boxed':''}">${doneHTML(o)}<div class="q">${showNum(o)?`<b class="num">${numHTML(n,o.numStyle)}</b>`:''}<span>${rich(it.q,hl,o.numSupport)}</span></div>${resp}</div>`;
