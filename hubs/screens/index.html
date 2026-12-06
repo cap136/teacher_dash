@@ -191,7 +191,7 @@ function drawBar(){
 }
 function draw(){
  const s=scr();cur=s.id;store.set("screenCur",cur);if(location.hash.slice(1)!==cur)history.replaceState(null,"","#"+cur);
- document.body.dataset.bg=s.bg||"chalk";document.title=s.name+" · Screens";
+ document.body.dataset.bg=s.bg||"chalk";applyText();document.title=s.name+" · Screens";
  while(s.panels.length<s.layout)s.panels.push(P(["schedule","timer","voice","clock"][s.panels.length]||"clock"));
  drawBar();
  const st=$("#stage");st.className="stage l"+s.layout;
@@ -310,9 +310,13 @@ $("#ren").onclick=()=>{const n=prompt("Screen name:",scr().name);if(n&&n.trim())
 $("#del").onclick=()=>{if(SCREENS.length<2)return alert("Keep at least one screen.");if(!confirm(`Delete the "${scr().name}" screen?`))return;SCREENS=SCREENS.filter(s=>s.id!==cur);cur=SCREENS[0].id;save();draw()};
 $("#look").onclick=()=>{const b=document.createElement("div");b.className="dlg-back";
  b.innerHTML=`<div class="dlg"><h3>Background</h3><div class="opts">${BGS.map(([k,c,n])=>`<button data-bg="${k}" aria-pressed="${scr().bg===k}" style="display:flex;align-items:center;gap:8px"><span class="sw" style="background:${c}"></span>${n}</button>`).join("")}</div>
+ <h3 style="margin-top:16px">Text color</h3><div class="opts">${[["","Automatic"],["#1f2a33","Dark"],["#ffffff","White"],["#5b3c88","Purple"],["#1a56b0","Blue"],["#b3261e","Red"],["#1e7a46","Green"]].map(([c,n])=>`<button data-tc="${c}" aria-pressed="${(scr().text||"")===c}" style="display:flex;align-items:center;gap:8px">${c?`<span class="sw" style="background:${c}"></span>`:"✨"}${n}</button>`).join("")}<label style="display:flex;align-items:center;gap:6px;margin:0">Own color <input type="color" id="tcOwn" value="${esc(scr().text||"#1f2a33")}"></label></div>
  <p style="font-size:14px;color:#5f6b75">Tip: each screen keeps its own background, so students can tell them apart.</p><div class="row" style="justify-content:flex-end"><button class="btn main" id="ok">Done</button></div></div>`;
  document.body.appendChild(b);b.querySelectorAll("[data-bg]").forEach(x=>x.onclick=()=>{scr().bg=x.dataset.bg;save();document.body.dataset.bg=x.dataset.bg;b.querySelectorAll("[data-bg]").forEach(y=>y.setAttribute("aria-pressed",y===x))});
+ const setTc=c=>{scr().text=c;save();applyText();b.querySelectorAll("[data-tc]").forEach(y=>y.setAttribute("aria-pressed",y.dataset.tc===c))};
+ b.querySelectorAll("[data-tc]").forEach(x=>x.onclick=()=>setTc(x.dataset.tc));b.querySelector("#tcOwn").oninput=e=>setTc(e.target.value);
  b.querySelector("#ok").onclick=()=>b.remove();b.onclick=e=>{if(e.target===b)b.remove()}};
+function applyText(){const c=scr().text;if(c){document.body.style.setProperty("--ink",c);document.body.style.setProperty("--mute",c)}else{document.body.style.removeProperty("--ink");document.body.style.removeProperty("--mute")}}
 function present(on){document.body.classList.toggle("present",on);if(on){document.documentElement.requestFullscreen?.().catch(()=>{})}else if(document.fullscreenElement){document.exitFullscreen?.()}}
 $("#present").onclick=()=>present(true);
 $("#exitp").onclick=()=>present(false);

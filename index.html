@@ -22,16 +22,17 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.15;
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :is(button,input,select,textarea,a):focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.top{background:var(--plum);color:#fff;padding:16px max(4vw,16px) 0;border-bottom:4px solid #1d1626}
+.top{background:var(--plum);color:var(--htext,#fff);padding:16px max(4vw,16px) 0;border-bottom:4px solid #1d1626}
 .brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .logo{width:54px;height:54px;flex:none}
 .brand h1{font-size:clamp(30px,5vw,44px);font-weight:700;letter-spacing:-.5px}
-.brand h1 span{color:var(--yel)}
+.brand h1 span{color:var(--hacc,var(--yel))}
+#logoBox{display:flex}#logoBox .tdpic{width:54px;height:54px;font-size:46px;object-fit:contain;border-radius:10px}
 .brand p{margin:0;font-weight:700;opacity:.95}
 .who{margin-left:auto;text-align:right;font-weight:900;line-height:1.3}
 .who small{display:block;font-weight:700;opacity:.85}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
-.tabs a{color:#fff;text-decoration:none;font-weight:900;padding:10px 16px;border-radius:12px 12px 0 0;min-height:44px;display:flex;align-items:center;background:rgba(255,255,255,.12)}
+.tabs a{color:var(--htext,#fff);text-decoration:none;font-weight:900;padding:10px 16px;border-radius:12px 12px 0 0;min-height:44px;display:flex;align-items:center;background:rgba(255,255,255,.12)}
 .tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
 .wrap{max-width:1300px;margin:0 auto;padding:18px max(3vw,14px) 60px}
 .card{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:16px}
@@ -43,7 +44,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .sect>p{margin:0 0 14px;font-weight:700;color:var(--mute);max-width:75ch}
 .card h3{font-size:20px;margin-bottom:8px}
 .btn{border:3px solid #1d1626;background:var(--coral);color:#fff;border-radius:12px;padding:8px 14px;min-height:44px;font-weight:900;box-shadow:3px 3px 0 #1d1626;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-.btn.alt{background:var(--yel);color:#1d1626}.btn.pl{background:var(--plum)}.btn.mint{background:var(--mint);color:#1d1626}
+.btn.alt{background:var(--yel);color:#1d1626}.btn.pl{background:var(--plum);color:var(--htext,#fff)}.btn.mint{background:var(--mint);color:#1d1626}
 .btn.gh{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:none}
 .btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
@@ -99,7 +100,7 @@ label>span{display:block;font-weight:900;font-size:14px;margin-bottom:2px}
 .ed-row{display:grid;grid-template-columns:60px 1fr 1.4fr 40px;gap:6px;margin-top:6px}
 .ed-row input{min-height:40px}
 .ed-group{border:2px solid var(--soft);border-radius:12px;padding:10px;margin-top:10px}
-.toast{font-weight:900;color:var(--plum)}
+.toast{font-weight:900;color:var(--pt,var(--plum))}
 .empty{text-align:center;color:var(--mute);font-weight:700;padding:24px}
 .hello{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .nowbox{display:flex;gap:10px;flex-wrap:wrap}
@@ -164,7 +165,7 @@ label>span{display:block;font-weight:900;font-size:14px;margin-bottom:2px}
 .photo .ph.tdpic-emoji{font-size:110px}
 .cap{margin-top:8px;font-weight:800}
 .cd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.cd b{font:700 56px/1 Fredoka,sans-serif;color:var(--plum)}
+.cd b{font:700 56px/1 Fredoka,sans-serif;color:var(--pt,var(--plum))}
 .cd span{font-weight:900;font-size:18px}
 .minis{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .mini{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:12px;padding:6px 10px;text-decoration:none;color:var(--ink);font-weight:900;font-size:14px;background:var(--card)}
@@ -172,7 +173,7 @@ label>span{display:block;font-weight:900;font-size:14px;margin-bottom:2px}
 .drawer-back{position:fixed;inset:0;background:rgba(20,14,30,.45);z-index:500;display:flex;justify-content:flex-end}
 .drawer{background:var(--bg);width:min(520px,100%);height:100%;overflow:auto;border-left:3px solid var(--line);box-shadow:-6px 0 0 var(--line)}
 .drawer .dh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:var(--plum);color:#fff;position:sticky;top:0;z-index:2}
-.drawer .dh h2{color:#fff;font-size:24px}.drawer .dh .x{color:#fff}
+.drawer .dh h2{color:var(--htext,#fff);font-size:24px}.drawer .dh .x{color:var(--htext,#fff)}
 .drawer .db{padding:14px 18px 30px}
 .clist{list-style:none;padding:0;margin:0}
 .clist li{display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 8px;margin-bottom:6px}
@@ -191,8 +192,8 @@ label>span{display:block;font-weight:900;font-size:14px;margin-bottom:2px}
 <body>
 <header class="top">
  <div class="brand">
-  <svg class="logo" viewBox="0 0 60 60" aria-hidden="true"><rect x="5" y="8" width="50" height="40" rx="6" fill="#fff" stroke="#1d1626" stroke-width="3"/><rect x="10" y="14" width="18" height="12" rx="3" fill="#ffcf3f" stroke="#1d1626" stroke-width="2.5"/><rect x="32" y="14" width="18" height="12" rx="3" fill="#ff6b4a" stroke="#1d1626" stroke-width="2.5"/><rect x="10" y="30" width="40" height="12" rx="3" fill="#3fbf8f" stroke="#1d1626" stroke-width="2.5"/><path d="M22 54h16" stroke="#1d1626" stroke-width="4" stroke-linecap="round"/></svg>
-  <div><h1>Teacher <span>Dash</span></h1><p id="tagline"></p></div>
+  <span id="logoBox"><svg class="logo" viewBox="0 0 60 60" aria-hidden="true"><rect x="5" y="8" width="50" height="40" rx="6" fill="#fff" stroke="#1d1626" stroke-width="3"/><rect x="10" y="14" width="18" height="12" rx="3" fill="#ffcf3f" stroke="#1d1626" stroke-width="2.5"/><rect x="32" y="14" width="18" height="12" rx="3" fill="#ff6b4a" stroke="#1d1626" stroke-width="2.5"/><rect x="10" y="30" width="40" height="12" rx="3" fill="#3fbf8f" stroke="#1d1626" stroke-width="2.5"/><path d="M22 54h16" stroke="#1d1626" stroke-width="4" stroke-linecap="round"/></svg></span>
+  <div><h1 id="dashTitle">Teacher <span>Dash</span></h1><p id="tagline"></p></div>
   <div class="who" id="who"></div>
  </div>
  <nav class="tabs" id="tabs"><a href="#today">Today</a><a href="#students">Students</a><a href="#notes">Home notes</a><a href="#find">Find for a student</a><a href="#tools">My tools</a><a href="#links">School links</a><a href="#setup">Settings</a></nav>
@@ -224,12 +225,11 @@ const GH={
   if(!this.on())throw new Error("Not connected to GitHub yet.");
   const c=Object.assign({},FILE_CFG,store.get("cfg",{}));
   const text=configFile(c);
-  const cur=await this.api("/contents/config.js");
+  const path="/contents/settings/"+myName()+".js";const cur=await this.api(path);
   if(cur.status===401)throw new Error("GitHub didn't accept the key. It may have expired: make a new one in Settings → Publish.");
-  if(cur.status===404)throw new Error("Couldn't find "+this.repo()+". Check the repository name, and that the key has access to it.");
-  const j=await cur.json();
-  const r=await this.api("/contents/config.js",{method:"PUT",body:JSON.stringify({message:"Update settings from Teacher Dash",content:this.b64(text),sha:j.sha})});
-  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(r.status===403?"The key can read but not write. Give it Contents: Read and write.":(e.message||"GitHub said no ("+r.status+")."))}
+  const j=cur.status===404?{}:await cur.json();
+  const r=await this.api(path,{method:"PUT",body:JSON.stringify({message:"Update settings from Teacher Dash",content:this.b64(text),sha:j.sha})});
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(r.status===404?"Couldn't find "+this.repo()+". Check the repository name, and that the key has access to it.":r.status===403?"The key can read but not write. Give it Contents: Read and write.":(e.message||"GitHub said no ("+r.status+")."))}
   store.set("dirty",false);store.set("lastPub",Date.now());return true;
  }
 };
@@ -290,8 +290,18 @@ function header(){
  document.documentElement.style.setProperty("--plum",CFG.accentColor||"#5b3c88");
  $("#tagline").textContent=CFG.tagline||"";
  $("#who").innerHTML=`${esc(CFG.teacherName||"")}<small>${esc([CFG.school,CFG.room].filter(Boolean).join(" · "))}</small>`;
- document.title=(CFG.teacherName?CFG.teacherName+"'s ":"")+"Teacher Dash";
+ const t1=CFG.title1??"Teacher",t2=CFG.title2??"Dash";
+ $("#dashTitle").innerHTML=`${esc(t1)}${t1&&t2?" ":""}<span>${esc(t2)}</span>`;
+ document.title=(CFG.teacherName?CFG.teacherName+"'s ":"")+[t1,t2].filter(Boolean).join(" ");
+ if(!window.LOGO_SVG)window.LOGO_SVG=$("#logoBox").innerHTML;
+ $("#logoBox").innerHTML=CFG.logo&&window.TDPics?TDPics.html(CFG.logo,"tdpic","Logo"):window.LOGO_SVG;
+ const R=document.documentElement.style,light=isLight(CFG.accentColor||"#5b3c88");
+ R.setProperty("--htext",CFG.headerTextColor||(light?"#1d1626":"#fff"));
+ R.setProperty("--hacc",CFG.titleColor||(light?"#5b3c88":"#ffcf3f"));
+ R.setProperty("--pt",light?"#5b3c88":(CFG.accentColor||"#5b3c88"));
+ if(CFG.textColor){R.setProperty("--ink",CFG.textColor);R.setProperty("--line",CFG.textColor)}else{R.removeProperty("--ink");R.removeProperty("--line")}
 }
+function isLight(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||"");if(!m)return false;const n=parseInt(m[1],16);const r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>160}
 
 /* ============ Today ============ */
 function allItems(){return [...CFG.tools.filter(t=>t.show!==false).map(t=>({...t,kind:"tool"})),...CFG.linkGroups.flatMap(g=>(g.links||[]).map(l=>({...l,kind:"link",group:g.title})))]}
@@ -648,6 +658,14 @@ function setupView(){
    <label><span>Header color</span><input type="color" id="cColor" value="${esc(CFG.accentColor||"#5b3c88")}" style="width:100%;height:44px"></label>
    <label style="grid-column:1/-1"><span>Tagline</span><input type="text" id="cTag" value="${esc(CFG.tagline||"")}"></label>
   </div>
+  <h3 style="margin-top:16px">Title and colors</h3>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+   <label><span>Title</span><input type="text" id="cT1" value="${esc(CFG.title1??"Teacher")}" placeholder="Teacher"></label>
+   <label><span>Second word (in the highlight color)</span><input type="text" id="cT2" value="${esc(CFG.title2??"Dash")}" placeholder="Dash"></label>
+   <div style="grid-column:1/-1"><span style="font-weight:900;font-size:14px">Logo</span><div class="row" style="margin-top:2px"><button type="button" class="picbtn ${CFG.logo?"has":""}" id="cLogo" aria-label="Pick a logo">${CFG.logo?TDPics.html(CFG.logo,"tdpic"):"+ pic"}</button><button type="button" class="btn gh sm" id="cLogoX">Use the Teacher Dash logo</button></div></div>
+   ${[["cHT","headerTextColor","Header text color","#ffffff"],["cTC","titleColor","Highlight color (second word)","#ffcf3f"],["cPT","textColor","Page text color","#1d1626"]].map(([id,k,l,d])=>`<label><span>${l}</span><span class="row" style="margin:0;gap:6px"><input type="color" id="${id}" value="${esc(CFG[k]||d)}" style="width:64px;height:40px;padding:2px" ${CFG[k]?"":"data-auto=1"}><label class="row" style="margin:0;gap:4px;font-weight:800;font-size:14px"><input type="checkbox" id="${id}A" ${CFG[k]?"":"checked"} style="width:20px;height:20px"> Automatic</label></span></label>`).join("")}
+  </div>
+  <p class="note">Automatic picks a color that's easy to read on your header color. Click Save to see changes.</p>
 
   <h3 style="margin-top:16px">Tools to show</h3><div class="chips">${CFG.tools.map((t,i)=>`<button class="chip" data-tool="${i}" aria-pressed="${t.show!==false}">${esc(t.emoji||"")} ${esc(t.name)}</button>`).join("")}</div>
   <h3 style="margin-top:16px">School links</h3><div id="cLinks"></div>
@@ -677,6 +695,10 @@ function setupView(){
  <p class="note">Your students, home notes, to-dos and sticky note stay in your own browser. They are never uploaded to GitHub. Use Back up above to move them to another computer.</p></details>
  </div>`;
  drawLinkEditor();drawPins();
+ LOGO=CFG.logo||"";
+ $("#cLogo").onclick=()=>TDPics.open({title:"Pick a logo",onPick:p=>{LOGO=p;$("#cLogo").innerHTML=p?TDPics.html(p,"tdpic"):"+ pic";$("#cLogo").classList.toggle("has",!!p)}});
+ $("#cLogoX").onclick=()=>{LOGO="";$("#cLogo").innerHTML="+ pic";$("#cLogo").classList.remove("has")};
+ ["cHT","cTC","cPT"].forEach(id=>$("#"+id).oninput=()=>{$("#"+id+"A").checked=false});
  document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");drawPins()});
  $("#addGroup").onclick=()=>{const G=readLinks();G.push({title:"New group",links:[{name:"",url:"",emoji:"🔗"}]});drawLinkEditor(G)};
  $("#cSave").onclick=()=>{const c=readSetup();store.set("cfg",c);CFG=Object.assign({},FILE_CFG,c);header();$("#cMsg").textContent=GH.on()?"Saved. Publishing to every device…":"Saved on this computer. To keep it on every device, see Make your changes permanent below.";changed();drawPubCard()};
@@ -685,7 +707,7 @@ function setupView(){
  $("#bkDl").onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("td:"))o[k]=localStorage.getItem(k)}download("teacher-dash-backup.json",JSON.stringify(o,null,1),"application/json");$("#bkMsg").textContent="Backup downloaded."};
  $("#bkUp").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());Object.entries(o).forEach(([k,v])=>{if(k.startsWith("td:"))localStorage.setItem(k,v)});$("#bkMsg").textContent="Restored. Reloading...";setTimeout(()=>location.reload(),600)}catch(err){$("#bkMsg").textContent="That file didn't look like a Teacher Dash backup."}};
 }
-let SCH=[];
+let SCH=[],LOGO="";
 function drawSchedEditor(){
  $("#cSched").innerHTML=SCH.map((x,i)=>`<div class="sc-row" data-i="${i}"><button type="button" class="picbtn${x.pic?" has":""}" data-pk="${i}" aria-label="Picture for ${esc(x.what||"activity")}">${x.pic?TDPics.html(x.pic,"tdpic",x.what):"+ pic"}</button><input type="time" class="sS" value="${esc(x.start||"")}" aria-label="Start"><input type="time" class="sE" value="${esc(x.end||"")}" aria-label="End"><input type="text" class="sW" value="${esc(x.what||"")}" placeholder="Activity" aria-label="Activity"><button type="button" class="x" data-scx="${i}" aria-label="Remove">✕</button></div>`).join("")||`<p class="note">No activities yet.</p>`;
  document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{readSchedRows();const i=+b.dataset.pk;TDPics.open({query:SCH[i].what,title:"Picture for "+(SCH[i].what||"this activity"),onPick:p=>{SCH[i].pic=p;drawSchedEditor()}})});
@@ -694,7 +716,7 @@ function drawSchedEditor(){
 function readSchedRows(){document.querySelectorAll("#cSched .sc-row").forEach(r=>{const x=SCH[+r.dataset.i];if(!x)return;x.start=r.querySelector(".sS").value;x.end=r.querySelector(".sE").value;x.what=r.querySelector(".sW").value.trim()})}
 function drawPubCard(){
  const el=$("#pubCard");if(!el)return;const repo=GH.repo();const dirty=store.get("dirty",false);const last=store.get("lastPub",0);
- const up=repo?`https://github.com/${repo}/upload/main`:"https://github.com";
+ const up=repo?`https://github.com/${repo}/upload/main/settings`:"https://github.com";const fn=myName()+".js";
  if(GH.on()){
   el.innerHTML=`<h3>✅ Publishing is on</h3><p class="note" style="margin-top:0">Connected to <b>${esc(repo)}</b>. Settings, your schedule and your dash layout publish to every device by themselves. Students and home notes stay on this computer.</p>
    ${last?`<p class="note">Last published ${esc(new Date(last).toLocaleString())}.</p>`:""}
@@ -721,15 +743,15 @@ function drawPubCard(){
     <p class="note">The key only works on that one repository, and it's saved only in this browser. Don't connect on a shared computer. Lost it or it expired? Make a new one the same way.</p></div>
    <div class="ed-group" style="margin:0"><h3 style="margin:0">📤 Option B: Upload a file each time</h3><p class="note">No setup. Do this each time you change things.</p>
     <ol class="steps" style="margin-top:12px">
-     <li><button class="btn alt sm" id="cDl">⬇️ Download my config.js</button><br>It goes to your Downloads folder.</li>
-     <li><a class="btn gh sm" href="${esc(up)}" target="_blank" rel="noopener">Open my upload page ↗</a><br>It opens your repository's "Upload files" page on GitHub.</li>
-     <li>Drag <span class="mono">config.js</span> from your Downloads folder onto that page (or click <b>choose your files</b> and pick it).</li>
+     <li><button class="btn alt sm" id="cDl">⬇️ Download my settings file</button><br>It's called <span class="mono">${esc(fn)}</span> and goes to your Downloads folder.</li>
+     <li><a class="btn gh sm" href="${esc(up)}" target="_blank" rel="noopener">Open my upload page ↗</a><br>It opens the <span class="mono">settings</span> folder's upload page in your repository.</li>
+     <li>Drag <span class="mono">${esc(fn)}</span> from your Downloads folder onto that page (or click <b>choose your files</b> and pick it).</li>
      <li>Scroll down and click the green <b>Commit changes</b> button.</li>
      <li>Wait about a minute, then refresh your dash on any device.</li>
     </ol>
-    <p class="note">If your file is named <span class="mono">config (1).js</span>, rename it to <span class="mono">config.js</span> first, or delete the old download and download again.</p></div>
+    <p class="note">If the file is named <span class="mono">${esc(myName())} (1).js</span>, rename it to <span class="mono">${esc(fn)}</span> first, or delete the old download and download again.</p></div>
   </div>`;
- $("#cDl").onclick=()=>{const c=Object.assign({},FILE_CFG,store.get("cfg",{}));download("config.js",configFile(c),"text/javascript");$("#cDl").textContent="✅ Downloaded";};
+ $("#cDl").onclick=()=>{const c=Object.assign({},FILE_CFG,store.get("cfg",{}));download(myName()+".js",configFile(c),"text/javascript");$("#cDl").textContent="✅ Downloaded";};
  $("#ghGo").onclick=async()=>{
   const t=$("#ghTok").value.trim(),r=$("#ghRepo").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\/$/,"");
   if(!t){$("#ghMsg").textContent="Paste your key first.";return}if(!/^[\w.-]+\/[\w.-]+$/.test(r)){$("#ghMsg").textContent="Repository should look like yourname/teacher-dash.";return}
@@ -768,17 +790,21 @@ function readSetup(){
  const tools=CFG.tools.map((t,i)=>({...t,show:document.querySelector(`[data-tool="${i}"]`)?.getAttribute("aria-pressed")==="true"}));
  const lines=id=>$(id).value.split("\n").map(x=>x.trim()).filter(Boolean);
  const homeNotes={...(CFG.homeNotes||{}),ratings:lines("#hnR"),needs:lines("#hnN"),signOff:$("#hnS").value.trim(),appUrl:$("#hnU").value.trim()};
- return {homeNotes,teacherName:$("#cName").value.trim(),school:$("#cSchool").value.trim(),room:$("#cRoom").value.trim(),accentColor:$("#cColor").value,tagline:$("#cTag").value.trim(),
+ const col=id=>$("#"+id+"A").checked?"":$("#"+id).value;
+ return {homeNotes,title1:$("#cT1").value.trim(),title2:$("#cT2").value.trim(),logo:LOGO,headerTextColor:col("cHT"),titleColor:col("cTC"),textColor:col("cPT"),teacherName:$("#cName").value.trim(),school:$("#cSchool").value.trim(),room:$("#cRoom").value.trim(),accentColor:$("#cColor").value,tagline:$("#cTag").value.trim(),
   schedule:sched,tools,linkGroups:readLinks(),pinned:[...document.querySelectorAll("#cPins [aria-pressed=true]")].map(b=>b.dataset.pin)};
 }
+const SETTINGS_KEYS=["title1","title2","logo","teacherName","school","room","tagline","accentColor","headerTextColor","titleColor","textColor","schedule","tools","resourceSheetCsv","resourceLibraryName","homeNotes","home","linkGroups","pinned"];
+function myName(){const r=GH.repo()||guessRepo();return (r.split("/")[0]||"my").toLowerCase()}
 function configFile(c){
- const keep={teacherName:c.teacherName,school:c.school,room:c.room,tagline:c.tagline,accentColor:c.accentColor,schedule:c.schedule,tools:c.tools,resourceSheetCsv:c.resourceSheetCsv??"",resourceLibraryName:c.resourceLibraryName??"",homeNotes:c.homeNotes,home:store.get("home",null)||c.home,linkGroups:c.linkGroups,pinned:c.pinned};
- return `/* TEACHER DASH SETTINGS
-   Made with the Settings tab on ${new Date().toLocaleDateString()}.
-   Upload this file to your repository to replace config.js (Add file > Upload files > Commit changes).
-   You can also edit it right on GitHub: keep the "quote marks" and commas. */
+ const keep={};SETTINGS_KEYS.forEach(k=>{const v=k==="home"?(store.get("home",null)||c.home):c[k];if(v!==undefined)keep[k]=v});
+ return `/* MY TEACHER DASH SETTINGS (${myName()})
+   Made with Teacher Dash on ${new Date().toLocaleDateString()}.
+   Only the site at ${myName()}.github.io reads this file. Teacher Dash writes it for you
+   when you connect GitHub (Settings → Make your changes permanent), or you can upload it
+   into the settings folder of your repository. */
 
-window.TEACHER_DASH = ${JSON.stringify(keep,null,2)};
+window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, ${JSON.stringify(keep,null,2)});
 `}
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 

@@ -20,10 +20,12 @@ Student profiles, to-dos and notes are saved only in your own web browser. They 
 3. Name it `teacher-dash`, choose **Public**, and click **Create repository**.
 4. In your new repository, click **Settings**, then **Pages** (left side). Under **Branch**, choose `main` and `/ (root)`, then click **Save**.
 5. Wait a minute and refresh. GitHub shows your web address, like `https://yourname.github.io/teacher-dash/`. Bookmark it.
-6. Open your dash, go to the **Set up** tab, fill in your name, school, schedule and links, and click **Download my config.js**.
-7. Back in your repository, click **Add file → Upload files**, drop in the `config.js` you downloaded, and click **Commit changes**. Your dash updates in about a minute.
+6. Open your dash and make it yours:
+   - **Settings:** your name, school, title, logo, colors, tools, links and home note lists. Click **Save**.
+   - **Today:** click **Edit** on the schedule to add your day and pictures, and **⚙️ Customize** to choose the cards on your dash.
+7. In Settings, under **Make your changes permanent**, either connect GitHub once (then every change publishes by itself) or download your settings file and upload it to the `settings` folder. Every device gets your changes in about a minute.
 
-Prefer to type? Click `config.js` in your repository, click the pencil, change the words inside the "quote marks", and click **Commit changes**.
+Your copy starts blank. Your own settings are saved in `settings/YOUR-GITHUB-NAME.js`, which only your site reads, so anyone who copies your dash starts fresh too. Students, home notes, to-dos and sticky notes are never uploaded: they stay in your browser.
 
 ## The hubs folder
 
@@ -34,8 +36,9 @@ Prefer to type? Click `config.js` in your repository, click the pencil, change t
 | `hubs/paths-extended` | Games, worksheets and cue cards for PATHS Units 1 to 10 |
 | `hubs/brain-games` | Relaxed & Regulated games for kids and staff |
 | `hubs/resources` | A resource library that reads from your own Google Sheet |
+| `hubs/screens` | Screens: your class display (visual schedule, now and next, timers, First-Then, voice level, name picker) |
 
-**Resource library sheet:** make a Google Sheet with the columns `Name, Type, Topic, Description, Link`. Then File → Share → Publish to web → CSV → Publish, and paste the link into `resourceSheetCsv` in `config.js`.
+**Resource library sheet:** make a Google Sheet with the columns `Name, Type, Topic, Description, Link`. Then File → Share → Publish to web → CSV → Publish, and paste the link into `resourceSheetCsv` in your settings file (or in `config.js`).
 
 **Add your own hub:** upload a folder into `hubs`, then add a line for it under `tools` in `config.js`.
 
