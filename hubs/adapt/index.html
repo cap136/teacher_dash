@@ -136,6 +136,31 @@ mark{background:#ffe066;padding:0 .12em;border-radius:3px;color:inherit}
 .bx{display:inline-block;width:.95em;height:.95em;border:2.5px solid #333;border-radius:4px;vertical-align:middle;margin-right:.35em;flex:none}
 .r-line{border-bottom:2px solid #555;height:1.9em;margin:0 .3em}
 .r-box{border:3px dashed #999;border-radius:12px;margin:.4em .3em 0}
+.ib-mode{display:inline-flex;gap:4px;margin-left:.5em;vertical-align:middle}.ib-mode button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.ib-item{border:1px solid var(--line);border-radius:12px;padding:.5em;margin:.4em 0;background:#fff}
+.ib-top{display:flex;gap:.35em;align-items:center}
+.ib-n{min-width:1.4em;text-align:center}
+.ib-q,.ib-sort{flex:1;min-width:0}.ib-sort{width:100%;margin-top:.3em}
+.ib-tools{display:flex;gap:2px}.ib-tools button{padding:.15em .4em;min-height:0}
+.ib-pic{width:2.6em;height:2.6em;padding:0;display:grid;place-items:center;font-size:1.2em;border-style:dashed;overflow:hidden;flex:none}
+.ib-pic img{width:100%;height:100%;object-fit:contain}
+.ib-pic.sm{width:2em;height:2em;font-size:.95em}
+.ib-x{border:none;background:none;color:#c0392b;font-weight:700;padding:0 .2em;min-height:0}
+.ib-ch{display:flex;flex-wrap:wrap;gap:.35em;margin:.4em 0 0 1.75em;align-items:center}
+.ib-c{display:inline-flex;align-items:center;gap:.2em;border:2px solid var(--line);border-radius:10px;padding:.15em .25em}
+.ib-c input{width:7.5em;min-width:0}
+.ib-c.ok{border-color:#2e9d5b;background:#e9f8ee}
+.ib-ok{width:1.8em;height:1.8em;padding:0;border-radius:50%;color:#bbb;min-height:0}
+.ib-c.ok .ib-ok{background:#2e9d5b;color:#fff;border-color:#2e9d5b}
+.ib-tag{font-weight:700}
+.r-glue{border:3px dashed #999;border-radius:12px;margin:.4em .3em 0;width:min(100%,11em);display:grid;place-items:center;color:#aaa;font-size:.75em;font-style:italic}
+.w-cut{border-top:3px dashed #555;margin-top:1.2em;padding-top:.6em;break-inside:avoid}
+.w-cut.whole{border-top:none}
+.cut-h{font-weight:700;margin-bottom:.4em}
+.cut-tiles{display:flex;flex-wrap:wrap}
+.cut-t{border:2px dashed #333;margin:-1px 0 0 -1px;padding:.6em .9em;min-width:5.5em;min-height:2.6em;display:inline-flex;align-items:center;justify-content:center;text-align:center;font-size:1.05em;background:#fff}
+.cut-t .itm-img{height:2.2em;width:auto;max-width:3em;object-fit:contain;margin-right:.3em}
+.w-cut.whole .cut-t{min-width:8em;min-height:4em;font-size:1.3em}
 .r-trace{font-size:1.7em;letter-spacing:.12em;margin:.2em .3em 0;padding:0 .2em;line-height:1.5}
 .r-trace:not(.lines){border-bottom:2px solid #444}
 .f-mine{font-family:'MyFont','Atkinson Hyperlegible',sans-serif}
@@ -289,8 +314,8 @@ mark{background:#ffe066;padding:0 .12em;border-radius:3px;color:inherit}
       <div class="row"><button id="aNew">＋ New</button><button id="aDup">⧉ Copy</button><button id="aSave" class="pri">💾 Save to Library</button></div>
       <div class="fld"><label>Title</label><input id="aTitle" type="text"></div>
       <div class="fld"><label>Directions <small>one step per line · pictures added from your icon bank</small></label><textarea id="aDirs" rows="3"></textarea></div>
-      <div class="fld"><label>Items <small>one per line</small></label><div class="ins-row"><button type="button" class="sm" data-ins="trace">✍️ Trace box</button><button type="button" class="sm" data-ins="boxes">🔲 Letter squares</button><button type="button" class="sm" data-ins="name">🏷️ Name box</button></div><textarea id="aItems" rows="8"></textarea>
-        <div class="hint">Choices go after <code>|</code> split with <code>;</code> and a <code>*</code> marks the right one: <code>2 + 3 = ? | 4; *5; 7</code><br>Add a picture anywhere: <code>img:https://link-to-picture.png</code><br>Sorting: <code>sort: Animals = dog, cat, cow; Food = apple, pizza, bread</code><br>Tracing anywhere: <code>{trace:cat}</code> · squares: <code>{boxes:cat}</code> or <code>{boxes:5}</code> · name: <code>{name}</code></div></div>
+      <div class="fld"><label>Items <span class="ib-mode"><button type="button" class="sm" data-imode="build">🧱 Item builder</button><button type="button" class="sm" data-imode="type">✏️ Type them</button></span></label><div id="aBuilder"></div><div id="aTyped"><div class="ins-row"><button type="button" class="sm" data-ins="trace">✍️ Trace box</button><button type="button" class="sm" data-ins="boxes">🔲 Letter squares</button><button type="button" class="sm" data-ins="name">🏷️ Name box</button></div><textarea id="aItems" rows="8"></textarea>
+        <div class="hint">Choices go after <code>|</code> split with <code>;</code> and a <code>*</code> marks the right one: <code>2 + 3 = ? | 4; *5; 7</code><br>Add a picture anywhere: <code>img:https://link-to-picture.png</code><br>Sorting: <code>sort: Animals = dog, cat, cow; Food = apple, pizza, bread</code><br>Tracing anywhere: <code>{trace:cat}</code> · squares: <code>{boxes:cat}</code> or <code>{boxes:5}</code> · name: <code>{name}</code></div></div></div>
       <div class="fld"><label>Word bank <small>commas</small></label><input id="aBank" type="text"></div>
       <div class="fld"><label>Tags</label><div id="aTags"></div></div>
       <h3>Adapt it</h3>
@@ -426,7 +451,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const clone=o=>JSON.parse(JSON.stringify(o));
 
-const ADAPT_OPTS={nameStyle:'line',traceName:'',traceStyle:'outline',traceLines:false,numSize:'M',boxSize:'M',lineStyle:'lines',doneStyle:'box',doneSize:'M',donePos:'tr',endCard:false,breakColor:'yellow',breakSize:'M',breakText:'⭐ Great work! Take a break, then turn the page ➡️',endText:'🎉 All done! Show your teacher.',numStyle:'plain',numSupport:'none',answerCue:'none',sortColor:'header',letterHint:'first',autoHL:false,size:'M',perPage:0,response:'write',space:'M',maxChoices:0,spacing:'normal',font:'atkinson',overlay:'none',highlight:'',dirIcons:true,repeatDirs:true,wordBank:true,numbers:true,boxes:true,checks:false,nameLine:true,breakCard:false};
+const ADAPT_OPTS={nameStyle:'line',traceName:'',traceStyle:'outline',traceLines:false,numSize:'M',boxSize:'M',lineStyle:'lines',doneStyle:'box',doneSize:'M',donePos:'tr',endCard:false,breakColor:'yellow',breakSize:'M',breakText:'⭐ Great work! Take a break, then turn the page ➡️',endText:'🎉 All done! Show your teacher.',numStyle:'plain',numSupport:'none',answerCue:'none',sortColor:'header',letterHint:'first',autoHL:false,size:'M',perPage:0,response:'write',cutWhere:'page',cutExtra:false,cutHint:true,space:'M',maxChoices:0,spacing:'normal',font:'atkinson',overlay:'none',highlight:'',dirIcons:true,repeatDirs:true,wordBank:true,numbers:true,boxes:true,checks:false,nameLine:true,breakCard:false};
 const DIR_OPTS={textSize:'M',numSize:'M',checkStyle:'box',checkSize:'M',numStyle:'circle',layout:'list',size:'M',textPos:'below',font:'atkinson',numbers:true,checks:true};
 const FONTS=[['atkinson','Clear'],['lexend','Lexend'],['comic','Comic'],['andika','Print a'],['mine','My font']];
 const SIZES=[['S','Small'],['M','Medium'],['L','Large'],['XL','X-Large']];
@@ -445,7 +470,10 @@ const ADAPT_UI=[
  ['numStyle','Item numbers look like','seg',[['plain','1.'],['big','Big 1'],['circle','● Circle'],['outline','○ Outline'],['square','□ Square'],['letter','A.'],['none','None']]],
  ['numSupport','Numbers in problems (0–20) show','seg',[['none','Numeral only'],['dots','Dots'],['tenframe','Ten frame'],['tally','Tally marks']]],
  ['h','✏️ Answers'],
- ['response','Answer by','seg',[['write','Write'],['circle','Circle'],['check','Check box'],['point','Point / touch'],['trace','Trace'],['letters','Letter boxes']]],
+ ['response','Answer by','seg',[['write','Write'],['circle','Circle'],['check','Check box'],['point','Point / touch'],['trace','Trace'],['letters','Letter boxes'],['cut','✂️ Cut & paste']]],
+ ['cutWhere','Cut & paste pieces go','seg',[['page','Bottom of each page'],['sheet','On their own page']]],
+ ['cutExtra','Cut & paste: add the wrong answers as extra pieces','chk'],
+ ['cutHint','Cut & paste: show "glue here" in the boxes','chk'],
  ['space','Answer space','seg',[['S','Small'],['M','Medium'],['L','Large'],['XL','X-Large']]],
  ['lineStyle','Answer lines look like','seg',[['lines','Lines'],['dotted','Dotted lines'],['hw','Handwriting lines'],['box','Answer box'],['none','Blank space']]],
  ['maxChoices','Choices shown','seg',[[0,'All'],[2,'2'],[3,'3'],[4,'4']]],
@@ -611,7 +639,7 @@ function nameHTML(o){const nm=(o.traceName||'').trim();
   return '<span class="nm-line"></span>'}
 function rich(s,hl=[],ns){
   return String(s||'').split(/(img:\S+|\{(?:trace|boxes|name)(?::[^}]*)?\})/).map(p=>{
-    if(p.startsWith('img:'))return `<img class="itm-img" src="${esc(p.slice(4))}" alt="">`;
+    if(p.startsWith('img:')){const u=picSrc(p.slice(4));return u?`<img class="itm-img" src="${esc(u)}" alt="">`:''}
     if(/^\{(trace|boxes|name)/.test(p))return tokenHTML(p);
     let h=esc(p);hl.forEach(w=>{h=h.replace(new RegExp('(^|[^\\w])('+reEsc(esc(w))+')(?=[^\\w]|$)','gi'),'$1<mark>$2</mark>')});return numSup(h,ns);
   }).join('');
@@ -677,6 +705,7 @@ function renderItem(it,n,o,hl){
   const hasTok=/\{(trace|boxes|name)/.test(it.q)&&!it.choices.length;
   const ans=(it.choices.find(c=>c.ok)||(it.choices.length===1?it.choices[0]:null)||{}).t;
   if(hasTok)resp='';
+  else if(o.response==='cut'){resp=`<div class="r-glue" style="min-height:${1.4+sp*0.7}em">${o.cutHint?'<span>glue here</span>':''}</div>`}
   else if(o.response==='letters'&&ans){resp=`<div class="r-letters">${lettersHTML(ans,o.letterHint,o)}</div>`}
   else if(o.response==='trace'){const t=(it.choices.find(c=>c.ok)||{}).t||it.q;resp=`<div class="r-trace ${o.traceLines?'lines':''}">${traceHTML(t,o)}</div>`}
   else if(ch.length){const m=['check','point'].includes(o.response)?o.response:'circle';
@@ -701,10 +730,17 @@ function renderWork(doc,opts,label=''){
     const dirH=dirs.length&&(pi===0||o.repeatDirs)?`<div class="w-dirs">${dirs.map((d,i)=>`<div class="w-dir">${o.dirIcons?iconHTML(iconFor(d)||'⭐','w-dico'):''}<span>${dirs.length>1?`<b>${i+1}.</b> `:''}${rich(d,hl)}</span></div>`).join('')}</div>`:'';
     const bankH=o.wordBank&&bank.length?`<div class="w-bank"><b>Word bank</b>${bank.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`:'';
     const itemsH=ch.length?ch.map(it=>renderItem(it,++n,o,hl)).join(''):'<div class="empty-msg">Type items on the left to see them here.</div>';
+    const cutH=o.response==='cut'&&o.cutWhere!=='sheet'?cutPieces(ch,o,hl,(doc.title||'')+pi):'';
     const last=pi===chunks.length-1;const bx=t=>`<div class="w-break bc-${o.breakColor} bz-${o.breakSize}">${esc(t)}</div>`;
     const brk=o.breakCard&&!last?bx(o.breakText):o.endCard&&last?bx(o.endText):'';
-    return `<div class="page ov-${o.overlay} f-${o.font} s-${o.boxSize} sp-${o.spacing}" style="${szVars(o)}">${head}${dirH}${bankH}<div class="w-items">${itemsH}</div>${brk}</div>`;
-  }).join('');
+    return `<div class="page ov-${o.overlay} f-${o.font} s-${o.boxSize} sp-${o.spacing}" style="${szVars(o)}">${head}${dirH}${bankH}<div class="w-items">${itemsH}</div>${cutH}${brk}</div>`;
+  }).join('')+(o.response==='cut'&&o.cutWhere==='sheet'&&items.length?`<div class="page ov-${o.overlay} f-${o.font} s-${o.boxSize} sp-${o.spacing}" style="${szVars(o)}"><div class="w-head"><h1>${rich(doc.title||'Untitled',hl)}</h1></div>${cutPieces(items,o,hl,doc.title||'',true)}</div>`:'');
+}
+/* Cut & paste: every answer becomes a dashed piece to cut out (plus the wrong answers, if you choose). */
+function cutPieces(list,o,hl,seed,whole){
+  const p=[];list.forEach(it=>{if(it.sort)return;const ch=reduceChoices(it.choices,+o.maxChoices);const ok=(it.choices.find(c=>c.ok)||(it.choices.length===1?it.choices[0]:null));if(ok)p.push(ok.t);if(o.cutExtra)ch.filter(c=>c!==ok&&c.t!==(ok||{}).t).forEach(c=>p.push(c.t))});
+  if(!p.length)return `<div class="w-cut"><div class="cut-h">✂️ Cut out and glue</div><div class="empty-msg">Add answers after a | to make pieces, like: <code>Which one is red? | *apple</code></div></div>`;
+  return `<div class="w-cut${whole?' whole':''}"><div class="cut-h">✂️ Cut out and glue</div><div class="cut-tiles">${seedShuffle(p,seed||'cut').map(t=>`<span class="cut-t">${rich(t,hl,o.numSupport)}</span>`).join('')}</div></div>`;
 }
 
 /* ===================== RENDER: visual directions ===================== */
@@ -745,7 +781,64 @@ function profileOptions(sel){return `<option value="">— Custom (no profile) �
 function fillAdapt(){
   Object.entries(aMap).forEach(([id,k])=>$('#'+id).value=S.curA[k]||'');
   $('#aProfile').innerHTML=profileOptions(S.curA.profileId);$('#aDomain').value=S.curA.domain||'';autoNote();
-  $('#aOpts').sync();$('#aTags').draw();renderA();
+  $('#aOpts').sync();$('#aTags').draw();ibDraw();renderA();
+}
+/* ===================== ITEM BUILDER =====================
+   A friendlier way to write items: one card per item, a picture button, and answer choices
+   with a ✓ for the right one. It writes the same "question | *right; wrong" lines underneath,
+   so "Type them" still works and everything else reads items the same way.
+   Uploaded photos are kept in S.pics and written as img:pic:ID. */
+const EMO1=/^(\p{Extended_Pictographic}[️‍\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}]*)\s+/u;
+function picSrc(u){return u.startsWith('pic:')?((S.pics||{})[u.slice(4)]||''):u}
+function picThumb(pic){if(!pic)return '🖼️';const u=/^(https?:|data:|pic:)/.test(pic)?picSrc(pic):'';return u?`<img src="${esc(u)}" alt="">`:`<span>${esc(pic)}</span>`}
+function splitPic(t){t=String(t||'').trim();let m=t.match(/(^|\s)img:(\S+)/);if(m)return{pic:m[2],t:(t.slice(0,m.index)+' '+t.slice(m.index+m[0].length)).replace(/\s+/g,' ').trim()};
+  m=t.match(EMO1);if(m)return{pic:m[1],t:t.slice(m[0].length)};return{pic:'',t}}
+const picTok=pic=>!pic?'':/^(https?:|data:|pic:)/.test(pic)?'img:'+pic+' ':pic+' ';
+let IB=null,IB_SRC=null;
+function ibRead(){if(IB&&IB_SRC===S.curA.items)return clone(IB);return parseItems(S.curA.items).map(it=>{if(it.sort)return{sort:true,raw:it.raw.replace(/^sort\s*:\s*/i,'')};const q=splitPic(it.q);return{pic:q.pic,q:q.t,ch:it.choices.map(c=>{const x=splitPic(c.t);return{pic:x.pic,t:x.t,ok:c.ok}})}})}
+const ibClean=v=>String(v||'').replace(/[|;\n]/g,',').trim();
+function ibWrite(L){S.curA.items=L.map(it=>{if(it.sort)return'sort: '+String(it.raw||'').replace(/\n/g,' ');
+  const q=(picTok(it.pic)+ibClean(it.q)).trim()||'?';const ch=(it.ch||[]).filter(c=>c.t.trim()||c.pic).map(c=>(c.ok?'*':'')+(picTok(c.pic)+ibClean(c.t)).trim());
+  return ch.length?q+' | '+ch.join('; '):q}).join('\n');IB=clone(L);IB_SRC=S.curA.items;$('#aItems').value=S.curA.items;changedA()}
+function keepPic(v){if(!v)return'';if(v.startsWith('data:')){S.pics=S.pics||{};const id=uid();S.pics[id]=v;return'pic:'+id}return v}
+function ibDraw(){
+  const mode=S.itemMode||'build';$$('[data-imode]').forEach(b=>b.classList.toggle('on',b.dataset.imode===mode));
+  $('#aBuilder').classList.toggle('hide',mode!=='build');$('#aTyped').classList.toggle('hide',mode==='build');
+  if(mode!=='build')return;const L=ibRead();
+  $('#aBuilder').innerHTML=(L.length?'':'<p class="hint" style="margin:.2em 0">No items yet. Tap ＋ Add an item.</p>')+L.map((it,i)=>it.sort?
+   `<div class="ib-item" data-i="${i}"><div class="ib-top"><b class="ib-n">${i+1}</b><span class="ib-tag">🗂️ Sorting</span><span class="ib-tools">${ibTools()}</span></div>
+    <input class="ib-sort" data-isort value="${esc(it.raw)}" placeholder="Animals = dog, cat, cow; Food = apple, pizza"><div class="hint">Groups split with ; and words with commas.</div></div>`:
+   `<div class="ib-item" data-i="${i}"><div class="ib-top"><b class="ib-n">${i+1}</b><button type="button" class="ib-pic" data-ipic title="Add a picture">${picThumb(it.pic)}</button>${it.pic?'<button type="button" class="ib-x" data-ipicx title="Remove the picture">✕</button>':''}
+    <input class="ib-q" data-iq value="${esc(it.q)}" placeholder="Question or item"><span class="ib-tools">${ibTools()}</span></div>
+    <div class="ib-ch">${it.ch.map((c,j)=>`<span class="ib-c ${c.ok?'ok':''}" data-j="${j}"><button type="button" class="ib-ok" data-cok title="${c.ok?'This is the right answer':'Mark as the right answer'}">✓</button><button type="button" class="ib-pic sm" data-cpic title="Picture">${picThumb(c.pic)}</button><input data-ct value="${esc(c.t)}" placeholder="Answer"><button type="button" class="ib-x" data-cdel title="Remove">✕</button></span>`).join('')}
+    <button type="button" class="sm" data-cadd>＋ Answer</button></div></div>`).join('')+
+   `<div class="row" style="margin-top:.4em"><button type="button" class="pri" id="ibAdd">＋ Add an item</button><button type="button" class="sm" id="ibSort">＋ Sorting item</button></div>
+    <div class="hint">Tap 🖼️ to add a picture (your icon bank, an emoji, an upload or the camera). Tap ✓ to mark the right answer. No answers = a write-in item.</div>`;
+}
+const ibTools=()=>'<button type="button" class="sm" data-iup title="Move up">↑</button><button type="button" class="sm" data-idn title="Move down">↓</button><button type="button" class="sm" data-idup title="Copy">⧉</button><button type="button" class="sm" data-idel title="Delete">🗑</button>';
+function ibInit(){
+  $$('[data-imode]').forEach(b=>b.onclick=()=>{S.itemMode=b.dataset.imode;save();ibDraw()});
+  const box=$('#aBuilder');
+  box.addEventListener('input',e=>{const el=e.target,it=el.closest('.ib-item');if(!it)return;const L=ibRead(),x=L[+it.dataset.i];
+    if(el.matches('[data-iq]'))x.q=el.value;else if(el.matches('[data-isort]'))x.raw=el.value;else if(el.matches('[data-ct]'))x.ch[+el.closest('.ib-c').dataset.j].t=el.value;else return;
+    ibWrite(L)});
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.id==='ibAdd'){const L=ibRead();L.push({pic:'',q:'',ch:[]});ibWrite(L);ibDraw();const q=$$('#aBuilder [data-iq]');q[q.length-1]?.focus();return}
+    if(b.id==='ibSort'){const L=ibRead();L.push({sort:true,raw:'Group 1 = ; Group 2 = '});ibWrite(L);ibDraw();return}
+    const it=b.closest('.ib-item');if(!it)return;const i=+it.dataset.i,L=ibRead(),x=L[i],j=b.closest('.ib-c')?+b.closest('.ib-c').dataset.j:-1;
+    const done=()=>{ibWrite(L);ibDraw()};
+    if(b.matches('[data-iup]')&&i>0){[L[i-1],L[i]]=[L[i],L[i-1]];done()}
+    else if(b.matches('[data-idn]')&&i<L.length-1){[L[i+1],L[i]]=[L[i],L[i+1]];done()}
+    else if(b.matches('[data-idup]')){L.splice(i+1,0,clone(x));done()}
+    else if(b.matches('[data-idel]')){L.splice(i,1);done()}
+    else if(b.matches('[data-ipicx]')){x.pic='';done()}
+    else if(b.matches('[data-ipic]'))openPicker(x.pic,v=>{x.pic=keepPic(v||iconFor(x.q)||'');if(!x.pic&&!v)toast('No match in your icon bank. Pick one instead.');done()});
+    else if(b.matches('[data-cpic]'))openPicker(x.ch[j].pic,v=>{x.ch[j].pic=keepPic(v||iconFor(x.ch[j].t)||'');done()});
+    else if(b.matches('[data-cok]')){x.ch[j].ok=!x.ch[j].ok;done()}
+    else if(b.matches('[data-cdel]')){x.ch.splice(j,1);done()}
+    else if(b.matches('[data-cadd]')){x.ch.push({pic:'',t:'',ok:!x.ch.length});ibWrite(L);ibDraw();const c=$$(`#aBuilder .ib-item[data-i="${i}"] [data-ct]`);c[c.length-1]?.focus()}
+  });
+  $('#aItems').addEventListener('input',()=>{if((S.itemMode||'build')==='build')ibDraw()});
 }
 function initAdapt(){
   Object.entries(aMap).forEach(([id,k])=>$('#'+id).addEventListener('input',e=>{S.curA[k]=e.target.value;changedA()}));
@@ -1033,7 +1126,7 @@ function initScreen(){
 S=load();
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.tab)};
 $('#mClose').onclick=closeModal;$('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
-initAdapt();initDir();initProfiles();initLibrary();initSettings();initScreen();
+ibInit();initAdapt();initDir();initProfiles();initLibrary();initSettings();initScreen();
 applyTheme();showTab(S.tab||'adapt');$('#saved').textContent='✓ Saved on this device';
 handleHash();window.addEventListener('hashchange',handleHash);
 </script>
