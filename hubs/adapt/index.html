@@ -65,6 +65,9 @@ textarea{min-height:120px;resize:vertical}
 /* ---------- preview ---------- */
 .pvbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .pvbar .sp{flex:1}
+.actbar{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:8px 10px;box-shadow:3px 3px 0 var(--line)}
+.svState[data-st=no]{background:#fff4d6;border-color:#b26b00;color:#7a4a00}.svState[data-st=ok]{background:#e6f7e6;border-color:#1e7a46;color:#155c33}.svState[data-st=blank]{color:var(--mute)}
+.resume{margin-bottom:10px;background:#fff8e1}
 .pages{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
 .pages .sheet{zoom:var(--pz,.6);box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .pg{position:relative}
@@ -197,9 +200,11 @@ function settingsFor(who){
 
 /* ---------- state ---------- */
 const blankSrc=()=>({id:uid(),type:"text",title:"",directions:"",items:"",bank:"",pages:[],keep:[],itemPics:{},choicePics:{}});
-let SRC=blankSrc(),SET={...BASE,...LEVELS.L4.s},WHO="L4",DIRTY=false;
-async function saveDraft(){try{await DB.set("draft",{SRC,SET,WHO})}catch(e){}}
-let dTimer;const touch=()=>{DIRTY=true;clearTimeout(dTimer);dTimer=setTimeout(saveDraft,600)};
+let SRC=blankSrc(),SET={...BASE,...LEVELS.L4.s},WHO="L4",DIRTY=false,UNSAVED=false,ASK=false,SAMPLE=false;
+/* Is there anything on the page yet? */
+const hasWork=()=>!!(SRC.title||SRC.items||SRC.directions||(SRC.pages&&SRC.pages.length));
+async function saveDraft(){try{await DB.set("draft",{SRC,SET,WHO,UNSAVED})}catch(e){}}
+let dTimer;const touch=()=>{DIRTY=true;SAMPLE=false;if(!UNSAVED){UNSAVED=true;ASK=false;svState()}else if(ASK){ASK=false;$("#resume")?.remove()}clearTimeout(dTimer);dTimer=setTimeout(saveDraft,600)};
 
 /* ---------- helpers for building pages ---------- */
 const SIZES={m:"15pt",l:"19pt",xl:"25pt"};
@@ -266,6 +271,13 @@ function go(){const h=(location.hash||"#make").slice(1);const r=routes[h]?h:"mak
 window.addEventListener("hashchange",go);
 
 function seg(key,opts,val){return `<div class="seg" data-seg="${key}">${opts.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${String(val)===String(v)}">${t}</button>`).join("")}</div>`}
+function svState(){$$(".svState").forEach(e=>{e.textContent=SAMPLE?"👀 A sample to try. Start a blank page when you're ready":!hasWork()?"Blank page":UNSAVED?"● Not in your library yet":"✓ Saved in your library";e.dataset.st=SAMPLE||!hasWork()?"blank":UNSAVED?"no":"ok"})}
+async function saveToLib(){const L=(await DB.get("lib"))||[];const i=L.findIndex(x=>x.src.id===SRC.id);const rec={src:JSON.parse(JSON.stringify(SRC)),set:{...SET},who:WHO,updated:Date.now()};if(i>-1)L[i]=rec;else L.unshift(rec);
+ try{await DB.set("lib",L);UNSAVED=false;ASK=false;DIRTY=false;await saveDraft();$("#resume")?.remove();msg((i>-1?"Updated":"Saved")+" in your library. Find it on the Library tab.");svState()}catch(er){msg("Couldn't save: this browser may be out of space.")}}
+function startBlank(){SRC=blankSrc();SAMPLE=false;UNSAVED=false;ASK=false;DIRTY=false;saveDraft();makeView();msg("Fresh blank page. Your library is untouched.")}
+function msg(t){$$(".aMsg").forEach(e=>e.textContent=t)}
+/* Discard asks for a second click only when there's work that isn't in the library. */
+function armDiscard(b,label){if(!UNSAVED||!hasWork()||b.dataset.arm||b.closest("#resume")){startBlank();return}b.dataset.arm=1;b.textContent="Not saved! Click again to discard";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent=label}},3500)}
 function makeView(){
  const studs=STU();const S=settingsFor(WHO);const custom=!LEVELS[WHO]&&!studs.find(x=>x.id===WHO);
  V().innerHTML=`<div class="make">
@@ -310,11 +322,13 @@ function makeView(){
   <div class="step"><h3><span class="n">4</span>Use it</h3>
    <div class="row"><button class="btn" id="aPrint">🖨️ Print</button><button class="btn pl" id="aScreen">🖐️ Use on screen</button></div>
    <div class="row"><button class="btn alt" id="aPer">👥 A version for each student</button></div>
-   <div class="row"><button class="btn mint" id="aSave">💾 Save to library</button><button class="btn gh sm" id="aNew">Start a new one</button></div>
-   <p class="note" id="aMsg"></p>
+   <div class="row"><button class="btn mint" data-save>💾 Save to library</button><button class="btn gh sm" data-blank="🗒️ Start a blank page">🗒️ Start a blank page</button></div>
+   <p class="note"><span class="svState chip"></span></p><p class="note aMsg"></p>
   </div>
  </div>
- <div><div class="pvbar"><b id="pvCount"></b><span class="sp"></span><label class="note" style="margin:0">Preview size <input type="range" min="0.35" max="1" step="0.05" value="${store.get("adaptZoom",0.6)}" id="pz" style="vertical-align:middle"></label></div><div class="pages" id="pages"></div>
+ <div>${ASK&&hasWork()?`<div class="card resume" id="resume"><b>You were working on “${esc(SRC.title||"Untitled")}”, and it isn't in your library yet.</b><div class="row"><button class="btn sm pl" id="rKeep">Keep working</button><button class="btn sm mint" data-save>💾 Save to library</button><button class="btn sm gh" data-blank="Discard, start blank">🗑️ Discard, start blank</button></div></div>`:""}
+  <div class="pvbar actbar"><span class="svState chip"></span><button class="btn sm mint" data-save>💾 Save to library</button><button class="btn sm gh" data-blank="🗒️ Start a blank page">🗒️ Start a blank page</button><span class="note aMsg" style="margin:0"></span></div>
+  <div class="pvbar"><b id="pvCount"></b><span class="sp"></span><label class="note" style="margin:0">Preview size <input type="range" min="0.35" max="1" step="0.05" value="${store.get("adaptZoom",0.6)}" id="pz" style="vertical-align:middle"></label></div><div class="pages" id="pages"></div>
   <p class="note">Tap a picture on the page to change it.</p></div>
  </div>`;
  bindMake();drawPreview();
@@ -346,8 +360,10 @@ function bindMake(){
  $("#aPrint").onclick=()=>printPages(buildPages(SRC,settingsFor(WHO),(STU().find(x=>x.id===WHO)||{}).name||"",true));
  $("#aScreen").onclick=()=>onScreen(buildPages(SRC,settingsFor(WHO),(STU().find(x=>x.id===WHO)||{}).name||"",true));
  $("#aPer").onclick=perStudent;
- $("#aSave").onclick=async()=>{const L=(await DB.get("lib"))||[];const i=L.findIndex(x=>x.src.id===SRC.id);const rec={src:JSON.parse(JSON.stringify(SRC)),set:{...SET},who:WHO,updated:Date.now()};if(i>-1)L[i]=rec;else L.unshift(rec);try{await DB.set("lib",L);$("#aMsg").textContent="Saved to your library.";DIRTY=false}catch(er){$("#aMsg").textContent="Couldn't save: this browser may be out of space."}};
- let arm=false;$("#aNew").onclick=e=>{if(!arm){arm=true;e.target.textContent="Click again to clear";setTimeout(()=>{arm=false;if(e.target.isConnected)e.target.textContent="Start a new one"},3000);return}SRC=blankSrc();touch();makeView()};
+ $$("[data-save]").forEach(b=>b.onclick=saveToLib);
+ $$("[data-blank]").forEach(b=>b.onclick=()=>armDiscard(b,b.dataset.blank));
+ const k=$("#rKeep");if(k)k.onclick=()=>{ASK=false;$("#resume").remove()};
+ svState();
 }
 async function loadFiles(files){
  const m=$("#fMsg");const out=[];
@@ -425,7 +441,8 @@ async function libraryView(){
   return `<div class="card"><div class="th">${th}</div><b>${esc(s.title||"Untitled")}</b><span class="note" style="margin:0">${s.type==="pdf"?s.pages.length+" page PDF":parseItems(s.items).length+" items"} · ${esc(LEVELS[x.who]?.name||"own settings")} · ${new Date(x.updated).toLocaleDateString()}</span>
    <div class="row"><button class="btn sm" data-lo="${i}">Open</button><button class="btn gh sm" data-ld="${i}">Make a copy</button><button class="btn gh sm" data-lx="${i}">Delete</button></div></div>`}).join(""):`<div class="card"><p>Nothing saved yet. Make something on the Make tab, then click <b>Save to library</b>.</p></div>`;
  $("#lib").onclick=async e=>{const t=e.target.closest("button");if(!t)return;const L2=(await DB.get("lib"))||[];
-  if(t.dataset.lo){const x=L2[+t.dataset.lo];SRC=x.src;SET=x.set;WHO=x.who;touch();location.hash="#make"}
+  if(t.dataset.lo){if(UNSAVED&&hasWork()&&!t.dataset.arm){t.dataset.arm=1;t.textContent="Your Make page isn't saved. Click again to open anyway";setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent="Open"}},3500);return}
+   const x=L2[+t.dataset.lo];SRC=x.src;SET=x.set;WHO=x.who;UNSAVED=false;ASK=false;saveDraft();location.hash="#make"}
   else if(t.dataset.ld){const x=JSON.parse(JSON.stringify(L2[+t.dataset.ld]));x.src.id=uid();x.src.title+=" (copy)";x.updated=Date.now();L2.unshift(x);await DB.set("lib",L2);libraryView()}
   else if(t.dataset.lx){if(t.dataset.arm){L2.splice(+t.dataset.lx,1);await DB.set("lib",L2);libraryView()}else{t.dataset.arm=1;t.textContent="Click again";setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent="Delete"}},3000)}}};
  $("#lDl").onclick=async()=>{const L2=(await DB.get("lib"))||[];const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({adaptLibrary:L2})],{type:"application/json"}));a.download="adapt-library.json";a.click();$("#lMsg").textContent="Downloaded."};
@@ -449,8 +466,9 @@ function helpView(){
  <p class="note">Picture symbols are by Sergio Palao, ARASAAC (arasaac.org), CC BY-NC-SA. Only adapt resources you have the right to adapt for your own students. Everything stays in this browser: use Library → Download my library to back it up.</p></div>`;
 }
 
-(async()=>{const d=await DB.get("draft").catch(()=>null);if(d&&d.SRC){SRC=d.SRC;SET=d.SET||SET;WHO=d.WHO||WHO}
- if(!SRC.items&&SRC.type==="text"&&!SRC.title){SRC.title="Fruit and veggies";SRC.directions="Read and circle the right answer.";SRC.items="Which one is a *fruit*? | apple | carrot | corn\nWhich one is *red*? | strawberry | banana | grapes\nHow many apples? 🍎🍎🍎 | 3 | 2 | 4";SRC.bank="apple, banana, grapes"}
+(async()=>{const d=await DB.get("draft").catch(()=>null);if(d&&d.SRC){SRC=d.SRC;SET=d.SET||SET;WHO=d.WHO||WHO;UNSAVED=d.UNSAVED!==false;ASK=UNSAVED&&hasWork()}
+ /* A sample only the very first time. After that, a blank page stays blank. */
+ if(!d&&!store.get("adaptSeen",false)){store.set("adaptSeen",true);SAMPLE=true;SRC.title="Fruit and veggies";SRC.directions="Read and circle the right answer.";SRC.items="Which one is a *fruit*? | apple | carrot | corn\nWhich one is *red*? | strawberry | banana | grapes\nHow many apples? 🍎🍎🍎 | 3 | 2 | 4";SRC.bank="apple, banana, grapes"}
  go()})();
 window.addEventListener("beforeunload",()=>{if(DIRTY)saveDraft()});
 </script>
