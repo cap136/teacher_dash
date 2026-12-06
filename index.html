@@ -196,7 +196,7 @@ label>span{display:block;font-weight:900;font-size:14px;margin-bottom:2px}
   <div><h1 id="dashTitle">Teacher <span>Dash</span></h1><p id="tagline"></p></div>
   <div class="who" id="who"></div>
  </div>
- <nav class="tabs" id="tabs"><a href="#today">Today</a><a href="#students">Students</a><a href="#notes">Home notes</a><a href="#find">Find for a student</a><a href="#tools">My tools</a><a href="#links">School links</a><a href="#setup">Settings</a></nav>
+ <nav class="tabs" id="tabs"><a href="#today">Today</a><a href="#students">Students</a><a href="#notes">Home notes</a><a href="hubs/adapt/index.html">✂️ Adapt</a><a href="#find">Find for a student</a><a href="#tools">My tools</a><a href="#links">School links</a><a href="#setup">Settings</a></nav>
 </header>
 <main class="wrap" id="view"></main>
 
@@ -258,6 +258,8 @@ document.addEventListener("click",e=>{
 const FILE_CFG=window.TEACHER_DASH||{};
 let CFG=Object.assign({},FILE_CFG,store.get("cfg",{}));
 CFG.schedule=CFG.schedule||[];CFG.tools=CFG.tools||[];CFG.linkGroups=CFG.linkGroups||[];CFG.pinned=CFG.pinned||[];
+/* New tools added to your settings file show up even if this computer saved an older list. */
+(FILE_CFG.tools||[]).forEach(t=>{if(!CFG.tools.some(x=>x.url===t.url))CFG.tools.push(t)});
 
 /* ============ ABLLS-R areas and levels ============ */
 const AREAS=Object.keys(M4U.domains).length?M4U.domains:{A:"Cooperation and Reinforcer Effectiveness",B:"Visual Performance",C:"Receptive Language",D:"Motor Imitation",E:"Vocal Imitation",F:"Requests",G:"Labeling",H:"Intraverbals",I:"Spontaneous Vocalizations",J:"Syntax and Grammar",K:"Play and Leisure",L:"Social Interaction",M:"Group Instruction",N:"Classroom Routines",P:"Generalized Responding",Q:"Reading",R:"Math",S:"Writing",T:"Spelling",U:"Dressing",V:"Eating",W:"Grooming",X:"Toileting",Y:"Gross Motor",Z:"Fine Motor"};

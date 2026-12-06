@@ -42,6 +42,9 @@ window.TEACHER_DASH = {
     { name: "Screens", emoji: "📺", url: "hubs/screens/index.html", show: true,
       about: "Your class display for the board: visual schedule, now and next, timers, First-Then, voice level, name picker. Press Present for full screen.",
       areas: ["A","M","N"], keywords: "screen projector board display visual schedule timer first then now next transitions voice level name picker" },
+    { name: "Adapt", emoji: "✂️", url: "hubs/adapt/index.html", show: true,
+      about: "Bring in any worksheet, PDF or typed questions and make it fit every learner: bigger print, fewer items, pictures, fewer choices. Print, use on screen, or make a version for each student.",
+      areas: ["B","C","G","Q","R","S","T"], keywords: "adapt modify accommodate worksheet pdf print bigger fewer choices pictures visual supports differentiate" },
     { name: "made4u", emoji: "🖨️", url: "hubs/made4u/index.html", show: true,
       about: "One activity in, every learner's version out. Print or play adapted worksheets by profile.",
       areas: ["B","C","G","Q","R","S","T","Z"], keywords: "worksheet print adapt colors shapes counting matching sorting letters words play" },
@@ -94,7 +97,7 @@ window.TEACHER_DASH = {
   ],
 
   /* Big buttons on the Today tab (tool or link names). */
-  pinned: ["Screens", "made4u", "IEP Goal Bank", "Resource Library", "Brain Games", "PATHS Extended", "Google Drive"]
+  pinned: ["Screens", "Adapt", "made4u", "IEP Goal Bank", "Resource Library", "Brain Games", "PATHS Extended", "Google Drive"]
 };
 
 /* Loads your own settings file (settings/YOUR-GITHUB-NAME.js) if your site has one.

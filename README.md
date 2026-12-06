@@ -36,6 +36,7 @@ Your copy starts blank. Your own settings are saved in `settings/YOUR-GITHUB-NAM
 | `hubs/paths-extended` | Games, worksheets and cue cards for PATHS Units 1 to 10 |
 | `hubs/brain-games` | Relaxed & Regulated games for kids and staff |
 | `hubs/resources` | A resource library that reads from your own Google Sheet |
+| `hubs/adapt` | Adapt: bring in any worksheet, PDF or typed questions and make leveled versions to print or use on screen |
 | `hubs/screens` | Screens: your class display (visual schedule, now and next, timers, First-Then, voice level, name picker) |
 
 **Resource library sheet:** make a Google Sheet with the columns `Name, Type, Topic, Description, Link`. Then File → Share → Publish to web → CSV → Publish, and paste the link into `resourceSheetCsv` in your settings file (or in `config.js`).

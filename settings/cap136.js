@@ -86,6 +86,23 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
       "keywords": "screen projector board display visual schedule timer first then now next transitions voice level name picker classroomscreen"
     },
     {
+      "name": "Adapt",
+      "emoji": "✂️",
+      "url": "hubs/adapt/index.html",
+      "show": true,
+      "about": "Bring in any worksheet, PDF or typed questions and make it fit every learner: bigger print, fewer items, pictures, fewer choices. Print, use on screen, or make a version for each student.",
+      "areas": [
+        "B",
+        "C",
+        "G",
+        "Q",
+        "R",
+        "S",
+        "T"
+      ],
+      "keywords": "adapt modify accommodate worksheet pdf print bigger fewer choices pictures visual supports differentiate"
+    },
+    {
       "name": "made4u",
       "emoji": "🖨️",
       "url": "hubs/made4u/index.html",
@@ -333,6 +350,7 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
   ],
   "pinned": [
     "Screens",
+    "Adapt",
     "made4u",
     "IEP Goal Bank",
     "PATHS Extended",
