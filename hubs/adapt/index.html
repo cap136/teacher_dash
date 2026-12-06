@@ -326,7 +326,7 @@ function makeView(){
    <p class="note"><span class="svState chip"></span></p><p class="note aMsg"></p>
   </div>
  </div>
- <div>${ASK&&hasWork()?`<div class="card resume" id="resume"><b>You were working on “${esc(SRC.title||"Untitled")}”, and it isn't in your library yet.</b><div class="row"><button class="btn sm pl" id="rKeep">Keep working</button><button class="btn sm mint" data-save>💾 Save to library</button><button class="btn sm gh" data-blank="Discard, start blank">🗑️ Discard, start blank</button></div></div>`:""}
+ <div>${ASK&&hasWork()?`<div class="card resume" id="resume"><b>You were working on “${esc(SRC.title||"Untitled")}”, and it isn't in your library yet.</b><div class="row"><button class="btn sm alt" id="rKeep">Keep working</button><button class="btn sm mint" data-save>💾 Save to library</button><button class="btn sm gh" data-blank="Discard, start blank">🗑️ Discard, start blank</button></div></div>`:""}
   <div class="pvbar actbar"><span class="svState chip"></span><button class="btn sm mint" data-save>💾 Save to library</button><button class="btn sm gh" data-blank="🗒️ Start a blank page">🗒️ Start a blank page</button><span class="note aMsg" style="margin:0"></span></div>
   <div class="pvbar"><b id="pvCount"></b><span class="sp"></span><label class="note" style="margin:0">Preview size <input type="range" min="0.35" max="1" step="0.05" value="${store.get("adaptZoom",0.6)}" id="pz" style="vertical-align:middle"></label></div><div class="pages" id="pages"></div>
   <p class="note">Tap a picture on the page to change it.</p></div>
