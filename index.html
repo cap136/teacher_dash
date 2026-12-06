@@ -156,6 +156,14 @@ label>span{display:block;font-weight:900;font-size:14px;margin-bottom:2px}
 .hn-card .did .tdpic{width:52px;height:52px;font-size:40px}
 .hn-card .msg{white-space:pre-wrap;background:#fff8dd;border-radius:10px;padding:8px 10px}
 .hn-card .sign{margin-top:12px;font-weight:800}
+.hn-card .rr .tdpic{width:24px;height:24px;font-size:20px;vertical-align:middle;margin-right:4px;object-fit:contain}
+.hn-photos{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}.hn-photos figure{margin:0;width:150px}.hn-photos img{width:150px;height:120px;object-fit:cover;border-radius:10px;border:2px solid #1d1626;display:block}
+.hn-photos figcaption{font-size:12px;font-weight:800;text-align:center;margin-top:2px}
+.hn-ph-ed{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.hn-ph-ed .ph{display:flex;align-items:center;gap:4px;border:2px solid var(--soft);border-radius:12px;padding:4px}
+.hn-ph-ed .ph img{width:56px;height:56px;object-fit:cover;border-radius:8px}.hn-ph-ed .ph input{width:130px;min-height:36px}
+.hpicb{border:1px dashed var(--mute);background:var(--card);border-radius:8px;min-width:30px;height:28px;padding:0 2px;font-size:15px;display:inline-grid;place-items:center;cursor:pointer}
+.hpicb .tdpic{width:22px;height:22px;font-size:18px;object-fit:contain}
+.rate .tdpic{width:24px;height:24px;font-size:20px;vertical-align:middle;margin-right:6px;object-fit:contain}
 .hist{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:2px dashed var(--soft)}
 .seg{display:inline-flex;border:3px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{border:none;background:var(--card);color:var(--ink);font-weight:900;padding:8px 14px;min-height:42px}
@@ -542,17 +550,19 @@ const HN_DEF={ratings:["Followed directions","Did my work","Was kind to friends"
  phrases:["Ask me about","I worked hard on","I'm proud of","I had a great time at","Tomorrow we will","Please practice"],
  days:[["great","😀","Great day"],["good","🙂","Good day"],["mixed","😐","Up and down"],["tough","😟","Tough day"]],
  didList:[],didSchedule:true,
+ brought:["Lunch box","Backpack","Water bottle","Snack","Folder","Coat","Library book","Comfort item"],pics:{},
  who:{day:"both",rate:"both"},whoLabels:{student:"Student",staff:"Staff"},
- titles:{day:"How was the day?",rate:"Today I…",did:"What we did",needs:"Please send",note:"Note"},
- show:{day:true,rate:true,did:true,needs:true,note:true},
- custom:[],bankAdd:{ratings:[],did:[],needs:[],phrases:[]},style:"quick",pdf:null};
+ titles:{day:"How was the day?",rate:"Today I…",did:"What we did",brought:"Brought in today",needs:"Please send",note:"Note"},
+ show:{day:true,rate:true,did:true,brought:true,needs:true,note:true},
+ custom:[],bankAdd:{ratings:[],did:[],brought:[],needs:[],phrases:[]},style:"quick",pdf:null};
 /* The bank: ready-made choices you can add with one tap. Anything you remove from a list goes back into its bank. */
 const HN_BANK={
  ratings:["Followed directions","Did my work","Was kind to friends","Used my calm-down tools","Listened to my teacher","Stayed in my space","Used kind words","Kept my hands to myself","Asked for help","Took a break when I needed it","Finished my work","Tried something new","Shared with friends","Used my words","Moved between activities well","Followed my schedule","Ate my lunch","Used the bathroom","Stayed safe","Raised my hand","Waited my turn","Cleaned up","Joined the group","Used my communication device"],
  did:["Circle time","Reading","Writing","Math","Science","Social studies","Centers","Computer","Art","Music","Gym","Library","Recess","Indoor recess","Snack","Lunch","Sensory room","Calm corner","Speech","OT","PT","Counseling","Social skills","Life skills","Cooking","Story time","Assembly","Field trip","Job time","Choice time"],
+ brought:["Lunch box","Backpack","Water bottle","Snack","Folder","Coat","Library book","Comfort item","Lunch money","Signed paper","Homework","Show and tell","Change of clothes","Device and charger","Medication","Diapers or pull-ups","Wipes","Gym shoes","Hat and gloves","Permission slip","Birthday treat","Toy from home","Note from home","Glasses","Hearing aids"],
  needs:["Change of clothes","Snack","Water bottle","Diapers or pull-ups","Wipes","Signed paper","Library book","Headphones","Extra socks","Spare underwear","Coat","Hat and gloves","Boots","Gym shoes","Sunscreen","Lunch money","Permission slip","Picture day form","Medication form","Tissues","Folder","Pencils","Crayons","Glue sticks","Diaper cream","Lunch","Charged device","Comfort item"],
  phrases:["Ask me about","I worked hard on","I'm proud of","I had a great time at","Tomorrow we will","Please practice","I need help with","I loved","A great moment today was","We are learning about","Please remember","I tried","Something hard today was","Coming up:","Thank you for","I used my words to","My favorite part was"]};
-const hnCfg=()=>{const c=CFG.homeNotes||{},D=HN_DEF;return Object.assign({},D,c,{who:{...D.who,...(c.who||{})},whoLabels:{...D.whoLabels,...(c.whoLabels||{})},titles:{...D.titles,...(c.titles||{})},show:{...D.show,...(c.show||{})},bankAdd:{...D.bankAdd,...(c.bankAdd||{})},custom:c.custom||[]})};
+const hnCfg=()=>{const c=CFG.homeNotes||{},D=HN_DEF;return Object.assign({},D,c,{who:{...D.who,...(c.who||{})},whoLabels:{...D.whoLabels,...(c.whoLabels||{})},titles:{...D.titles,...(c.titles||{})},show:{...D.show,...(c.show||{})},bankAdd:{...D.bankAdd,...(c.bankAdd||{})},custom:c.custom||[],pics:c.pics||{},brought:c.brought||D.brought})};
 function saveHN(f){const c=JSON.parse(JSON.stringify(hnCfg()));f(c);const s=store.get("cfg",{});s.homeNotes=c;store.set("cfg",s);CFG.homeNotes=c;changed()}
 const RATE={g:"😀",o:"🙂",t:"😕"};
 const dkey=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -567,9 +577,14 @@ function hnBank(H,sec){const cur=hnList(H,sec);if(sec.startsWith("c:")){const c=
  const sch=sec==="did"&&H.didSchedule?CFG.schedule.map(x=>x.what):[];return uniq([...HN_BANK[sec],...(H.bankAdd[sec]||[])]).filter(v=>!cur.includes(v)&&!sch.includes(v))}
 function hnSetList(c,sec,arr){if(sec.startsWith("c:")){const x=c.custom.find(v=>v.id===sec.slice(2));if(x)x.items=arr}else if(sec==="did")c.didList=arr;else c[sec]=arr}
 function hnToBank(c,sec,v){if(sec.startsWith("c:")){const x=c.custom.find(o=>o.id===sec.slice(2));if(x){x.bank=uniq([...(x.bank||[]),v])}}else if(!HN_BANK[sec].includes(v))c.bankAdd[sec]=uniq([...(c.bankAdd[sec]||[]),v])}
-const hnSel=(n,sec)=>sec==="did"?(n.did||[]):sec==="needs"?(n.needs||[]):((n.sec||{})[sec.slice(2)]||[]);
+const hnSel=(n,sec)=>sec==="did"?(n.did||[]):sec==="needs"?(n.needs||[]):sec==="brought"?(n.brought||[]):((n.sec||{})[sec.slice(2)]||[]);
+/* Photos taken for a note (like the lunch box). Shrunk so many fit on this device. */
+function hnPhoto(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.72))};im.src=r.result};r.readAsDataURL(file)}
+const hnPhotos=(n,sec)=>(n.photos||[]).map((p,i)=>({...p,i})).filter(p=>p.sec===sec);
+const hnPhotoOut=(n,sec)=>{const P=hnPhotos(n,sec);return P.length?`<div class="hn-photos">${P.map(p=>`<figure><img src="${p.img}" alt="${esc(p.cap||"Photo")}">${p.cap?`<figcaption>${esc(p.cap)}</figcaption>`:""}</figure>`).join("")}</div>`:""};
 function hnDidOpts(H){return uniq([...(H.didSchedule?CFG.schedule.filter(x=>x.what).map(x=>x.what):[]),...H.didList])}
-const hnPic=w=>{const x=CFG.schedule.find(v=>v.what===w);return x&&x.pic?TDPics.html(x.pic,"tdpic"):""};
+const hnPicOf=w=>((CFG.homeNotes||{}).pics||{})[w]||((CFG.schedule.find(v=>v.what===w)||{}).pic)||"";
+const hnPic=w=>{const p=hnPicOf(w);return p&&window.TDPics?TDPics.html(p,"tdpic"):""};
 function withHNpdf(cb){if(window.TDHN)return cb();const s=document.createElement("script");s.src="hubs/shared/homenote-pdf.js";s.onload=cb;s.onerror=()=>{const o=$("#hnMsgOut");if(o)o.textContent="The PDF tools didn't load. Check your internet."};document.head.appendChild(s)}
 
 function notesView(){
@@ -616,9 +631,13 @@ function notesView(){
  }
  /* quick note */
  $("#hnMsg").oninput=e=>put(x=>x.msg=e.target.value);
+ document.querySelectorAll("[data-hpadd]").forEach(i=>i.onchange=e=>{const f=e.target.files[0];if(!f)return;const sec=i.dataset.hpadd;hnPhoto(f,img=>{const cap=sec==="brought"?((cur().brought||[]).slice(-1)[0]||""):"";const before=(cur().photos||[]).length;put(x=>{x.photos=x.photos||[];x.photos.push({sec,img,cap})},true);
+  if((cur().photos||[]).length===before){const o=$("#hnMsgOut");if(o)o.textContent="⚠️ This device is out of room for photos. Remove photos from old notes, then try again."}})});
+ document.querySelectorAll("[data-hpcap]").forEach(i=>i.onchange=()=>put(x=>{if(x.photos&&x.photos[+i.dataset.hpcap])x.photos[+i.dataset.hpcap].cap=i.value.trim()}));
+ document.querySelectorAll("[data-hpx]").forEach(b=>b.onclick=()=>put(x=>{(x.photos||[]).splice(+b.dataset.hpx,1)},true));
  document.querySelectorAll("[data-hnday]").forEach(b=>b.onclick=()=>{const [w,k]=b.dataset.hnday.split(":");const f=dayKey(w);put(x=>x[f]=x[f]===k?"":k,true)});
  document.querySelectorAll("[data-hnrate]").forEach(b=>b.onclick=()=>{const [i,k,w]=b.dataset.hnrate.split(":");const r=hnCfg().ratings[+i],f=rateKey(w);put(x=>{x[f]=x[f]||{};x[f][r]=x[f][r]===k?"":k},true)});
- const toggle=(x,sec,v)=>{if(sec==="did"||sec==="needs"){x[sec]=x[sec]||[];x[sec]=x[sec].includes(v)?x[sec].filter(y=>y!==v):[...x[sec],v]}else{const id=sec.slice(2);x.sec=x.sec||{};const a=x.sec[id]||[];x.sec[id]=a.includes(v)?a.filter(y=>y!==v):[...a,v]}};
+ const toggle=(x,sec,v)=>{if(sec==="did"||sec==="needs"||sec==="brought"){x[sec]=x[sec]||[];x[sec]=x[sec].includes(v)?x[sec].filter(y=>y!==v):[...x[sec],v]}else{const id=sec.slice(2);x.sec=x.sec||{};const a=x.sec[id]||[];x.sec[id]=a.includes(v)?a.filter(y=>y!==v):[...a,v]}};
  document.querySelectorAll("[data-hsel]").forEach(b=>b.onclick=()=>put(x=>toggle(x,b.dataset.hsel,b.dataset.v),true));
  document.querySelectorAll("[data-hmore]").forEach(b=>b.onclick=()=>{hnMore=hnMore===b.dataset.hmore?"":b.dataset.hmore;notesView()});
  document.querySelectorAll("[data-hpick]").forEach(b=>b.onclick=()=>put(x=>toggle(x,b.dataset.hpick,b.dataset.v),true));
@@ -639,21 +658,25 @@ const famCard=s=>`<h3>Family</h3><div class="grid" style="grid-template-columns:
     <label><span>Name on the note</span><input type="text" id="hnName" value="${esc(s.noteName||s.name)}" placeholder="First name"></label>
     <label><span>Family greeting</span><input type="text" id="hnFam" value="${esc(s.family||"")}" placeholder="e.g. Ms. Lee"></label>
     <label style="grid-column:1/-1"><span>Family email (for the email button)</span><input type="email" id="hnEmail" value="${esc(s.email||"")}" placeholder="family@example.com"></label></div>`;
+function photoRow(sec,n){const P=hnPhotos(n,sec);const opts=sec==="brought"?uniq([...(n.brought||[]),...hnCfg().brought]):[];
+ return `<div class="hn-ph-ed">${P.map(p=>`<div class="ph"><img src="${p.img}" alt=""><input type="text" data-hpcap="${p.i}" value="${esc(p.cap||"")}" placeholder="What is it?" list="hnCapList-${sec}"><button class="x" data-hpx="${p.i}" aria-label="Remove photo">✕</button></div>`).join("")}
+  <label class="btn gh sm" style="cursor:pointer">📷 Add a photo<input type="file" accept="image/*" data-hpadd="${sec}" hidden></label>${opts.length?`<datalist id="hnCapList-${sec}">${opts.map(o=>`<option value="${esc(o)}">`).join("")}</datalist>`:""}</div>`}
 function hnQuickLayout(H,s,n){
  const lab=w=>esc(H.whoLabels[w]);
  const both=k=>H.who[k]==="both";
  let L=famCard(s);
  if(H.show.day)L+=`<h3 style="margin-top:16px">${esc(H.titles.day)}</h3>${whoOf(H,"day").map(w=>`${both("day")?`<div class="who">${lab(w)}</div>`:""}<div class="faces">${H.days.map(([k,e,t])=>`<button data-hnday="${w}:${k}" aria-pressed="${n[dayKey(w)]===k}"><span>${e}</span>${esc(t)}</button>`).join("")}</div>`).join("")}`;
- if(H.show.rate&&H.ratings.length)L+=`<h3 style="margin-top:16px">${esc(H.titles.rate)}</h3>${H.ratings.map((r,i)=>`<div class="rate"><span>${esc(r)}</span><span class="optcol">${whoOf(H,"rate").map(w=>`<span class="opts">${both("rate")?`<small>${lab(w)}</small>`:""}${Object.entries(RATE).map(([k,e])=>`<button data-hnrate="${i}:${k}:${w}" aria-pressed="${(n[rateKey(w)]||{})[r]===k}" aria-label="${esc(r)}, ${lab(w)}: ${e}">${e}</button>`).join("")}</span>`).join("")}</span></div>`).join("")}`;
+ if(H.show.rate&&H.ratings.length)L+=`<h3 style="margin-top:16px">${esc(H.titles.rate)}</h3>${H.ratings.map((r,i)=>`<div class="rate"><span>${hnPic(r)}${esc(r)}</span><span class="optcol">${whoOf(H,"rate").map(w=>`<span class="opts">${both("rate")?`<small>${lab(w)}</small>`:""}${Object.entries(RATE).map(([k,e])=>`<button data-hnrate="${i}:${k}:${w}" aria-pressed="${(n[rateKey(w)]||{})[r]===k}" aria-label="${esc(r)}, ${lab(w)}: ${e}">${e}</button>`).join("")}</span>`).join("")}</span></div>`).join("")}`;
  const chipSec=(sec,title,opts)=>{const sel=hnSel(n,sec);const all=uniq([...opts,...sel]);
-  return `<h3 style="margin-top:16px">${esc(title)}</h3><div class="chips">${all.map(v=>`<button class="chip" data-hsel="${sec}" data-v="${esc(v)}" aria-pressed="${sel.includes(v)}">${sec==="did"?hnPic(v):""}${esc(v)}</button>`).join("")}<button class="chip more" data-hmore="${sec}" aria-expanded="${hnMore===sec}">＋ More…</button></div>
+  return `<h3 style="margin-top:16px">${esc(title)}</h3><div class="chips">${all.map(v=>`<button class="chip" data-hsel="${sec}" data-v="${esc(v)}" aria-pressed="${sel.includes(v)}">${hnPic(v)}${esc(v)}</button>`).join("")}<button class="chip more" data-hmore="${sec}" aria-expanded="${hnMore===sec}">＋ More…</button></div>
   ${hnMore===sec?`<div class="hn-more"><div class="note" style="margin:0 0 4px">Tap to add to just this note:</div><div class="chips">${hnBank(H,sec).filter(v=>!sel.includes(v)).map(v=>`<button class="chip" data-hpick="${sec}" data-v="${esc(v)}">+ ${esc(v)}</button>`).join("")||'<span class="note">The bank is empty. Type your own below.</span>'}</div>
    <div class="row" style="margin:8px 0 0"><input type="text" id="hnOwn" placeholder="Or type your own" style="flex:1;min-width:140px"><label class="row" style="margin:0;gap:4px;font-weight:800;font-size:14px"><input type="checkbox" id="hnKeep" style="width:20px;height:20px"> Keep on my list</label><button class="btn gh sm" data-hown="${sec}">Add</button></div></div>`:""}`};
  if(H.show.did)L+=chipSec("did",H.titles.did,hnDidOpts(H));
+ if(H.show.brought)L+=chipSec("brought",H.titles.brought,H.brought)+photoRow("brought",n);
  if(H.show.needs)L+=chipSec("needs",H.titles.needs,H.needs);
  H.custom.forEach(c=>{if(c.show!==false)L+=chipSec("c:"+c.id,c.title||"My section",c.items)});
  if(H.show.note)L+=`<h3 style="margin-top:16px">${esc(H.titles.note)}</h3><div class="chips" style="margin-bottom:6px">${H.phrases.map(x=>`<button class="chip" data-hnph="${esc(x)}">+ ${esc(x)}…</button>`).join("")}</div>
-   <textarea id="hnMsg" placeholder="Anything else to share with home">${esc(n.msg||"")}</textarea>`;
+   <textarea id="hnMsg" placeholder="Anything else to share with home">${esc(n.msg||"")}</textarea>${photoRow("note",n)}`;
  L+=`<div class="row"><button class="btn gh sm" id="hnClear">Clear this note</button></div>`;
  return `<div class="grid g2" style="margin-top:12px"><div class="card">${L}</div>
   <div class="grid" style="align-content:start">
@@ -682,17 +705,19 @@ async function hnPublishPdf(bytes){
 
 /* ---------- editing the note's options (✏️ Edit options) ---------- */
 function hnEditorHTML(H){
- const listEd=(sec,items)=>`<div class="chips">${items.map(v=>`<span class="chip ed">${sec==="did"?hnPic(v):""}${esc(v)}<button data-hdel="${sec}" data-v="${esc(v)}" aria-label="Remove ${esc(v)}">✕</button></span>`).join("")||'<span class="note">Nothing yet.</span>'}</div>
+ const listEd=(sec,items)=>`<div class="chips">${items.map(v=>`<span class="chip ed">${sec==="phrases"?"":`<button class="hpicb" data-hpic="${esc(v)}" title="Change picture" aria-label="Picture for ${esc(v)}">${hnPic(v)||"🖼️"}</button>`}${esc(v)}<button data-hdel="${sec}" data-v="${esc(v)}" aria-label="Remove ${esc(v)}">✕</button></span>`).join("")||'<span class="note">Nothing yet.</span>'}</div>
   <div class="row" style="margin:6px 0"><input type="text" data-hnew="${sec}" placeholder="Type a new choice" style="flex:1;min-width:160px"><button class="btn gh sm" data-hadd="${sec}">+ Add</button></div>
   ${hnBank(H,sec).length?`<details class="bank"><summary>From the bank (${hnBank(H,sec).length})</summary><div class="chips">${hnBank(H,sec).map(v=>`<button class="chip" data-hbank="${sec}" data-v="${esc(v)}">+ ${esc(v)}</button>`).join("")}</div></details>`:""}`;
  const head=(k,extra)=>`<div class="hne-h"><label class="row" style="margin:0;gap:6px;font-weight:900"><input type="checkbox" data-hshow="${k}" ${H.show[k]?"checked":""} style="width:22px;height:22px"> Show</label><input type="text" data-htitle="${k}" value="${esc(H.titles[k])}" aria-label="Section title" class="hne-t">${extra||""}</div>`;
  const whoSel=k=>`<label class="row" style="margin:0;gap:6px;font-weight:800">Who answers?<select data-hwho="${k}"><option value="both" ${H.who[k]==="both"?"selected":""}>Student and staff</option><option value="student" ${H.who[k]==="student"?"selected":""}>Student only</option><option value="staff" ${H.who[k]==="staff"?"selected":""}>Staff only</option></select></label>`;
  return `<h3 style="margin-top:0">✏️ Edit the note's options</h3>
- <p class="note" style="margin-top:0">Rename sections, hide the ones you don't use, add or remove choices, or tap ones from the bank. Changes save by themselves${GH.on()?" and publish to every device":""}.</p>
+ <p class="note" style="margin-top:0">Rename sections, hide the ones you don't use, add or remove choices, or tap ones from the bank. Tap 🖼️ on a choice to give it a picture. Changes save by themselves${GH.on()?" and publish to every device":""}.</p>
+ <div class="row" style="margin:0 0 6px"><button class="btn alt sm" id="hnFindPics">✨ Find pictures for choices without one</button><span class="note" id="hnPicMsg" style="margin:0"></span></div>
  <div class="hne"><div class="hne-h"><b>Labels for who answered:</b><input type="text" data-hlab="student" value="${esc(H.whoLabels.student)}" aria-label="Student label" style="width:130px"><input type="text" data-hlab="staff" value="${esc(H.whoLabels.staff)}" aria-label="Staff label" style="width:130px"></div><p class="note" style="margin:4px 0 0">For example "Me" and "My teacher". They show on the note when both answer.</p></div>
  <div class="hne">${head("day",whoSel("day"))}<div class="faces-ed">${H.days.map(([k,e,t],i)=>`<div><input type="text" data-hface="${i}:1" value="${esc(e)}" aria-label="Face" style="width:56px;text-align:center;font-size:22px"><input type="text" data-hface="${i}:2" value="${esc(t)}" aria-label="Words"></div>`).join("")}</div></div>
  <div class="hne">${head("rate",whoSel("rate"))}${listEd("ratings",H.ratings)}</div>
  <div class="hne">${head("did",`<label class="row" style="margin:0;gap:6px;font-weight:800"><input type="checkbox" data-hdidsched ${H.didSchedule?"checked":""} style="width:20px;height:20px"> Include today's schedule</label>`)}${H.didSchedule&&CFG.schedule.length?`<p class="note" style="margin:4px 0">From your schedule: ${CFG.schedule.filter(x=>x.what).map(x=>esc(x.what)).join(", ")}. Add more of your own:</p>`:""}${listEd("did",H.didList)}</div>
+ <div class="hne">${head("brought")}<p class="note" style="margin:4px 0">Things that came to school today. While writing a note you can add a photo, like their lunch box.</p>${listEd("brought",H.brought)}</div>
  <div class="hne">${head("needs")}${listEd("needs",H.needs)}</div>
  ${H.custom.map(c=>`<div class="hne"><div class="hne-h"><label class="row" style="margin:0;gap:6px;font-weight:900"><input type="checkbox" data-cshow="${c.id}" ${c.show!==false?"checked":""} style="width:22px;height:22px"> Show</label><input type="text" data-ctitle="${c.id}" value="${esc(c.title||"")}" placeholder="Section title" class="hne-t"><button class="btn gh sm" data-cdel="${c.id}">🗑 Delete section</button></div>${listEd("c:"+c.id,c.items)}</div>`).join("")}
  <div class="row"><button class="btn gh" id="hnAddSec">＋ Add my own section</button><span class="note">For things like "Bathroom", "Meals", "Therapies" or "Mood".</span></div>
@@ -717,6 +742,11 @@ function wireEditor(){
  document.querySelectorAll("[data-cdel]").forEach(b=>b.onclick=()=>{if(!confirm("Delete this section? Notes you already wrote keep their words."))return;saveHN(h=>h.custom=h.custom.filter(x=>x.id!==b.dataset.cdel));re()});
  $("#hnAddSec").onclick=()=>{saveHN(h=>h.custom.push({id:Math.random().toString(36).slice(2,8),title:"My section",items:[],bank:[],show:true}));re();const t=[...document.querySelectorAll("[data-ctitle]")].pop();if(t){t.focus();t.select()}};
  $("#hnEditDone").onclick=()=>{hnEdit=false;re()};
+ document.querySelectorAll("[data-hpic]").forEach(b=>b.onclick=()=>{const v=b.dataset.hpic;TDPics.open({query:v,title:"Picture for "+v,onPick:p=>{saveHN(h=>{h.pics=h.pics||{};if(p)h.pics[v]=p;else delete h.pics[v]});re()}})});
+ $("#hnFindPics").onclick=async()=>{const H=hnCfg();const words=uniq([...H.ratings,...H.didList,...H.brought,...H.needs,...H.custom.flatMap(c=>c.items||[])]).filter(w=>!hnPicOf(w));
+  if(!words.length){$("#hnPicMsg").textContent="Every choice already has a picture.";return}$("#hnPicMsg").textContent="Finding "+words.length+" pictures…";let got=0;const found={};
+  for(const w of words){try{const u=await TDPics.autoFind(w);if(u){found[w]=u;got++}}catch(e){}}
+  saveHN(h=>{h.pics=Object.assign(h.pics||{},found)});re();setTimeout(()=>{const m=$("#hnPicMsg");if(m)m.textContent=got?`Added ${got} picture${got>1?"s":""}. Tap any 🖼️ to change one.`:"No pictures found. Tap 🖼️ on a choice to pick one."},30)};
  $("#hnEditReset").onclick=()=>{if(!confirm("Put back the original sections and choices? Your PDF form and sign-off stay."))return;saveHN(h=>{const keep={signOff:h.signOff,appUrl:h.appUrl,appName:h.appName,pdf:h.pdf,style:h.style};Object.keys(h).forEach(k=>delete h[k]);Object.assign(h,JSON.parse(JSON.stringify(HN_DEF)),keep)});re()};
 }
 
@@ -727,15 +757,16 @@ function hnCardHTML(s,n,day){
  const H=hnCfg();const both=k=>H.who[k]==="both";
  const days=whoOf(H,"day").map(w=>[w,H.days.find(v=>v[0]===n[dayKey(w)])]).filter(v=>v[1]);
  const rated=H.ratings.filter(r=>whoOf(H,"rate").some(w=>(n[rateKey(w)]||{})[r]));
- const chipOut=(t,a,did)=>a.length?`<h4>${esc(t)}</h4>`+(did?`<div class="did">${a.map(w=>`<div>${hnPic(w)||"<span class='tdpic tdpic-emoji'>•</span>"}${esc(w)}</div>`).join("")}</div>`:`<div>${a.map(esc).join(" · ")}</div>`):"";
+ const chipOut=(t,a,did)=>a.length?`<h4>${esc(t)}</h4>`+(did||a.some(w=>hnPicOf(w))?`<div class="did">${a.map(w=>`<div>${hnPic(w)||"<span class='tdpic tdpic-emoji'>•</span>"}${esc(w)}</div>`).join("")}</div>`:`<div>${a.map(esc).join(" · ")}</div>`):"";
  return `<div class="hn-card"><h3>${esc(s.noteName||s.name)}'s day</h3><div class="dt">${esc(dnice(day))}${CFG.room?" · "+esc(CFG.room):""}</div>
  ${s.family?`<div>Hi ${esc(s.family)},</div>`:""}
  ${H.show.day&&days.length?`${days.length>1||both("day")?`<h4>${esc(H.titles.day)}</h4>`:""}${days.map(([w,d])=>`<div class="big"><span>${d[1]}</span>${both("day")?`<small>${esc(H.whoLabels[w])}:</small> `:""}${esc(d[2])}</div>`).join("")}`:""}
- ${H.show.rate&&rated.length?`<h4>${esc(H.titles.rate)}</h4>${rated.map(r=>`<div class="rr"><span>${esc(r)}</span><span>${whoOf(H,"rate").map(w=>{const v=(n[rateKey(w)]||{})[r];return v?(both("rate")?`<small>${esc(H.whoLabels[w])}</small> `:"")+RATE[v]:""}).filter(Boolean).join(" &nbsp; ")}</span></div>`).join("")}`:""}
+ ${H.show.rate&&rated.length?`<h4>${esc(H.titles.rate)}</h4>${rated.map(r=>`<div class="rr"><span>${hnPic(r)}${esc(r)}</span><span>${whoOf(H,"rate").map(w=>{const v=(n[rateKey(w)]||{})[r];return v?(both("rate")?`<small>${esc(H.whoLabels[w])}</small> `:"")+RATE[v]:""}).filter(Boolean).join(" &nbsp; ")}</span></div>`).join("")}`:""}
  ${H.show.did?chipOut(H.titles.did,n.did||[],true):""}
+ ${H.show.brought&&((n.brought||[]).length||hnPhotos(n,"brought").length)?(chipOut(H.titles.brought,n.brought||[])||`<h4>${esc(H.titles.brought)}</h4>`)+hnPhotoOut(n,"brought"):""}
  ${H.show.needs?chipOut(H.titles.needs,n.needs||[]):""}
  ${H.custom.filter(c=>c.show!==false).map(c=>chipOut(c.title||"",(n.sec||{})[c.id]||[])).join("")}
- ${H.show.note&&n.msg?`<h4>${esc(H.titles.note)}</h4><div class="msg">${esc(n.msg)}</div>`:""}
+ ${H.show.note&&n.msg?`<h4>${esc(H.titles.note)}</h4><div class="msg">${esc(n.msg)}</div>`:""}${H.show.note?hnPhotoOut(n,"note"):""}
  ${hnSign()?`<div class="sign">${esc(hnSign())}</div>`:""}</div>`;
 }
 function hnPreview(s){const el=$("#hnPrev");if(!el)return;const A=store.get("notes",{});const n=A[s.id+"|"+hnDay]||{};el.innerHTML=hnCardHTML(s,n,hnDay)}
@@ -746,7 +777,9 @@ function hnText(s,n,day){
  if(H.show.day){whoOf(H,"day").forEach(w=>{const d=H.days.find(v=>v[0]===n[dayKey(w)]);if(d)L.push((both("day")?H.whoLabels[w]+": ":"")+d[2]+" "+d[1])})}
  if(H.show.rate){const rated=H.ratings.filter(r=>whoOf(H,"rate").some(w=>(n[rateKey(w)]||{})[r]));if(rated.length){L.push("",H.titles.rate);rated.forEach(r=>L.push(r+": "+whoOf(H,"rate").map(w=>{const v=(n[rateKey(w)]||{})[r];return v?(both("rate")?H.whoLabels[w]+" ":"")+RATE[v]:""}).filter(Boolean).join(", ")))}}
  if(H.show.did&&(n.did||[]).length)L.push("",H.titles.did+": "+n.did.join(", "));
+ if(H.show.brought&&(n.brought||[]).length)L.push("",H.titles.brought+": "+n.brought.join(", "));
  if(H.show.needs&&(n.needs||[]).length)L.push("",H.titles.needs+": "+n.needs.join(", "));
+ if((n.photos||[]).length)L.push("","("+n.photos.length+" photo"+(n.photos.length>1?"s":"")+" on the printed note)");
  H.custom.filter(c=>c.show!==false).forEach(c=>{const a=(n.sec||{})[c.id]||[];if(a.length)L.push("",(c.title||"")+": "+a.join(", "))});
  if(H.show.note&&n.msg)L.push("",n.msg.trim());
  if(hnSign())L.push("",hnSign());
