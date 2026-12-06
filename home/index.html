@@ -643,7 +643,7 @@ function lplCards(){const u=((D.lpl&&D.lpl.url)||"").trim();let h="";
     h+=`<section class="card${wide?" wide":""}"><h2>${t}</h2>`+(/^https:\/\/script\.google\.com\//.test(u)?`<iframe class="lplf" data-w="${w}" src="${esc(src)}" title="${esc(t)}" loading="lazy"></iframe>`:`<p class="note">Add your Lesson Plan Library link in Settings → 📚 Lesson Plan Library cards.</p>`)+`</section>`});
   return h}
 window.addEventListener("message",e=>{if(!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin))return;const d=e.data||{};if(!d.lplW)return;
-  document.querySelectorAll('iframe.lplf[data-w="'+d.lplW+'"]').forEach(f=>f.style.height=Math.min(900,Math.max(80,d.lplH||0))+"px")});
+  document.querySelectorAll('iframe.lplf[data-w="'+d.lplW+'"]').forEach(f=>f.style.height=Math.min(900,Math.max(80,(d.lplH||0)+30))+"px")});
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="sLplUrl"||t.id==="sLplBand"){D.lpl=Object.assign({url:"",band:"K-2"},D.lpl);if(t.id==="sLplUrl")D.lpl.url=t.value.trim();else D.lpl.band=t.value;save()}});
 </script>
 <!-- ===================== LESSON PLAN LIBRARY CARDS (end) ===================== -->
