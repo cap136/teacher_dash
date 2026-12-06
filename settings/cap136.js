@@ -1,7 +1,8 @@
 /* MY TEACHER DASH SETTINGS (cap136)
-   Only the site at cap136.github.io reads this file. Copies of the template
-   look for their own file (settings/THEIR-GITHUB-NAME.js) and start blank.
-   Teacher Dash writes this file for you when you connect GitHub in Settings. */
+   Made with Teacher Dash on 12/5/2026.
+   Only the site at cap136.github.io reads this file. Teacher Dash writes it for you
+   when you connect GitHub (Settings → Make your changes permanent), or you can upload it
+   into the settings folder of your repository. */
 
 window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
   "teacherName": "Ms. Britany",
@@ -9,12 +10,14 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
   "room": "Room 101",
   "tagline": "Everything for my classroom in one place.",
   "accentColor": "#f7e0ff",
+  "headerTextColor": "",
+  "textColor": "",
   "schedule": [
     {
       "start": "08:00",
       "end": "08:30",
       "what": "Morning meeting",
-      "pic": "🌅"
+      "pic": "https://overthinkerapparel.com/cdn/shop/files/snoopy-winter-puffer-jacket-sticker-red-coat-peanuts.webp?v=1772609782&width=3840"
     },
     {
       "start": "08:30",
@@ -84,23 +87,6 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
         "N"
       ],
       "keywords": "screen projector board display visual schedule timer first then now next transitions voice level name picker classroomscreen"
-    },
-    {
-      "name": "Adapt",
-      "emoji": "✂️",
-      "url": "hubs/adapt/index.html",
-      "show": true,
-      "about": "Bring in any worksheet, PDF or typed questions and make it fit every learner: bigger print, fewer items, pictures, fewer choices. Print, use on screen, or make a version for each student.",
-      "areas": [
-        "B",
-        "C",
-        "G",
-        "Q",
-        "R",
-        "S",
-        "T"
-      ],
-      "keywords": "adapt modify accommodate worksheet pdf print bigger fewer choices pictures visual supports differentiate"
     },
     {
       "name": "made4u",
@@ -350,7 +336,6 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
   ],
   "pinned": [
     "Screens",
-    "Adapt",
     "made4u",
     "IEP Goal Bank",
     "PATHS Extended",
