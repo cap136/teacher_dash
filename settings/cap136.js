@@ -1,5 +1,5 @@
 /* MY TEACHER DASH SETTINGS (cap136)
-   Made with Teacher Dash on 12/6/2026.
+   Made with Teacher Dash on 12/7/2026.
    Only the site at cap136.github.io reads this file. Teacher Dash writes it for you
    when you connect GitHub (Settings → Make your changes permanent), or you can upload it
    into the settings folder of your repository. */
@@ -79,15 +79,6 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
     }
   ],
   "tools": [
-    {
-      "name": "My Day",
-      "emoji": "🎡",
-      "url": "hubs/day/index.html",
-      "show": true,
-      "about": "For students: the school day as a wheel, a time-left wheel or a picture timeline. Open it on a student device or the board.",
-      "areas": ["A", "M", "N"],
-      "keywords": "day wheel visual timeline time left timer schedule student device routine transitions"
-    },
     {
       "name": "Screens",
       "emoji": "📺",
@@ -348,6 +339,58 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
     "appUrl": "https://script.google.com/macros/s/AKfycbwetPt4rdL15xGOKmP0JMszQka_NjK4Guxvzh2CYdvVbQv5gPZQ7IPpTZCvCrwZg4UTDg/exec",
     "signOff": ""
   },
+  "home": [
+    {
+      "id": "mxckzzwp480o",
+      "type": "apps",
+      "wide": true,
+      "opt": {}
+    },
+    {
+      "id": "mxckzzwpwnpf",
+      "type": "nownext",
+      "wide": true,
+      "opt": {}
+    },
+    {
+      "id": "mxckzzwp0xmm",
+      "type": "daywheel",
+      "wide": true,
+      "opt": {
+        "view": "left"
+      }
+    },
+    {
+      "id": "mxckzzwplx3e",
+      "type": "schedule",
+      "wide": false,
+      "opt": {}
+    },
+    {
+      "id": "mxckzzwpwj2u",
+      "type": "screens",
+      "wide": false,
+      "opt": {}
+    },
+    {
+      "id": "mxckzzwpj8du",
+      "type": "homenotes",
+      "wide": false,
+      "opt": {}
+    },
+    {
+      "id": "mxckzzwp1cmy",
+      "type": "todo",
+      "wide": false,
+      "opt": {}
+    },
+    {
+      "id": "mxckzzwpjb5l",
+      "type": "sticky",
+      "wide": false,
+      "opt": {}
+    }
+  ],
   "linkGroups": [
     {
       "title": "School",
