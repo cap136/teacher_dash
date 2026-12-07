@@ -93,21 +93,24 @@ dialog::backdrop{background:rgba(20,14,30,.6)}
     <div class="tg" id="tagList"></div>
     <hr style="border:none;border-top:2px dashed #ddd;margin:12px 0">
     <div style="display:flex;flex-direction:column;gap:6px">
+      <button class="btn sm" id="starter">✨ Add starter symbols</button>
       <button class="btn sm" id="gather">🔍 Find pictures I already uploaded</button>
       <button class="btn sm gh" id="backup">⬇️ Download a backup</button>
       <label class="btn sm gh">⬆️ Restore a backup<input type="file" id="restore" accept=".json,application/json" hidden></label>
     </div>
     <p class="note" id="space"></p>
+    <p class="note" style="font-size:11px">Starter symbols: Sergio Palao, ARASAAC (arasaac.org), Government of Aragón, CC BY-NC-SA.</p>
   </aside>
   <main>
     <div class="tools">
       <input type="search" id="q" placeholder="Search by name, tag or folder">
-      <label class="btn pri">📤 Upload pictures<input type="file" id="up" accept="image/*" multiple hidden></label>
+      <label class="btn pri">📤 Upload pictures<input type="file" id="up" accept="image/*,.zip,application/zip" multiple hidden></label>
       <label class="btn">📸 Take a picture<input type="file" id="cam" accept="image/*" capture="environment" hidden></label>
       <select id="sort" class="btn gh" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">A to Z</option><option value="used">Used lately</option></select>
       <button class="btn gh" id="selAll">☑️ Select</button>
     </div>
-    <div class="drop-zone">Drop pictures here to add them</div>
+    <div class="drop-zone">Drop pictures or a .zip folder here to add them</div>
+    <p class="note" style="margin:-4px 0 10px">Tip: to bring in a whole Google Drive or Canva folder, download it (it comes as a .zip) and drop the .zip here. Its folder name becomes an album folder.</p>
     <div id="grid"></div>
     <div class="bulk" id="bulk">
       <b id="selN">0 picked</b>
@@ -152,10 +155,33 @@ function draw(){
  navigator.storage&&navigator.storage.estimate&&navigator.storage.estimate().then(e=>{$("#space").textContent=`${LIST.length} picture${LIST.length===1?"":"s"} · about ${(e.usage/1048576).toFixed(1)} MB used on this device`});
 }
 /* ---------- adding ---------- */
-async function addFiles(files){files=[...files].filter(f=>/^image\//.test(f.type));if(!files.length)return;toast(`Adding ${files.length} picture${files.length>1?"s":""}…`);let n=0;
+async function addFiles(files){files=[...files];const zips=files.filter(f=>/zip/.test(f.type)||/\.zip$/i.test(f.name));if(zips.length){for(const z of zips)await addZip(z);files=files.filter(f=>!zips.includes(f))}
+ files=files.filter(f=>/^image\//.test(f.type));if(!files.length)return;toast(`Adding ${files.length} picture${files.length>1?"s":""}…`);let n=0;
  const folder=F&&F!=="_none"&&!F.startsWith("#")?F:"",tags=F.startsWith("#")?[F.slice(1)]:[];
  for(const f of files){try{await TDAlbum.add(f,{folder,tags,from:"Uploaded"});n++}catch(e){}}
  await load();toast(n?`Added ${n} picture${n>1?"s":""}${folder?" to "+folder:""}.`:"Those files didn't open as pictures.")}
+/* a .zip from Google Drive or Canva: each folder inside becomes an album folder */
+function loadJs(src){return new Promise((ok,no)=>{if([...document.scripts].some(s=>s.src===src))return ok();const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("load"));document.head.appendChild(s)})}
+async function addZip(file){toast("Opening "+file.name+"…");try{await loadJs("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js")}catch(e){toast("Couldn't open .zip files here. Check your internet.");return}
+ const zip=await JSZip.loadAsync(file);const base=file.name.replace(/\.zip$/i,"").replace(/-\d{8}T\d{6}Z(-\d+)?$/,"").replace(/[_]+/g," ").trim();
+ const entries=Object.values(zip.files).filter(f=>!f.dir&&/\.(png|jpe?g|gif|webp|svg)$/i.test(f.name)&&!/(^|\/)(__MACOSX|\.)/.test(f.name));
+ if(!entries.length){toast("No pictures in that .zip.");return}const fs=TDAlbum.folders();let n=0;
+ for(const f of entries){const parts=f.name.split("/");const nm=parts.pop().replace(/\.[a-z0-9]+$/i,"").replace(/[_-]+/g," ").trim();const folder=(parts.filter(Boolean).pop()||base||"").trim();
+  const ext=f.name.split(".").pop().toLowerCase(),type=ext==="svg"?"image/svg+xml":ext==="jpg"||ext==="jpeg"?"image/jpeg":"image/"+ext;
+  try{const b64=await f.async("base64");await TDAlbum.add("data:"+type+";base64,"+b64,{name:nm,folder,from:file.name});if(folder&&!fs.includes(folder))fs.push(folder);n++;if(n%10===0)toast(`Added ${n} of ${entries.length}…`)}catch(e){}}
+ TDAlbum.setFolders(fs);await load();toast(`Added ${n} picture${n===1?"":"s"} from ${file.name}.`)}
+/* starter picture symbols from ARASAAC (free for classroom use; credit: Sergio Palao, ARASAAC, Government of Aragón, CC BY-NC-SA) */
+const STARTER={"Schedules":"arrive,circle time,calendar,reading,writing,math,centers,computer,art,music,gym,library,recess,lunch,snack,bathroom,wash hands,line up,bus,go home,speech,clean up,story,work",
+ "Feelings":"happy,sad,angry,scared,tired,excited,calm,sick,frustrated,surprised,worried,proud",
+ "Communication":"help,break,water,quiet,wait,stop,finished,more,yes,no,my turn,listen,look,sit,stand up,hurt",
+ "Food":"apple,banana,sandwich,pizza,cookie,milk,juice,crackers,cereal,yogurt,grapes,carrot",
+ "Rewards":"tablet,bubbles,play dough,blocks,puzzle,ball,sticker,swing,book,cars,drawing,dance",
+ "Students' things":"backpack,lunch box,coat,folder,water bottle,shoes,glasses,hat,gloves,pencil"};
+$("#starter").onclick=async()=>{const btn=$("#starter");btn.disabled=true;const have=new Set(LIST.filter(x=>x.from==="ARASAAC").map(x=>x.name));const fs=TDAlbum.folders();let n=0,tot=0;
+ for(const[folder,words]of Object.entries(STARTER)){if(!fs.includes(folder))fs.push(folder);for(const w of words.split(",")){tot++;if(have.has(w))continue;
+  try{const r=await fetch("https://api.arasaac.org/v1/pictograms/en/bestsearch/"+encodeURIComponent(w));const j=r.ok?await r.json():[];const id=j[0]&&j[0]._id;if(!id)continue;
+   const b=await(await fetch(`https://static.arasaac.org/pictograms/${id}/${id}_300.png`)).blob();await TDAlbum.add(b,{name:w,folder,tags:["symbol"],from:"ARASAAC"});n++;if(n%8===0)toast(`Added ${n} symbols…`)}catch(e){}}}
+ TDAlbum.setFolders(fs);await load();btn.disabled=false;toast(n?`Added ${n} starter symbols in ${Object.keys(STARTER).length} folders.`:"Your starter symbols are already here.")};
 $("#up").onchange=e=>{addFiles(e.target.files);e.target.value=""};
 $("#cam").onchange=e=>{addFiles(e.target.files);e.target.value=""};
 let dragDepth=0;
