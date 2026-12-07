@@ -104,19 +104,22 @@
   function mount(el, onPick, opts) {
     opts = opts || {};
     if (!document.getElementById("tdalCss")) { var s = document.createElement("style"); s.id = "tdalCss"; s.textContent = CSS; document.head.appendChild(s); }
-    var F = "", Q = "";
+    /* keep the picker's clicks inside it, so the page around it doesn't react to them */
+    if (!el._tdalStop) { el._tdalStop = 1; el.addEventListener("click", function (e) { e.stopPropagation(); }); }
+    var F = "", Q = String(opts.query || "").toLowerCase().trim(), auto = !!Q;
     function draw() {
       all().then(function (list) {
         var fs = folders(), used = {};
         list.forEach(function (x) { if (x.folder) used[x.folder] = 1; });
         Object.keys(used).forEach(function (f) { if (fs.indexOf(f) < 0) fs.push(f); });
         var show = list.filter(function (x) { return (!F || (F === "_none" ? !x.folder : x.folder === F)) && (!Q || ((x.name || "") + " " + (x.tags || []).join(" ") + " " + (x.folder || "")).toLowerCase().indexOf(Q) >= 0); });
+        if (auto && !show.length) { auto = false; Q = ""; return draw(); }
         el.innerHTML = '<div class="tdal"><input type="search" placeholder="Search your album" value="' + esc(Q) + '">' +
           '<div class="tdal-f"><button data-f="" aria-pressed="' + (!F) + '">All (' + list.length + ')</button>' + fs.filter(function (f) { return list.some(function (x) { return x.folder === f; }); }).map(function (f) { return '<button data-f="' + esc(f) + '" aria-pressed="' + (F === f) + '">' + esc(f) + '</button>'; }).join("") + (list.some(function (x) { return !x.folder; }) ? '<button data-f="_none" aria-pressed="' + (F === "_none") + '">Not sorted</button>' : "") + '</div>' +
           (list.length ? '<div class="tdal-g">' + show.map(function (x) { return '<button data-id="' + x.id + '" title="' + esc(x.name || "") + '"><img src="' + x.sm + '" alt="" loading="lazy"><span>' + esc(x.name || "") + '</span></button>'; }).join("") + '</div>' + (show.length ? "" : '<div class="tdal-empty">Nothing matches.</div>')
             : '<div class="tdal-empty">Your album is empty. Pictures you upload are saved here, or open the Visuals Album to add many at once.</div>') +
           (opts.link !== false ? '<p class="tdal-empty"><a href="' + albumUrl() + '" target="_blank" rel="noopener">📁 Open the Visuals Album to sort and add pictures ↗</a></p>' : "") + '</div>';
-        var q = el.querySelector("input[type=search]"); q.oninput = function () { Q = q.value.toLowerCase().trim(); var pos = q.selectionStart; draw(); setTimeout(function () { var n = el.querySelector("input[type=search]"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 0); };
+        var q = el.querySelector("input[type=search]"); q.oninput = function () { auto = false; Q = q.value.toLowerCase().trim(); var pos = q.selectionStart; draw(); setTimeout(function () { var n = el.querySelector("input[type=search]"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 0); };
         el.querySelectorAll("[data-f]").forEach(function (b) { b.onclick = function () { F = b.dataset.f; draw(); }; });
         el.querySelectorAll("[data-id]").forEach(function (b) { b.onclick = function () { var x = list.find(function (y) { return y.id === b.dataset.id; }); if (x) { x.used = Date.now(); put(x); onPick(opts.big ? x.img : x.sm, x); } }; });
       });

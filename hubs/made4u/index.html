@@ -153,6 +153,7 @@ html.picmode .page [data-k]{outline:3px dashed var(--coral);outline-offset:2px;c
 .sugg b{font-family:Fredoka;font-size:20px;font-weight:600;display:block;margin-bottom:4px}
 .modal{position:fixed;inset:0;background:rgba(20,12,30,.55);display:none;place-items:center;padding:16px;z-index:50}.modal.on{display:grid}
 .mbox{background:var(--card);border:4px solid var(--line);border-radius:18px;padding:20px;max-width:520px;width:100%}
+#pim .mbox{max-width:720px;max-height:92vh;overflow:auto}
 .mbox h2{font-size:26px}
 .prev{display:grid;place-items:center;min-height:140px;border:2px dashed var(--line);border-radius:12px;margin:10px 0}.prev img{max-height:200px;max-width:100%}
 .fileb{position:relative;overflow:hidden}.fileb input{position:absolute;inset:0;opacity:0;cursor:pointer}
@@ -210,8 +211,9 @@ html.picmode .page [data-k]{outline:3px dashed var(--coral);outline-offset:2px;c
 .qimg{display:block;max-width:100%;border-radius:4px}.fz-m .qimg{max-width:75%}.fz-l .qimg{max-width:90%}
 .tk img.ci{max-height:2.6em;max-width:6em;border-radius:4px;vertical-align:middle}.pc .tk img.ci{max-height:1.9in;max-width:100%}.glue .tk img.ci{max-height:2em}.piece img.ci{max-height:1.1in;max-width:100%}
 </style>
-<div class="modal" id="pim" role="dialog" aria-modal="true" aria-labelledby="pih"><div class="mbox"><h2 id="pih">Add a picture</h2><p class="note" id="pik"></p><div class="prev" id="piprev"></div><div class="row"><label class="btn fileb">Choose picture<input type="file" accept="image/*" id="pifile"></label><button class="btn gh" data-a="pirm">Remove</button><button class="btn alt" data-a="piclose">Done</button></div><p class="note" id="pimsg">This picture will show everywhere this word appears, in every version. Pictures stay on this device.</p></div></div>
+<div class="modal" id="pim" role="dialog" aria-modal="true" aria-labelledby="pih"><div class="mbox"><h2 id="pih">Add a picture</h2><p class="note" id="pik"></p><div class="prev" id="piprev"></div><div class="row"><label class="btn fileb">Choose picture<input type="file" accept="image/*" id="pifile"></label><button class="btn gh" data-a="pirm">Remove</button><button class="btn alt" data-a="piclose">Done</button></div><h3 style="margin:12px 0 4px">📁 From my Visuals Album</h3><div id="pialb"><p class="note">Loading your album…</p></div><div class="row" style="margin-top:6px"><button class="btn gh" data-a="pimatch">✨ Match every word on these pages from my album</button></div><p class="note" id="pimsg">This picture will show everywhere this word appears, in every version. Pictures stay on this device.</p></div></div>
 
+<script src="../shared/album.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script>
@@ -758,9 +760,9 @@ function drawItems(){
 
 /* ---------- picture mode ---------- */
 let PK="";
-function openPic(k){PK=k;$("#pik").textContent=k;$("#pimsg").textContent="This picture will show everywhere this word appears, in every version. Pictures stay on this device.";drawPrev();$("#pim").classList.add("on")}
+function openPic(k){PK=k;setTimeout(()=>{const el=$("#pialb");if(!el)return;if(!window.TDAlbum){el.innerHTML='<p class="note">The album didn’t load.</p>';return}TDAlbum.mount(el,pic=>{PICS[PK]=pic;if(!store.set("pics",PICS)){delete PICS[PK];$("#pimsg").textContent="This device is out of picture space. Remove some pictures and try again."}drawPrev()},{query:PK})},0);$("#pik").textContent=k;$("#pimsg").textContent="This picture will show everywhere this word appears, in every version. Pictures stay on this device.";drawPrev();$("#pim").classList.add("on")}
 function drawPrev(){$("#piprev").innerHTML=PICS[PK]?`<img src="${PICS[PK]}" alt="">`:`<span class="empty">No picture yet</span>`}
-function loadPic(f){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=360,s=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);PICS[PK]=c.toDataURL("image/jpeg",.84);if(!store.set("pics",PICS)){delete PICS[PK];$("#pimsg").textContent="This device is out of picture space. Remove some pictures and try again."}drawPrev()};im.onerror=()=>{$("#pimsg").textContent="That file couldn't be opened as a picture."};im.src=r.result};r.readAsDataURL(f)}
+function loadPic(f){if(window.TDAlbum)TDAlbum.add(f,{name:PK,from:"made4u"}).catch(()=>{});const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=360,s=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);PICS[PK]=c.toDataURL("image/jpeg",.84);if(!store.set("pics",PICS)){delete PICS[PK];$("#pimsg").textContent="This device is out of picture space. Remove some pictures and try again."}drawPrev()};im.onerror=()=>{$("#pimsg").textContent="That file couldn't be opened as a picture."};im.src=r.result};r.readAsDataURL(f)}
 
 /* ---------- routing and events ---------- */
 function route(){
@@ -844,6 +846,9 @@ document.addEventListener("click",e=>{
  else if(a==="pcancel")profilesView();
  else if(a==="absave"){const n=$("#abname").value.trim();if(!n){$("#abmsg").textContent="Add the student's initials first.";return}const {p}=suggest();const used=profs().map(x=>x.mark);p.id="s-"+uid();p.src="student";p.name=n;p.mark=MARKS.find(m=>!used.includes(m))||"✿";PROF.push(p);store.set("profiles",PROF);S.sel.push(p.id);save();profilesView();$("#abmsg").textContent=`Saved ${n}. It's ticked on the Print tab.`}
  else if(a==="piclose"){pm.classList.remove("on");drawPagesSafe()}
+ else if(a==="pimatch"){if(!window.TDAlbum)return;TDAlbum.all().then(L=>{const norm=w=>String(w||"").toLowerCase().trim().replace(/(es|s)$/,"");const by={};L.forEach(x=>{if(x.name)by[norm(x.name)]=by[norm(x.name)]||x});
+   const keys=[...new Set([...document.querySelectorAll(".page [data-k]")].map(e=>e.dataset.k))];let n=0;keys.forEach(k=>{const x=by[norm(k)];if(x&&!PICS[k]){PICS[k]=x.sm;n++}});
+   if(n&&!store.set("pics",PICS)){$("#pimsg").textContent="This device is out of picture space.";return}drawPrev();$("#pimsg").textContent=n?`Added ${n} picture${n>1?"s":""} from your album. Close this to see them.`:"No new matches. Name pictures in your album the same as the words (like “apple”) to match them."})}
  else if(a==="pirm"){delete PICS[PK];store.set("pics",PICS);drawPrev()}
  else if(a==="expall")copy(JSON.stringify({made4u:"all",acts:MY,profiles:PROF,pics:PICS,sessions:SES}),t);
  else if(a==="impall"){try{const o=JSON.parse($("#impall").value);if(o.acts){MY=o.acts;store.set("acts",MY)}if(o.profiles){PROF=o.profiles;store.set("profiles",PROF)}if(o.pics){PICS=Object.assign(PICS,o.pics);store.set("pics",PICS)}if(o.sessions){SES=o.sessions;store.set("sessions",SES)}$("#allmsg").textContent="Restored."}catch(err){$("#allmsg").textContent="That backup couldn't be read. Copy it again and paste the whole thing."}}
