@@ -313,6 +313,7 @@ mark{background:#ffe066;padding:0 .12em;border-radius:3px;color:inherit}
     <button data-tab="dir">🪜 Visual Directions</button>
     <button data-tab="profiles">👤 Profiles</button>
     <button data-tab="library">📚 Library</button>
+    <button data-tab="sessions">📊 Sessions</button>
     <button data-tab="settings">⚙️ Settings</button>
   </nav>
   <a href="classic.html" class="classic-link" title="Adapt a PDF or a picture of a worksheet">📄 PDF or picture</a>
@@ -344,6 +345,7 @@ mark{background:#ffe066;padding:0 .12em;border-radius:3px;color:inherit}
         <button id="aKey" title="Print an answer key with these settings">🔑 Answer key</button>
         <button id="aMix" title="Mix up the order of the items and the answer choices">🔀 Mix up order</button>
         <button id="aShow">📺 Show on screen</button>
+        <button id="aScore" title="Run it on screen and score each answer">📊 Score on screen</button>
         <button id="aShare">🔗 Share link</button>
         <label class="chk" style="margin-left:auto"><input type="checkbox" id="aLive"> ✏️ Edit on the page</label>
       </div>
@@ -352,6 +354,9 @@ mark{background:#ffe066;padding:0 .12em;border-radius:3px;color:inherit}
     </div>
   </div>
 </section>
+
+<!-- SESSIONS (scores and data, same as made4u) -->
+<section id="tab-sessions" class="tab hide"><div id="sesBody"></div></section>
 
 <!-- VISUAL DIRECTIONS -->
 <section id="tab-dir" class="tab hide">
@@ -424,6 +429,7 @@ mark{background:#ffe066;padding:0 .12em;border-radius:3px;color:inherit}
       <label class="chk"><input type="checkbox" data-tabchk="dir"> 🪜 Visual Directions</label>
       <label class="chk"><input type="checkbox" data-tabchk="profiles"> 👤 Profiles</label>
       <label class="chk"><input type="checkbox" data-tabchk="library"> 📚 Library</label>
+      <label class="chk"><input type="checkbox" data-tabchk="sessions"> 📊 Sessions</label>
       <h3>🔒 Staff PIN</h3>
       <div class="fld"><input type="text" data-s="pin" placeholder="Leave blank for no PIN" inputmode="numeric"><div class="hint">If set, students need it to leave “Show on screen”.</div></div>
     </div>
@@ -614,7 +620,7 @@ function starterProfiles(){return[
  {id:uid(),name:'Standard + Supports',label:'SS',notes:'All items, word bank and highlighted key words.',opts:{...ADAPT_OPTS,size:'M',response:'write'}}
 ];}
 function defaults(sample=true){return{
-  settings:{title:'Adapt',subtitle:'Adapt any work · Build visual directions',logo:'✂️',accent:(window.TEACHER_DASH&&window.TEACHER_DASH.accentColor)||'#5b7fd6',ink:'#2b2d42',bg:'#f6f4ef',font:'atkinson',pin:'',tabs:{adapt:true,dir:true,profiles:true,library:true}},
+  settings:{title:'Adapt',subtitle:'Adapt any work · Build visual directions',logo:'✂️',accent:(window.TEACHER_DASH&&window.TEACHER_DASH.accentColor)||'#5b7fd6',ink:'#2b2d42',bg:'#f6f4ef',font:'atkinson',pin:'',tabs:{adapt:true,dir:true,profiles:true,library:true,sessions:true}},
   icons:DEFAULT_ICONS.map(([w,i])=>({w,i})),
   profiles:sample?starterProfiles():[],library:[],
   curA:blankAdapt(sample),curD:blankDir(sample),tab:'adapt'}}
@@ -1183,6 +1189,7 @@ handleHash();window.addEventListener('hashchange',handleHash);
 </script>
 <script src="themes.js"></script>
 <script src="send.js"></script>
+<script src="sessions.js"></script>
 <a href="../../index.html#tools" id="td-back" style="position:fixed;left:12px;bottom:12px;z-index:9999;background:#5b3c88;color:#fff;font:900 14px/1 Nunito,system-ui,sans-serif;text-decoration:none;padding:10px 14px;border:3px solid #1d1626;border-radius:12px;box-shadow:3px 3px 0 #1d1626">&#8592; Teacher Dash</a>
 <style>.classic-link{font-weight:700;text-decoration:none;color:inherit;border:2px solid currentColor;border-radius:10px;padding:5px 10px;font-size:14px;white-space:nowrap;opacity:.85}.classic-link:hover{opacity:1}@media print{#td-back,.classic-link{display:none!important}}</style>
 </body>
