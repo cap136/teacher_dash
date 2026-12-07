@@ -108,6 +108,12 @@ img.w-dico{height:1.6em;width:1.6em;object-fit:contain}
 .w-bank b{width:100%;font-size:.75em;text-transform:uppercase;letter-spacing:.06em}
 .item{margin:0 0 .8em;padding:.5em .2em;position:relative;break-inside:avoid}
 .item.boxed{border:2px solid #bbb;border-radius:12px;padding:.6em .8em}
+.ex-tag{position:absolute;left:-.2em;top:-.55em;font-size:.55em;font-weight:900;background:#111;color:#fff;border-radius:6px;padding:1px 6px}
+.say{font-style:italic;font-size:.6em;color:#555;margin:.2em 0 0 2em}
+.t-data{font-size:.55em;display:flex;gap:1.2em;margin:.4em 0 0 2.4em;color:#333}
+.ch.key-ok{position:relative}.r-choices.m-circle .ch.key-ok::after{content:'';position:absolute;inset:-.25em -.35em;border:3px solid #e03a1e;border-radius:50%}
+.r-choices.m-point .ch.key-ok{background:#fff3a3}
+.key-t{color:#c0392b;font-weight:700}.key-l{color:#c0392b}.key-line{display:flex;align-items:flex-end}.key-h{font-size:.5em;color:#c0392b}.tile.key-tile{margin:.15em}
 .q{display:flex;gap:.5em;align-items:baseline}
 .num{min-width:1.4em}
 .done-bx{position:absolute;right:.6em;top:.6em;display:flex;align-items:center;line-height:1}
@@ -319,6 +325,7 @@ mark{background:#ffe066;padding:0 .12em;border-radius:3px;color:inherit}
   <div class="work">
     <aside class="panel">
       <div class="row"><button id="aNew">＋ New</button><button id="aDup">⧉ Copy</button><button id="aSave" class="pri">💾 Save to Library</button></div>
+      <div class="fld"><label>Start from a made4u activity <small>optional</small></label><select id="aBankSel"><option value="">Choose an activity…</option></select></div>
       <div class="fld"><label>Title</label><input id="aTitle" type="text"></div>
       <div class="fld"><label>Directions <small>one step per line · pictures added from your icon bank</small></label><textarea id="aDirs" rows="3"></textarea></div>
       <div class="fld"><label>Items <span class="ib-mode"><button type="button" class="sm" data-imode="build">🧱 Item builder</button><button type="button" class="sm" data-imode="type">✏️ Type them</button></span></label><div id="aBuilder"></div><div id="aTyped"><div class="ins-row"><button type="button" class="sm" data-ins="trace">✍️ Trace box</button><button type="button" class="sm" data-ins="boxes">🔲 Letter squares</button><button type="button" class="sm" data-ins="name">🏷️ Name box</button></div><textarea id="aItems" rows="8"></textarea>
@@ -334,6 +341,8 @@ mark{background:#ffe066;padding:0 .12em;border-radius:3px;color:inherit}
       <div class="toolbar">
         <button id="aPrint" class="pri">🖨️ Print</button>
         <button id="aVersions">🖨️ Print versions…</button>
+        <button id="aKey" title="Print an answer key with these settings">🔑 Answer key</button>
+        <button id="aMix" title="Mix up the order of the items and the answer choices">🔀 Mix up order</button>
         <button id="aShow">📺 Show on screen</button>
         <button id="aShare">🔗 Share link</button>
         <label class="chk" style="margin-left:auto"><input type="checkbox" id="aLive"> ✏️ Edit on the page</label>
@@ -458,7 +467,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const clone=o=>JSON.parse(JSON.stringify(o));
 
-const ADAPT_OPTS={nameStyle:'line',traceName:'',traceStyle:'outline',traceLines:false,numSize:'M',boxSize:'M',lineStyle:'lines',doneStyle:'box',doneSize:'M',donePos:'tr',endCard:false,breakColor:'yellow',breakSize:'M',breakText:'⭐ Great work! Take a break, then turn the page ➡️',endText:'🎉 All done! Show your teacher.',numStyle:'plain',numSupport:'none',answerCue:'none',sortColor:'header',letterHint:'first',autoHL:false,size:'M',perPage:0,response:'write',ansBox:'none',ansBoxSize:'M',cutWhere:'page',cutExtra:false,cutHint:true,space:'M',maxChoices:0,spacing:'normal',font:'atkinson',overlay:'none',highlight:'',dirIcons:true,repeatDirs:true,wordBank:true,numbers:true,boxes:true,checks:false,nameLine:true,breakCard:false};
+const ADAPT_OPTS={nameStyle:'line',traceName:'',traceStyle:'outline',traceLines:false,numSize:'M',boxSize:'M',lineStyle:'lines',doneStyle:'box',doneSize:'M',donePos:'tr',endCard:false,breakColor:'yellow',breakSize:'M',breakText:'⭐ Great work! Take a break, then turn the page ➡️',endText:'🎉 All done! Show your teacher.',numStyle:'plain',numSupport:'none',answerCue:'none',sortColor:'header',letterHint:'first',autoHL:false,size:'M',perPage:0,response:'write',ansBox:'none',ansBoxSize:'M',cutWhere:'page',cutExtra:false,cutHint:true,space:'M',maxChoices:0,spacing:'normal',font:'atkinson',overlay:'none',highlight:'',dirIcons:true,repeatDirs:true,wordBank:true,numbers:true,boxes:true,checks:false,nameLine:true,breakCard:false,example:false,script:false,data:false};
 const DIR_OPTS={textSize:'M',numSize:'M',checkStyle:'box',checkSize:'M',numStyle:'circle',layout:'list',size:'M',textPos:'below',font:'atkinson',numbers:true,checks:true};
 const FONTS=[['atkinson','Clear'],['lexend','Lexend'],['comic','Comic'],['andika','Print a'],['mine','My font']];
 const SIZES=[['S','Small'],['M','Medium'],['L','Large'],['XL','X-Large']];
@@ -510,7 +519,11 @@ const ADAPT_UI=[
  ['nameStyle','Name spot','seg',[['line','Write on line'],['trace','Trace name'],['boxes','Name squares'],['traceboxes','Trace in squares']]],
  ['traceName','Name to trace (first name or initials)','text'],
  ['traceStyle','Tracing letters look like','seg',[['outline','Outline'],['dotted','Dotted'],['gray','Light gray'],['font','My tracing font']]],
- ['traceLines','Handwriting lines under tracing','chk']
+ ['traceLines','Handwriting lines under tracing','chk'],
+ ['h','🧑‍🏫 Teacher supports'],
+ ['example','First item done as an example','chk'],
+ ['script','Teacher read-aloud lines','chk'],
+ ['data','Teacher data boxes (independent / prompted / not yet)','chk']
 ];
 /* ---------- ABLLS-R adapt menu (levels follow Goal Clusters: Objective 1 / 2 / 3) ---------- */
 const CARDS={
@@ -636,7 +649,7 @@ let RO=null; /* options of the worksheet being drawn, used by inline {trace:...}
 function traceHTML(t,o){o=o||RO||ADAPT_OPTS;const st=o.traceStyle;
   if(st==='dotted'){const n=Math.max(1,[...t].length),w=n*62+20;return `<svg class="tr-svg" width="${(w/100).toFixed(2)}em" height="1.3em" viewBox="0 0 ${w} 130"><text x="8" y="100" font-size="100" fill="none" stroke="#6b707a" stroke-width="4.2" stroke-dasharray="1 6.5" stroke-linecap="round">${esc(t)}</text></svg>`}
   return `<span class="${st==='gray'?'tr-g':st==='font'?'tr-f':'tr-o'}">${esc(t)}</span>`}
-function lettersHTML(t,hint,o){return `<span class="lb">${[...t].map((c,k)=>c===' '?'<span class="gap"></span>':`<span>${hint==='all'?traceHTML(c,o):hint==='first'&&k===0?esc(c):''}</span>`).join('')}</span>`}
+function lettersHTML(t,hint,o){return `<span class="lb">${[...t].map((c,k)=>c===' '?'<span class="gap"></span>':`<span>${hint==='fill'?`<b class="key-l">${esc(c)}</b>`:hint==='all'?traceHTML(c,o):hint==='first'&&k===0?esc(c):''}</span>`).join('')}</span>`}
 function tokenHTML(tok,o){o=o||RO||ADAPT_OPTS;const m=tok.match(/^\{(trace|boxes|name)(?::([^}]*))?\}$/);if(!m)return esc(tok);const v=(m[2]||'').trim();
   if(m[1]==='trace')return `<span class="trc ${o.traceLines?'lines':''}">${traceHTML(v||' ',o)}</span>`;
   if(m[1]==='boxes'){if(/^\d+$/.test(v))return lettersHTML(' '.repeat(0)+'x'.repeat(+v),'none',o).replace(/>x</g,'><');return lettersHTML(v,o.letterHint==='all'?'all':o.letterHint==='first'?'first':'none',o)}
@@ -695,7 +708,7 @@ const sortCol=(o,gi)=>o.sortColor==='off'?['#555','#f2f2f2']:PAL[gi%PAL.length];
 function tileHTML(x,o,hl,extra=''){const[c,l]=sortCol(o,x.gi);const cls=o.sortColor==='full'?'t-full':o.sortColor==='dot'?'t-dot':'';return `<span class="tile ${cls} ${extra}" style="--c:${c};--l:${l}">${rich(x.w,hl)}</span>`}
 function renderSort(it,n,o,hl){
   const words=sortWords(it);const sp={S:2,M:3,L:4}[o.space]||3;const write=o.response==='write';
-  const cats=`<div class="sort">${it.sort.map((g,gi)=>`<div class="scat" style="--c:${sortCol(o,gi)[0]}"><div class="scat-h">${rich(g.name,hl)}</div><div class="scat-drop" style="min-height:${write?g.words.length*1.9:sp*1.6}em">${write?linesHTML(o,g.words.length):''}</div></div>`).join('')}</div>`;
+  const cats=`<div class="sort">${it.sort.map((g,gi)=>`<div class="scat" style="--c:${sortCol(o,gi)[0]}"><div class="scat-h">${rich(g.name,hl)}</div><div class="scat-drop" style="min-height:${write?g.words.length*1.9:sp*1.6}em">${o.__key?g.words.map(w=>tileHTML({w,gi},o,hl,'key-tile')).join(''):write?linesHTML(o,g.words.length):''}</div></div>`).join('')}</div>`;
   const bank=write?`<div class="w-bank"><b>Words to sort</b>${words.map(x=>tileHTML(x,o,hl)).join('')}</div>`:`<div class="tiles"><span class="lab">✂️ Cut out the words and glue each one in its group</span>${words.map(x=>tileHTML(x,o,hl)).join('')}</div>`;
   return `<div class="item ${o.boxes?'boxed':''}">${doneHTML(o)}<div class="q">${showNum(o)?`<b class="num">${numHTML(n,o.numStyle)}</b>`:''}<span>${rich(it.q,hl,o.numSupport)}</span></div>${write?bank+cats:cats+bank}</div>`;
 }
@@ -708,24 +721,29 @@ function linesHTML(o,n){const st=o.lineStyle||'lines';
   if(st==='none')return `<div style="height:${n*1.9}em"></div>`;
   return Array.from({length:n},()=>`<div class="r-line ${st==='dotted'?'dot':st==='hw'?'hw':''}"></div>`).join('')}
 function cueCls(c,o){return c.ok?(o.answerCue==='highlight'?' cue-hi':o.answerCue==='dot'?' cue-dot':''):''}
+function sayText(q){return String(q||'').replace(/img:\S+/g,'').replace(/\{(trace|boxes)(?::([^}]*))?\}/g,(m,k,v)=>v||'').replace(/\{name\}/g,'').replace(/\s+/g,' ').trim()}
+function teacherHTML(it,o,ex){const say=o.script&&sayText(it.q)?`<p class="say">Say: “${esc(sayText(it.q))}”</p>`:'';const dat=o.data&&!ex?`<div class="t-data">Teacher: <span>☐ independent</span><span>☐ prompted</span><span>☐ not yet</span></div>`:'';return say+dat}
 function renderItem(it,n,o,hl){
   if(it.sort)return renderSort(it,n,o,hl);
+  const ex=!!(o.__key||it._ex),tag=it._ex&&!o.__key?'<span class="ex-tag">Example</span>':'';
   const ch=reduceChoices(it.choices,+o.maxChoices);const sp={S:1,M:2,L:3,XL:5}[o.space]||2;let resp='';
   const hasTok=/\{(trace|boxes|name)/.test(it.q)&&!it.choices.length;
   const ans=(it.choices.find(c=>c.ok)||(it.choices.length===1?it.choices[0]:null)||{}).t;
   if(hasTok)resp='';
-  else if(o.response==='cut'){resp=`<div class="r-glue" style="min-height:${1.4+sp*0.7}em">${o.cutHint?'<span>glue here</span>':''}</div>`}
-  else if(o.response==='letters'&&ans){resp=`<div class="r-letters">${lettersHTML(ans,o.letterHint,o)}</div>`}
-  else if(o.response==='trace'){const t=(it.choices.find(c=>c.ok)||{}).t||it.q;resp=`<div class="r-trace ${o.traceLines?'lines':''}">${traceHTML(t,o)}</div>`}
+  else if(o.response==='cut'){resp=`<div class="r-glue" style="min-height:${1.4+sp*0.7}em">${ex&&ans?`<span class="key-t">${rich(ans,hl,o.numSupport)}</span>`:o.cutHint?'<span>glue here</span>':''}</div>`}
+  else if(o.response==='letters'&&ans){resp=`<div class="r-letters">${lettersHTML(ans,ex?'fill':o.letterHint,o)}</div>`}
+  else if(o.response==='trace'){const t=(it.choices.find(c=>c.ok)||{}).t||it.q;resp=`<div class="r-trace ${o.traceLines?'lines':''}">${ex?`<span class="key-t">${esc(t)}</span>`:traceHTML(t,o)}</div>`}
   else if(ch.length){const m=['check','point'].includes(o.response)?o.response:'circle';
-    resp=`<div class="r-choices m-${m} ab-${o.ansBox||'none'} abz-${o.ansBoxSize||'M'}">${ch.map(c=>`<span class="ch${cueCls(c,o)}">${m==='check'?'<i class="bx"></i>':''}${rich(c.t,hl,o.numSupport)}</span>`).join('')}</div>`}
-  else if(o.response==='point'||o.response==='check')resp=`<div class="r-box" style="height:${sp*2}em"></div>`;
-  else resp=linesHTML(o,sp);
-  return `<div class="item ${o.boxes?'boxed':''}">${doneHTML(o)}<div class="q">${showNum(o)?`<b class="num">${numHTML(n,o.numStyle)}</b>`:''}<span>${rich(it.q,hl,o.numSupport)}</span></div>${resp}</div>`;
+    resp=`<div class="r-choices m-${m} ab-${o.ansBox||'none'} abz-${o.ansBoxSize||'M'}">${ch.map(c=>`<span class="ch${cueCls(c,o)}${ex&&c.ok?' key-ok':''}">${m==='check'?`<i class="bx">${ex&&c.ok?'✓':''}</i>`:''}${rich(c.t,hl,o.numSupport)}</span>`).join('')}</div>`}
+  else if(o.response==='point'||o.response==='check')resp=`<div class="r-box" style="height:${sp*2}em">${ex&&ans?`<span class="key-t">${esc(ans)}</span>`:''}</div>`;
+  else resp=ex&&ans?`<div class="r-line key-line"><span class="key-t">${rich(ans,hl,o.numSupport)}</span></div>`+linesHTML(o,Math.max(0,sp-1)):linesHTML(o,sp);
+  return `<div class="item ${o.boxes?'boxed':''}">${doneHTML(o)}${tag}<div class="q">${showNum(o)?`<b class="num">${numHTML(n,o.numStyle)}</b>`:''}<span>${rich(it.q,hl,o.numSupport)}</span></div>${resp}${teacherHTML(it,o,ex)}</div>`;
 }
 function renderWork(doc,opts,label=''){
   RO={...ADAPT_OPTS,...opts};
-  const o={...ADAPT_OPTS,...opts};const items=parseItems(doc.items);
+  const o={...ADAPT_OPTS,...opts};let items=parseItems(doc.items);
+  if(doc.mixSeed){items=seedShuffle(items,'mix'+doc.mixSeed).map(it=>it.sort?it:Object.assign({},it,{choices:seedShuffle(it.choices,it.q+'|'+doc.mixSeed)}))}
+  if(o.example&&!o.__key&&items[0]&&!items[0].sort)items[0]._ex=true;
   const per=+o.perPage||items.length||1;const chunks=[];
   for(let i=0;i<Math.max(items.length,1);i+=per)chunks.push(items.slice(i,i+per));
   const hl=getHL(o,items);
@@ -733,21 +751,21 @@ function renderWork(doc,opts,label=''){
   const bank=String(doc.wordBank||'').split(',').map(s=>s.trim()).filter(Boolean);
   let n=0;
   return chunks.map((ch,pi)=>{
-    const head=`<div class="w-head"><h1>${rich(doc.title||'Untitled',hl)}</h1>${label?`<span class="w-label">${esc(label)}</span>`:''}</div>`+
-      (o.nameLine?`<div class="w-name">Name:${o.nameStyle==='line'||!((o.traceName||'').trim()||o.nameStyle==='boxes')?'<span></span>':nameHTML(o)+'<i style="flex:1"></i>'}Date:<span style="flex:.5"></span></div>`:'')+
+    const head=`<div class="w-head"><h1>${rich(doc.title||'Untitled',hl)}${o.__key?' <small class="key-h">· Answer key</small>':''}</h1>${label?`<span class="w-label">${esc(label)}</span>`:''}</div>`+
+      (o.nameLine&&!o.__key?`<div class="w-name">Name:${o.nameStyle==='line'||!((o.traceName||'').trim()||o.nameStyle==='boxes')?'<span></span>':nameHTML(o)+'<i style="flex:1"></i>'}Date:<span style="flex:.5"></span></div>`:'')+
       (chunks.length>1?`<div class="w-pg">Page ${pi+1} of ${chunks.length}</div>`:'');
     const dirH=dirs.length&&(pi===0||o.repeatDirs)?`<div class="w-dirs">${dirs.map((d,i)=>`<div class="w-dir">${o.dirIcons?iconHTML(iconFor(d)||'⭐','w-dico'):''}<span>${dirs.length>1?`<b>${i+1}.</b> `:''}${rich(d,hl)}</span></div>`).join('')}</div>`:'';
     const bankH=o.wordBank&&bank.length?`<div class="w-bank"><b>Word bank</b>${bank.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`:'';
     const itemsH=ch.length?ch.map(it=>renderItem(it,++n,o,hl)).join(''):'<div class="empty-msg">Type items on the left to see them here.</div>';
-    const cutH=o.response==='cut'&&o.cutWhere!=='sheet'?cutPieces(ch,o,hl,(doc.title||'')+pi):'';
+    const cutH=o.response==='cut'&&o.cutWhere!=='sheet'&&!o.__key?cutPieces(ch,o,hl,(doc.title||'')+pi):'';
     const last=pi===chunks.length-1;const bx=t=>`<div class="w-break bc-${o.breakColor} bz-${o.breakSize}">${esc(t)}</div>`;
-    const brk=o.breakCard&&!last?bx(o.breakText):o.endCard&&last?bx(o.endText):'';
+    const brk=o.__key?'':o.breakCard&&!last?bx(o.breakText):o.endCard&&last?bx(o.endText):'';
     return `<div class="page ov-${o.overlay} f-${o.font} s-${o.boxSize} sp-${o.spacing}" style="${szVars(o)}">${head}${dirH}${bankH}<div class="w-items">${itemsH}</div>${cutH}${brk}</div>`;
-  }).join('')+(o.response==='cut'&&o.cutWhere==='sheet'&&items.length?`<div class="page ov-${o.overlay} f-${o.font} s-${o.boxSize} sp-${o.spacing}" style="${szVars(o)}"><div class="w-head"><h1>${rich(doc.title||'Untitled',hl)}</h1></div>${cutPieces(items,o,hl,doc.title||'',true)}</div>`:'');
+  }).join('')+(o.response==='cut'&&o.cutWhere==='sheet'&&items.length&&!o.__key?`<div class="page ov-${o.overlay} f-${o.font} s-${o.boxSize} sp-${o.spacing}" style="${szVars(o)}"><div class="w-head"><h1>${rich(doc.title||'Untitled',hl)}</h1></div>${cutPieces(items,o,hl,doc.title||'',true)}</div>`:'');
 }
 /* Cut & paste: every answer becomes a dashed piece to cut out (plus the wrong answers, if you choose). */
 function cutPieces(list,o,hl,seed,whole){
-  const p=[];list.forEach(it=>{if(it.sort)return;const ch=reduceChoices(it.choices,+o.maxChoices);const ok=(it.choices.find(c=>c.ok)||(it.choices.length===1?it.choices[0]:null));if(ok)p.push(ok.t);if(o.cutExtra)ch.filter(c=>c!==ok&&c.t!==(ok||{}).t).forEach(c=>p.push(c.t))});
+  const p=[];list.forEach(it=>{if(it.sort||it._ex)return;const ch=reduceChoices(it.choices,+o.maxChoices);const ok=(it.choices.find(c=>c.ok)||(it.choices.length===1?it.choices[0]:null));if(ok)p.push(ok.t);if(o.cutExtra)ch.filter(c=>c!==ok&&c.t!==(ok||{}).t).forEach(c=>p.push(c.t))});
   if(!p.length)return `<div class="w-cut"><div class="cut-h">✂️ Cut out and glue</div><div class="empty-msg">Add answers after a | to make pieces, like: <code>Which one is red? | *apple</code></div></div>`;
   return `<div class="w-cut${whole?' whole':''}"><div class="cut-h">✂️ Cut out and glue</div><div class="cut-tiles">${seedShuffle(p,seed||'cut').map(t=>`<span class="cut-t">${rich(t,hl,o.numSupport)}</span>`).join('')}</div></div>`;
 }
@@ -787,7 +805,7 @@ const aMap={aTitle:'title',aDirs:'directions',aItems:'items',aBank:'wordBank'};
 let aT;function renderA(){clearTimeout(aT);aT=setTimeout(()=>{if(!$('#aLive').checked)$('#aPreview').innerHTML=renderWork(S.curA,S.curA.opts)},120)}
 function changedA(){save();renderA()}
 function profileOptions(sel){return `<option value="">— Custom (no profile) —</option>`+S.profiles.map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.name)}${p.label?` (${esc(p.label)})`:''}</option>`).join('')}
-function fillAdapt(){
+function fillAdapt(){if(window._mixLbl)window._mixLbl();
   Object.entries(aMap).forEach(([id,k])=>$('#'+id).value=S.curA[k]||'');
   $('#aProfile').innerHTML=profileOptions(S.curA.profileId);$('#aDomain').value=S.curA.domain||'';autoNote();
   $('#aOpts').sync();$('#aTags').draw();ibDraw();renderA();
@@ -849,6 +867,25 @@ function ibInit(){
   });
   $('#aItems').addEventListener('input',()=>{if((S.itemMode||'build')==='build')ibDraw()});
 }
+/* ---------- made4u starter activities (same bank as made4u) ---------- */
+const M4U_BANK='https://cap136.github.io/made4u/data/bank.js';
+function m4uWord(x){const p=String(x||'').split('|');return{t:(p[0]||'').trim(),p:(p[1]||'').trim()}}
+function m4uToDoc(a){
+  const w=m4uWord,line=(q,ok,wrong)=>`${q} | ${[{t:ok,ok:true},...wrong.map(t=>({t}))].map(c=>(c.ok?'*':'')+c.t).join('; ')}`;
+  let items=[],dirs=a.dir||'';
+  if(a.type==='count')items=a.items.map(([pic,n])=>{n=+n;const wr=[n+1,n-1,n+2].filter(x=>x>0&&x!==n).slice(0,2);return line(`How many? ${String(pic).repeat(n)}`,String(n),wr.map(String))});
+  else if(a.type==='match'){const R=a.items.map(r=>w(r[1]));items=a.items.map((r,i)=>{const L=w(r[0]);return line(`${L.p?L.p+' ':''}${L.t}`,(R[i].p?R[i].p+' ':'')+R[i].t,R.filter((_,j)=>j!==i).slice(0,3).map(x=>(x.p?x.p+' ':'')+x.t))})}
+  else if(a.type==='sort'){const cats=(a.cats||[]).map(w);items=['sort: '+cats.map((c,ci)=>`${c.p?c.p+' ':''}${c.t} = ${a.items.filter(r=>+r[1]===ci).map(r=>{const x=w(r[0]);return (x.p?x.p+' ':'')+x.t}).join(', ')}`).join('; ')]}
+  else if(a.type==='write')items=a.items.map(x=>{const v=w(x);return `${v.p} ${v.t}`});
+  else items=a.items.map(r=>{const A=w(r[2]);return line(`${r[1]?r[1]+' ':''}${r[0]}`,(A.p?A.p+' ':'')+A.t,(r[3]||[]).map(x=>{const v=w(x);return (v.p?v.p+' ':'')+v.t}))});
+  return{title:a.title,directions:dirs,items:items.join('\n'),dom:(a.dom||[]).find(d=>ABLLS_MENU[d])||''};
+}
+function initBankPick(){const sel=$('#aBankSel');if(!sel)return;let loaded=false;
+  const fill=()=>{const L=(window.M4U&&M4U.bank)||[];sel.innerHTML=`<option value="">${L.length?'Choose an activity…':'Couldn’t load the made4u activities'}</option>`+L.map(a=>`<option value="${esc(a.id)}">${esc(a.title)}${a.dom?` (${esc(a.dom.join(', '))})`:''}</option>`).join('')};
+  const load=()=>{if(loaded)return;loaded=true;window.M4U=window.M4U||{bank:[],presets:[],domains:{}};const sc=document.createElement('script');sc.src=M4U_BANK;sc.onload=fill;sc.onerror=fill;document.head.appendChild(sc)};
+  sel.addEventListener('focus',load);sel.addEventListener('pointerdown',load);
+  sel.onchange=()=>{const a=(M4U.bank||[]).find(x=>x.id===sel.value);if(!a)return;const d=m4uToDoc(a);const keep=S.curA.opts;S.curA=blankAdapt(false);S.curA.opts=keep;Object.assign(S.curA,{title:d.title,directions:d.directions,items:d.items,domain:d.dom});IB=null;fillAdapt();changedA();sel.value='';toast('Loaded “'+d.title+'” from made4u ✓')};
+}
 function initAdapt(){
   Object.entries(aMap).forEach(([id,k])=>$('#'+id).addEventListener('input',e=>{S.curA[k]=e.target.value;changedA()}));
   buildOpts($('#aOpts'),ADAPT_UI,()=>S.curA.opts,(k,v)=>{S.curA.opts[k]=v;changedA()});
@@ -870,6 +907,11 @@ function initAdapt(){
   $('#aSave').onclick=()=>saveToLib(S.curA);
   $('#aPrint').onclick=()=>doPrint($('#aLive').checked?$('#aPreview').innerHTML:renderWork(S.curA,S.curA.opts));
   $('#aVersions').onclick=versionsModal;
+  $('#aKey').onclick=()=>doPrint(renderWork(S.curA,{...S.curA.opts,__key:true}));
+  const mixLbl=()=>{$('#aMix').textContent=S.curA.mixSeed?'↩ Original order':'🔀 Mix up order'};
+  $('#aMix').onclick=()=>{if(S.curA.mixSeed)delete S.curA.mixSeed;else S.curA.mixSeed=1+Math.floor(Math.random()*9999);mixLbl();changedA()};
+  window._mixLbl=mixLbl;
+  initBankPick();
   $('#aShow').onclick=()=>openScreen(clone(S.curA));
   $('#aShare').onclick=()=>shareModal(S.curA);
   $('#aLive').onchange=e=>{$('#aPreview').contentEditable=e.target.checked;$('#aNote').classList.toggle('hide',!e.target.checked);if(!e.target.checked){$('#aPreview').innerHTML=renderWork(S.curA,S.curA.opts)}};

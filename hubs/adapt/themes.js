@@ -169,10 +169,12 @@ function versions(){
   <label class="chk"><input type="checkbox" value="__cur" checked> Current settings (no label)</label>
   ${S.profiles.map(p=>{const th=profTheme(p);return `<label class="chk"><input type="checkbox" value="${p.id}"> ${esc(p.name)} ${p.label?`<span class="badge">${esc(p.label)}</span>`:''}${(p.levels||{})[S.curA.domain]?` <span class="badge">🎯 Level ${p.levels[S.curA.domain]}</span>`:''}${th?` <span class="badge">${/^(https?:|data:)/.test(th.hero)?'':th.hero} ${esc(th.name)}</span>`:''}</label>`}).join('')||'<p class="hint">No profiles yet — make some in 👤 Profiles.</p>'}
   <label class="chk" style="margin-top:.8em"><input type="checkbox" id="vTh" ${S.profiles.some(p=>profTheme(p))?'checked':''}> 🎨 Use each student’s theme and first name</label>
+  <label class="chk"><input type="checkbox" id="vKey" ${S.vKey?'checked':''}> 🔑 Add an answer key for each version</label>
+  <div class="fld"><label>Label in the corner</label><select id="vMark"><option value="name" ${S.vMark!=='symbol'&&S.vMark!=='none'?'selected':''}>Profile name or initials</option><option value="symbol" ${S.vMark==='symbol'?'selected':''}>Small symbol (students can’t tell the level)</option><option value="none" ${S.vMark==='none'?'selected':''}>None</option></select></div>
   <div class="row" style="margin-top:1em"><button class="pri" id="vGo">🖨️ Print selected</button></div>`);
- $('#vGo',b).onclick=()=>{const per=$('#vTh',b).checked;const html=$$('input:checked',b).filter(i=>i.value&&i.id!=='vTh').map(i=>{if(i.value==='__cur')return renderWork(S.curA,S.curA.opts);
+ $('#vGo',b).onclick=()=>{const per=$('#vTh',b).checked,key=$('#vKey',b).checked,mk=$('#vMark',b).value;S.vKey=key;S.vMark=mk;save();const SYM=['●','▲','■','◆','★','♥','✚','☾','☀','♣','✿','⬟'];let si=0;const both=(o,lab)=>{const L=mk==='none'?'':mk==='symbol'?SYM[si++%SYM.length]:lab;return renderWork(S.curA,o,L)+(key?renderWork(S.curA,{...o,__key:true},L):'')};const html=$$('input:checked',b).filter(i=>i.value&&i.id!=='vTh'&&i.id!=='vKey').map(i=>{if(i.value==='__cur')return both(S.curA.opts,'');
   const p=S.profiles.find(x=>x.id===i.value);const l=(p.levels||{})[S.curA.domain];const o=optsFor(S.curA,p);if(per){const th=profTheme(p);if(th)o.__th=th.id;if(p.first)o.__stu=p.first}
-  return renderWork(S.curA,o,(p.label||p.name)+(l?` · ${S.curA.domain}${l}`:''))}).join('');closeModal();if(html)doPrint(html)}}
+  return both(o,(p.label||p.name)+(l?` · ${S.curA.domain}${l}`:''))}).join('');closeModal();if(html)doPrint(html)}}
 if($('#aVersions'))$('#aVersions').onclick=versions;
 
 /* ---------- what the levels do ---------- */
