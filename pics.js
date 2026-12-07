@@ -19,6 +19,16 @@
     "Fun": "🎮 🧱 🚂 🦖 🐶 🐱 🦄 🚀 🎈 🎁 🫧 🪀 🎲 📺 🎤 🎉"
   };
   var KEY = "td:recentPics";
+  /* the Visuals Album (hubs/shared/album.js) is loaded next to this file */
+  var ME = (document.currentScript && document.currentScript.src) || "";
+  var ALBUM_SRC = ME.replace(/pics\.js(\?.*)?$/, "hubs/shared/album.js");
+  function withAlbum(cb) {
+    if (window.TDAlbum) return cb();
+    var x = document.querySelector('script[data-tdalbum]');
+    if (!x) { x = document.createElement("script"); x.src = ALBUM_SRC; x.dataset.tdalbum = 1; document.head.appendChild(x); }
+    x.addEventListener("load", cb); x.addEventListener("error", function () { cb(true); });
+  }
+  if (ME) setTimeout(function () { withAlbum(function () {}); }, 0);
   function recent() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
   function remember(p) {
     if (!p || /^data:/.test(p)) return;
@@ -113,7 +123,7 @@
     var back = document.createElement("div"); back.className = "tdpk-back";
     back.innerHTML = '<div class="tdpk" role="dialog" aria-modal="true" aria-label="Pick a picture">' +
       "<header><b>" + esc(opt.title || "Pick a picture") + '</b><button class="btn gh" data-none>No picture</button><button class="x" data-close aria-label="Close">✕</button></header>' +
-      '<div class="tabs"><button data-tab="sym" aria-pressed="true">🔎 Picture symbols</button><button data-tab="emo" aria-pressed="false">😀 Emoji</button><button data-tab="mine" aria-pressed="false">📷 My photo</button><button data-tab="link" aria-pressed="false">🔗 Picture link</button></div>' +
+      '<div class="tabs"><button data-tab="sym" aria-pressed="true">🔎 Picture symbols</button><button data-tab="emo" aria-pressed="false">😀 Emoji</button><button data-tab="album" aria-pressed="false">📁 My album</button><button data-tab="mine" aria-pressed="false">📷 My photo</button><button data-tab="link" aria-pressed="false">🔗 Picture link</button></div>' +
       '<div class="body"></div></div>';
     document.body.appendChild(back);
     var body = back.querySelector(".body");
@@ -152,13 +162,20 @@
           return "<h4>" + esc(g) + '</h4><div class="emo">' + EMOJI[g].split(" ").map(function (e) { return '<button data-pic="' + e + '" aria-label="' + e + '">' + e + "</button>"; }).join("") + "</div>";
         }).join("") + '<p class="note">Want a different emoji? Type or paste it here:</p><div style="display:flex;gap:6px"><input type="text" id="tdpkE" maxlength="12" aria-label="Your own emoji" style="width:120px;font-size:24px"><button class="btn" id="tdpkEgo">Use it</button></div>';
         body.querySelector("#tdpkEgo").onclick = function () { var v = body.querySelector("#tdpkE").value.trim(); if (v) done(v); };
+      } else if (tab === "album") {
+        body.innerHTML = '<p class="note">Loading your album…</p>';
+        withAlbum(function (err) {
+          if (err || !window.TDAlbum) { body.innerHTML = '<p class="note">The album didn\'t load. Check your internet.</p>'; return; }
+          TDAlbum.mount(body, function (pic) { done(pic); });
+        });
       } else if (tab === "mine") {
         body.innerHTML = '<p>Use a photo of the real thing: your classroom, the bus, the lunch tray, a student\'s favorite toy.</p>' +
           '<label class="btn" style="display:inline-flex;align-items:center">📷 Take or choose a photo<input type="file" accept="image/*" hidden id="tdpkF"></label>' +
-          '<p class="note">Photos are made small and saved only on this device (and in your backup). To share a photo with everyone who opens your dash, put it in your repository or Google Drive and use Picture link instead.</p><p class="note" id="tdpkM"></p>';
+          '<p class="note">Photos are made small and saved only on this device (and in your backup). Each one is also kept in your 📁 album so you can use it again. To share a photo with everyone who opens your dash, put it in your repository or Google Drive and use Picture link instead.</p><p class="note" id="tdpkM"></p>';
         body.querySelector("#tdpkF").onchange = function (e) {
           var f = e.target.files[0]; if (!f) return;
           body.querySelector("#tdpkM").textContent = "Making it small…";
+          withAlbum(function () { if (window.TDAlbum) TDAlbum.add(f, { from: "Uploaded" }).catch(function () {}); });
           shrink(f).then(done).catch(function () { body.querySelector("#tdpkM").textContent = "That file didn't open as a picture."; });
         };
       } else {
@@ -176,5 +193,5 @@
     show("sym");
   }
 
-  window.TDPics = { open: open, html: html, search: search, autoFind: autoFind, isImg: isImg };
+  window.TDPics = { album: withAlbum, open: open, html: html, search: search, autoFind: autoFind, isImg: isImg };
 })();

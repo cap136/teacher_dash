@@ -80,6 +80,15 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
   ],
   "tools": [
     {
+      "name": "Visuals Album",
+      "emoji": "📁",
+      "url": "hubs/album/index.html",
+      "show": true,
+      "about": "Every picture you upload, in one place: folders, tags and search. Pick from it in any picture button.",
+      "areas": ["A", "N"],
+      "keywords": "pictures photos images album visuals upload folders tags icons symbols"
+    },
+    {
       "name": "Screens",
       "emoji": "📺",
       "url": "hubs/screens/index.html",

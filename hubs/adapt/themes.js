@@ -214,6 +214,14 @@ const sg=$('#tab-settings .sgrid');if(sg&&!$('#lvCard'))sg.insertAdjacentHTML('a
 const drawMine=()=>{const el=$('#myThemes');if(el)el.innerHTML=(S.themes||[]).length?'Your themes: '+S.themes.map(t=>`<button class="sm" data-myth="${t.id}">${/^(https?:|data:)/.test(t.hero)?'':t.hero} ${esc(t.name)}</button>`).join(' '):''};
 if($('#lvOpen')){$('#lvOpen').onclick=levelsEditor;$('#thOpen').onclick=()=>themeEditor(null);$('#lvCard').addEventListener('click',e=>{const x=e.target.closest('[data-myth]');if(x)themeEditor(x.dataset.myth)});drawMine()}
 
+/* ---------- Visuals Album in Adapt Studio's picture picker ---------- */
+(function(){const sc=document.createElement('script');sc.src='../shared/album.js';sc.onload=()=>{};document.head.appendChild(sc);
+ if(typeof fileToIcon==='function'){const _fti=fileToIcon;fileToIcon=function(file,cb){try{if(window.TDAlbum&&file instanceof Blob)TDAlbum.add(file,{from:'Adapt Studio'}).catch(()=>{})}catch(e){}return _fti.apply(this,arguments)}}
+ if(typeof openPicker==='function'){const _op=openPicker;openPicker=function(cur,cb){_op.apply(this,arguments);const b=$('#mBody');const h=[...b.querySelectorAll('h4')].find(x=>/icon bank/i.test(x.textContent));if(!h)return;
+  h.insertAdjacentHTML('beforebegin','<h4>📁 My album</h4><div id="pkAlbum"><p class="hint">Loading…</p></div>');
+  const go=()=>{if(window.TDAlbum)TDAlbum.mount($('#pkAlbum'),pic=>{closeModal();cb(pic)});else $('#pkAlbum').innerHTML='<p class="hint">The album didn’t load.</p>'};
+  if(window.TDAlbum)go();else sc.addEventListener('load',go)}}
+})();
 /* Show on screen gets the theme's names and words too */
 if(typeof openScreen==='function'){const _os=openScreen;openScreen=function(doc){const t=(doc&&doc.theme)||{};return _os(doc&&doc.type==='adapt'?themedDoc(doc,byId(t.id),'',t.swap!==false):doc)}}
 /* keep the theme panel in step when the work changes (New, Copy, open from Library) */

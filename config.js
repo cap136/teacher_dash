@@ -40,6 +40,9 @@ window.TEACHER_DASH = {
      Add your own apps in Settings or here: { name, emoji, url, about, show: true, group: "My tools" }
      "group" puts a tool under a heading on the My tools tab, like School links. */
   tools: [
+    { name: "Visuals Album", emoji: "📁", url: "hubs/album/index.html", show: true,
+      about: "Every picture you upload, in one place: folders, tags and search. Pick from it in any picture button.",
+      areas: ["A","N"], keywords: "pictures photos images album visuals upload folders tags icons symbols" },
     { name: "Screens", emoji: "📺", url: "hubs/screens/index.html", show: true,
       about: "Your class display for the board: visual schedule, now and next, timers, First-Then, voice level, name picker. Press Present for full screen.",
       areas: ["A","M","N"], keywords: "screen projector board display visual schedule timer first then now next transitions voice level name picker" },
