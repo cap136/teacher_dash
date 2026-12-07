@@ -176,7 +176,7 @@ const STARTER={"Schedules":"arrive,circle time,calendar,reading,writing,math,cen
  "Communication":"help,break,water,quiet,wait,stop,finished,more,yes,no,my turn,listen,look,sit,stand up,hurt",
  "Food":"apple,banana,sandwich,pizza,cookie,milk,juice,crackers,cereal,yogurt,grapes,carrot",
  "Rewards":"tablet,bubbles,play dough,blocks,puzzle,ball,sticker,swing,book,cars,drawing,dance",
- "Students' things":"backpack,lunch box,coat,folder,water bottle,shoes,glasses,hat,gloves,pencil"};
+ "Students' things":"backpack,lunch box,coat,folder,water bottle,shoes,eyeglasses,hat,gloves,pencil"};
 $("#starter").onclick=async()=>{const btn=$("#starter");btn.disabled=true;const have=new Set(LIST.filter(x=>x.from==="ARASAAC").map(x=>x.name));const fs=TDAlbum.folders();let n=0,tot=0;
  for(const[folder,words]of Object.entries(STARTER)){if(!fs.includes(folder))fs.push(folder);for(const w of words.split(",")){tot++;if(have.has(w))continue;
   try{const r=await fetch("https://api.arasaac.org/v1/pictograms/en/bestsearch/"+encodeURIComponent(w));const j=r.ok?await r.json():[];const id=j[0]&&j[0]._id;if(!id)continue;
