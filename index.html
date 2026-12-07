@@ -399,7 +399,7 @@ function drawCard(c){
    el.innerHTML=`<div class="pins compact">${(pins.length?pins:items.slice(0,8)).map(t=>tileHTML(t)).join("")}</div>`;break}
   case"nownext":el.innerHTML=`<div class="nowbox" id="nowbox"></div>`;drawSched();break;
   case"daywheel":{el.innerHTML=card("",`<div class="ddhost" style="min-height:340px;display:flex;flex-direction:column"></div><div class="row" style="justify-content:flex-end;margin-top:6px"><a class="btn gh sm" href="hubs/day/index.html" target="_blank" rel="noopener">🧒 Student view ↗</a><a class="btn gh sm" href="hubs/screens/index.html#daywheel" target="_blank" rel="noopener">📺 Big screen ↗</a></div>`);
-   if(window.TDDay)TDDay.mount(el.querySelector(".ddhost"),{view:o.view||"day",onView:v=>{c.opt.view=v;saveHome()},onSave:()=>{const sv=store.get("cfg",{});CFG.dayPlan=sv.dayPlan;if(sv.schedule)CFG.schedule=sv.schedule;changed();HOME.filter(x=>x.type!=="daywheel").forEach(drawCard)}});break}
+   if(window.TDDay)TDDay.mount(el.querySelector(".ddhost"),{view:o.view||"day",onView:v=>{c.opt.view=v;saveHome()},onSave:()=>{const sv=store.get("cfg",{});CFG.dayPlan=sv.dayPlan;if(sv.dayLook)CFG.dayLook=sv.dayLook;if(sv.schedule)CFG.schedule=sv.schedule;changed();HOME.filter(x=>x.type!=="daywheel").forEach(drawCard)}});break}
   case"schedule":el.innerHTML=`<div class="card" id="schedCard" style="height:100%"></div>`;drawSchedCard();break;
   case"homenotes":{const done=STU.filter(x=>N[x.id+"|"+today]);
    el.innerHTML=card("",`<div class="row" style="margin:0;justify-content:space-between"><h3 style="margin:0">Home notes today</h3><a class="btn alt sm" href="#notes">Write notes →</a></div>

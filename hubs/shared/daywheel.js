@@ -20,7 +20,16 @@ const toHM=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padSt
 const nice=m=>{let h=Math.floor(m/60)%24;const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+String(m%60).padStart(2,"0")+" "+ap};
 const dur=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(h+" hr"+(r?" "+r+" min":"")):r+" min"};
 const pic=(p,cls)=>window.TDPics?TDPics.html(p||"⭐",cls||"tdpic"):(/^(https?:|data:)/.test(p||"")?`<img class="${cls||""}" src="${esc(p)}" alt="">`:`<span class="${cls||""}">${esc(p||"⭐")}</span>`);
-const PAL=["#5b8def","#f4a340","#46b07a","#e2607a","#9b6fd1","#3bb8c4","#e6c229","#7d8b99","#ef7d4f","#58a55c"];
+const PALS={
+ bright:["#5b8def","#f4a340","#46b07a","#e2607a","#9b6fd1","#3bb8c4","#e6c229","#7d8b99","#ef7d4f","#58a55c"],
+ soft:["#a9c4f5","#f9cf9a","#a6dcbf","#f2b0bf","#cdb6ea","#a3dde3","#f2e19a","#c3cad1","#f7bda5","#b2d8b4"],
+ rainbow:["#e53935","#fb8c00","#fdd835","#43a047","#1e88e5","#5e35b1","#d81b60"],
+ calm:["#6c8ebf","#7fb3a7","#a8b5c7","#8fa6c9","#9cc5b8","#b9c4d2"],
+ contrast:["#000000","#ffd400","#0050ef","#ffffff","#d50000","#00a651"]};
+let PAL=PALS.bright;
+/* How the Day wheel looks. Saved with your settings (td:cfg -> dayLook), so Screens and student devices match. */
+const LOOK_DEF={count:"all",ticks:"hour",nums:false,pics:true,names:false,hand:true,fade:true,center:"now",next:true,times:true,colors:"bright",ring:false};
+function look(){return Object.assign({},LOOK_DEF,cfg().dayLook||{})}
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
 
 function cfg(){return Object.assign({},window.TEACHER_DASH||{},get("cfg",{}))}
@@ -35,18 +44,60 @@ function laid(p){p=p||plan();const S=toMin(p.start)??480,E=Math.max(S+1,toMin(p.
  return{S,E,L,used:t-S,left:E-t}}
 function where(d,n){n=n??nowMin();const now=d.L.find(x=>n>=x.a&&n<x.b)||null;const next=d.L.find(x=>x.a>n)||null;return{n,now,next,before:n<d.S,after:n>=Math.min(d.E,d.L.length?d.L[d.L.length-1].b:d.E)}}
 
-/* ---------- day wheel: the whole day as a circle ---------- */
-function wheelDay(d){const W=where(d),span=d.E-d.S,R=94,ang=m=>((m-d.S)/span)*Math.PI*2-Math.PI/2;
+/* ---------- day wheel: the whole day, or a few activities at a time ---------- */
+function wheelDay(d0,K){K=K||look();PAL=PALS[K.colors]||PALS.bright;const W=where(d0);
+ /* which activities to show: all of them, or N starting with the one happening now */
+ let d=d0,shown=d0.L,winA=d0.S,winB=d0.E;
+ if(K.count!=="all"&&d0.L.length){const n=Math.max(1,+K.count||3);let i=d0.L.indexOf(W.now);if(i<0)i=W.next?d0.L.indexOf(W.next):(W.before?0:Math.max(0,d0.L.length-n));
+  i=Math.min(i,Math.max(0,d0.L.length-n));shown=d0.L.slice(i,i+n);winA=shown[0].a;winB=shown[shown.length-1].b;d={...d0,S:winA,E:winB,L:shown,left:0}}
+ const span=d.E-d.S,R=94,ang=m=>((m-d.S)/span)*Math.PI*2-Math.PI/2;
  const pt=(m,r)=>[100+r*Math.cos(ang(m)),100+r*Math.sin(ang(m))];
- const slice=(a,b,r)=>{if(b-a>=span-0.01)return `<circle cx="100" cy="100" r="${r}"`;const[x1,y1]=pt(a,r),[x2,y2]=pt(b,r);return `<path d="M100 100 L${x1.toFixed(2)} ${y1.toFixed(2)} A${r} ${r} 0 ${(b-a)/span>.5?1:0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z"`};
- let svg=d.L.map((x,k)=>`${slice(x.a,x.b,R)} fill="${PAL[k%PAL.length]}" class="${W.now===x?"on":W.n>=x.b?"past":""}" stroke="#fff" stroke-width="1.5"/>`).join("");
+ const inner=K.ring?R*.5:0;
+ const slice=(a,b,r)=>{if(b-a>=span-0.01)return K.ring?`<path d="M${100-r} 100 a${r} ${r} 0 1 0 ${2*r} 0 a${r} ${r} 0 1 0 ${-2*r} 0 M${100-inner} 100 a${inner} ${inner} 0 1 1 ${2*inner} 0 a${inner} ${inner} 0 1 1 ${-2*inner} 0" fill-rule="evenodd"`:`<circle cx="100" cy="100" r="${r}"`;
+  const[x1,y1]=pt(a,r),[x2,y2]=pt(b,r),big=(b-a)/span>.5?1:0;
+  if(!K.ring)return `<path d="M100 100 L${x1.toFixed(2)} ${y1.toFixed(2)} A${r} ${r} 0 ${big} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z"`;
+  const[x3,y3]=pt(b,inner),[x4,y4]=pt(a,inner);return `<path d="M${x1.toFixed(2)} ${y1.toFixed(2)} A${r} ${r} 0 ${big} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} L${x3.toFixed(2)} ${y3.toFixed(2)} A${inner} ${inner} 0 ${big} 0 ${x4.toFixed(2)} ${y4.toFixed(2)} Z"`};
+ const cls=x=>W.now===x?"on":(K.fade&&W.n>=x.b?"past":"");
+ let svg=d.L.map(x=>`${slice(x.a,x.b,R)} fill="${PAL[x.i%PAL.length]}" class="${cls(x)}" stroke="#fff" stroke-width="1.5"/>`).join("");
  if(d.left>0)svg+=`${slice(d.E-d.left,d.E,R)} fill="#e8e8ee" stroke="#fff" stroke-width="1.5"/>`;
- for(let h=Math.ceil(d.S/60)*60;h<d.E;h+=60){const[x1,y1]=pt(h,R),[x2,y2]=pt(h,R+5);svg+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#555" stroke-width="1.4"/>`}
- if(W.n>=d.S&&W.n<=d.E){const[x,y]=pt(W.n,R+4);svg+=`<line x1="100" y1="100" x2="${x}" y2="${y}" stroke="#222" stroke-width="3" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="4" fill="#222"/>`}
- const pics=d.L.map(x=>{const m=(x.a+x.b)/2,frac=(x.b-x.a)/span,r=frac<.05?R*.82:R*.68;const[px,py]=pt(m,r);const sz=Math.max(7,Math.min(17,frac*120));return `<span class="dw-p ${W.now===x?"on":W.n>=x.b?"past":""}" style="left:${((px+6)/212*100).toFixed(2)}%;top:${((py+6)/212*100).toFixed(2)}%;--s:${sz.toFixed(1)}">${pic(x.pic,"tdpic")}</span>`}).join("");
- const mid=W.now?`${pic(W.now.pic,"tdpic")}<b>${esc(W.now.what)}</b><small>until ${nice(W.now.b)}</small>`:W.before?`<b>Good morning!</b><small>School starts at ${nice(d.S)}</small>`:W.after?`<b>All done!</b><small>See you tomorrow</small>`:`<b>Free time</b>`;
- return `<div class="dw-wrap"><div class="dw"><svg viewBox="-6 -6 212 212" aria-hidden="true"><circle cx="100" cy="100" r="${R+2}" fill="#fff"/>${svg}<circle cx="100" cy="100" r="${R*.38}" fill="#fff" stroke="#ddd"/></svg><div class="dw-pics">${pics}</div><div class="dw-mid">${mid}</div></div>
- <div class="dw-key"><span>${nice(d.S)}</span>${W.next&&!W.after?`<span>Next: ${pic(W.next.pic,"tdpic")} ${esc(W.next.what)} at ${nice(W.next.a)}</span>`:""}<span>${nice(d.E)}</span></div></div>`}
+ /* clock ticks */
+ const step={none:0,hour:60,half:30,quarter:15,five:5}[K.ticks]||0;let nums="";
+ if(step){for(let m=Math.ceil(d.S/step)*step;m<=d.E;m+=step){if(m===d.E&&span>=1440)break;const hr=m%60===0,q=m%15===0;const len=hr?7:q?4.5:2.5;const[x1,y1]=pt(m,R),[x2,y2]=pt(m,R+len);svg+=`<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="#444" stroke-width="${hr?1.8:1}"/>`}}
+ if(K.nums){const st=span<=90?15:span<=240?30:60;for(let m=Math.ceil(d.S/st)*st;m<=d.E;m+=st){const[x,y]=pt(m,R+15);let h=Math.floor(m/60)%12||12;const lbl=m%60?h+":"+String(m%60).padStart(2,"0"):String(h);svg+=`<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-size="8.5" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="currentColor">${lbl}</text>`}}
+ if(K.hand&&W.n>=d.S&&W.n<=d.E){const[x,y]=pt(W.n,R+4);svg+=`<line x1="100" y1="100" x2="${x}" y2="${y}" stroke="#222" stroke-width="3" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="4" fill="#222"/>`}
+ const pics=(K.pics||K.names)?d.L.map(x=>{const m=(x.a+x.b)/2,frac=(x.b-x.a)/span,r=K.ring?R*.75:(frac<.05?R*.82:R*.66);const[px,py]=pt(m,r);const sz=Math.max(7,Math.min(K.count==="all"?17:24,frac*120));return `<span class="dw-p ${cls(x)}" style="left:${((px+6)/212*100).toFixed(2)}%;top:${((py+6)/212*100).toFixed(2)}%;--s:${sz.toFixed(1)}">${K.pics?pic(x.pic,"tdpic"):""}${K.names?`<em>${esc(x.what)}</em>`:""}</span>`}).join(""):"";
+ const left=W.now?Math.max(0,Math.ceil(W.now.b-W.n)):0;
+ const clock=()=>{const t=new Date();let h=t.getHours()%12||12;return `<b class="dw-clock">${h}:${String(t.getMinutes()).padStart(2,"0")}</b>`};
+ const mid=K.center==="none"?"":K.center==="clock"?clock()+(W.now?`<small>${esc(W.now.what)}</small>`:""):
+  K.center==="left"&&W.now?`${pic(W.now.pic,"tdpic")}<b>${left<=1?"< 1 min":dur(left)}</b><small>left</small>`:
+  W.now?`${pic(W.now.pic,"tdpic")}<b>${esc(W.now.what)}</b><small>until ${nice(W.now.b)}</small>`:W.before?`<b>Good morning!</b><small>School starts at ${nice(d0.S)}</small>`:W.after?`<b>All done!</b><small>See you tomorrow</small>`:`<b>Free time</b>`;
+ const hole=K.center==="none"?(K.ring?`<circle cx="100" cy="100" r="${inner}" fill="#fff"/>`:""):`<circle cx="100" cy="100" r="${K.ring?inner:R*.38}" fill="#fff" stroke="#ddd"/>`;
+ const key=[K.times?`<span>${nice(d.S)}</span>`:"",K.next&&W.next&&!W.after?`<span>Next: ${pic(W.next.pic,"tdpic")} ${esc(W.next.what)} at ${nice(W.next.a)}</span>`:"",K.times?`<span>${nice(d.E)}</span>`:""].join("");
+ return `<div class="dw-wrap"><div class="dw${K.ring?" ring":""}"><svg viewBox="-${K.nums?18:6} -${K.nums?18:6} ${K.nums?236:212} ${K.nums?236:212}" aria-hidden="true"><circle cx="100" cy="100" r="${R+2}" fill="#fff"/>${svg}${hole}</svg><div class="dw-pics" style="${K.nums?"inset:5.08%":""}">${pics}</div>${mid?`<div class="dw-mid">${mid}</div>`:""}</div>
+ ${key?`<div class="dw-key">${key}</div>`:""}</div>`}
+
+/* ---------- wheel look: choose how the Day wheel looks ---------- */
+function lookEdit(onSave){
+ const K=look();const box=document.createElement("div");box.className="dd-modal";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","Day wheel look");document.body.appendChild(box);
+ const close=()=>box.remove();
+ const sel=(k,label,opts)=>`<label>${label}<select data-k="${k}">${opts.map(([v,t])=>`<option value="${v}" ${String(K[k])===String(v)?"selected":""}>${t}</option>`).join("")}</select></label>`;
+ const chk=(k,label)=>`<label class="dd-chk"><input type="checkbox" data-k="${k}" ${K[k]?"checked":""}> ${label}</label>`;
+ box.innerHTML=`<div class="dd-box dd-look"><h2>🎡 Day wheel look</h2><p class="dd-hint">Changes show in the preview. Save to use them on Teacher Dash, Screens and student devices.</p>
+ <div class="dd-lk"><div class="dd-prev" id="ddPrev"></div><div class="dd-opts">
+ <div class="dd-row">${sel("count","Activities on the wheel",[["all","The whole day"],["1","1 at a time (now)"],["2","2 at a time"],["3","3 at a time"],["4","4 at a time"],["5","5 at a time"],["6","6 at a time"],["8","8 at a time"]])}
+ ${sel("ticks","Clock ticks",[["none","No ticks"],["hour","Every hour"],["half","Every 30 minutes"],["quarter","Every 15 minutes"],["five","Every 5 minutes (like a clock)"]])}</div>
+ <div class="dd-row">${sel("center","Middle of the wheel",[["now","What's happening now"],["left","Time left in this activity"],["clock","The time (clock)"],["none","Nothing"]])}
+ ${sel("colors","Colors",[["bright","Bright"],["soft","Soft"],["calm","Calm (low color)"],["rainbow","Rainbow"],["contrast","High contrast"]])}</div>
+ ${chk("pics","Pictures on the wheel")}${chk("names","Activity names on the wheel")}${chk("nums","Time numbers around the edge")}${chk("hand","Now hand (the line pointing to the time)")}${chk("fade","Fade activities that are done")}${chk("ring","Ring shape (hole in the middle)")}${chk("next","Show “Next: …” under the wheel")}${chk("times","Show start and end times")}
+ <div class="dd-row"><button type="button" class="dd-pri" id="ddLS">💾 Save</button><button type="button" id="ddLR">Put back the original look</button><button type="button" id="ddLX">Cancel</button></div></div></div></div>`;
+ const prev=()=>{const d=laid();box.querySelector("#ddPrev").innerHTML=d.L.length?wheelDay(d,K):`<div class="dl-empty"><b>No activities yet.</b></div>`};
+ box.querySelectorAll("[data-k]").forEach(i=>i.onchange=()=>{K[i.dataset.k]=i.type==="checkbox"?i.checked:i.value;prev()});
+ box.querySelector("#ddLR").onclick=()=>{Object.assign(K,LOOK_DEF);box.querySelectorAll("[data-k]").forEach(i=>{if(i.type==="checkbox")i.checked=!!K[i.dataset.k];else i.value=K[i.dataset.k]});prev()};
+ box.querySelector("#ddLX").onclick=close;
+ box.querySelector("#ddLS").onclick=()=>{const c=get("cfg",{});c.dayLook={...K};if(!set("cfg",c)){alert("This device is out of space.");return}close();if(onSave)onSave(c.dayLook)};
+ box.onclick=e=>{if(e.target===box)close()};box.onkeydown=e=>{if(e.key==="Escape")close()};
+ prev();
+}
 
 /* ---------- time-left wheel: how much time is left in this activity ---------- */
 function wheelLeft(d){const W=where(d);
@@ -54,7 +105,7 @@ function wheelLeft(d){const W=where(d);
  const x=W.now,tot=x.b-x.a,left=Math.max(0,x.b-W.n),f=left/tot,R=92;const a=f*Math.PI*2;
  const ex=100+R*Math.sin(a),ey=100-R*Math.cos(a);
  const wedge=f>=.999?`<circle cx="100" cy="100" r="${R}" fill="var(--dl,#e2453c)"/>`:f<=0?"":`<path d="M100 100 L100 ${100-R} A${R} ${R} 0 ${f>.5?1:0} 1 ${ex.toFixed(2)} ${ey.toFixed(2)} Z" fill="var(--dl,#e2453c)"/>`;
- let ticks="";for(let k=0;k<12;k++){const t=k/12*Math.PI*2;ticks+=`<line x1="${100+R*Math.sin(t)}" y1="${100-R*Math.cos(t)}" x2="${100+(R-7)*Math.sin(t)}" y2="${100-(R-7)*Math.cos(t)}" stroke="#444" stroke-width="${k%3?1:2.2}"/>`}
+ const K=look();let ticks="";if(K.ticks!=="none")for(let k=0;k<12;k++){const t=k/12*Math.PI*2;ticks+=`<line x1="${100+R*Math.sin(t)}" y1="${100-R*Math.cos(t)}" x2="${100+(R-7)*Math.sin(t)}" y2="${100-(R-7)*Math.cos(t)}" stroke="#444" stroke-width="${k%3?1:2.2}"/>`}
  const mins=Math.ceil(left);
  return `<div class="dw-wrap"><div class="dl-now">${pic(x.pic,"tdpic")}<b>${esc(x.what)}</b></div><div class="dw dl"><svg viewBox="-4 -4 208 208" aria-hidden="true"><circle cx="100" cy="100" r="${R+3}" fill="#fff" stroke="#333" stroke-width="2"/>${wedge}${ticks}<circle cx="100" cy="100" r="7" fill="#333"/></svg></div>
  <div class="dl-left"><b>${mins<=1?"Less than 1 minute":dur(mins)}</b> left · ends at ${nice(x.b)}</div>${W.next?`<div class="dw-key"><span>Next: ${pic(W.next.pic,"tdpic")} ${esc(W.next.what)}</span></div>`:""}</div>`}
@@ -66,10 +117,11 @@ function timeline(d){const W=where(d),span=d.E-d.S;
  return `<div class="tl-wrap"><div class="tl">${blocks}${pos!=null?`<i class="tl-now" style="left:${pos}%"><em>Now</em></i>`:""}</div><div class="dw-key"><span>${nice(d.S)}</span><span>${W.now?`Now: ${esc(W.now.what)} · ${dur(Math.ceil(W.now.b-W.n))} left`:W.before?"School starts at "+nice(d.S):"All done for today"}</span><span>${nice(d.E)}</span></div></div>`}
 
 const VIEWS={day:["🎡","Day wheel"],left:["⏳","Time left"],timeline:["📏","Timeline"]};
-function render(el,o){const d=laid();const v=VIEWS[o.view]?o.view:"day";
+function render(el,o){const d=laid();PAL=PALS[look().colors]||PALS.bright;const v=VIEWS[o.view]?o.view:"day";
  const body=!d.L.length?`<div class="dl-empty"><b>No activities yet.</b><small>${o.edit!==false?"Tap ✏️ Edit day to add your school day.":"Your teacher hasn't set up the day yet."}</small></div>`:v==="left"?wheelLeft(d):v==="timeline"?timeline(d):wheelDay(d);
- el.innerHTML=`<div class="tdday v-${v}">${o.bar!==false?`<div class="dd-bar ${o.barClass||""}">${(o.views||Object.keys(VIEWS)).map(k=>`<button type="button" data-ddv="${k}" aria-pressed="${k===v}">${VIEWS[k][0]} ${VIEWS[k][1]}</button>`).join("")}${o.edit!==false?`<button type="button" data-dded class="dd-ed">✏️ Edit day</button>`:""}</div>`:""}${body}</div>`;
+ el.innerHTML=`<div class="tdday v-${v}">${o.bar!==false?`<div class="dd-bar ${o.barClass||""}">${(o.views||Object.keys(VIEWS)).map(k=>`<button type="button" data-ddv="${k}" aria-pressed="${k===v}">${VIEWS[k][0]} ${VIEWS[k][1]}</button>`).join("")}${o.edit!==false?`${v==="day"?`<button type="button" data-ddlook class="dd-ed">🎨 Wheel look</button>`:""}<button type="button" data-dded class="${v==="day"?"":"dd-ed"}">✏️ Edit day</button>`:""}</div>`:""}${body}</div>`;
  el.querySelectorAll("[data-ddv]").forEach(b=>b.onclick=()=>{o.view=b.dataset.ddv;if(o.onView)o.onView(o.view);render(el,o)});
+ const lk=el.querySelector("[data-ddlook]");if(lk)lk.onclick=()=>lookEdit(()=>{render(el,o);if(o.onSave)o.onSave()});
  const ed=el.querySelector("[data-dded]");if(ed)ed.onclick=()=>edit(()=>{render(el,o);if(o.onSave)o.onSave()});
 }
 function mount(el,o){o=o||{};render(el,o);clearInterval(el._ddT);el._ddT=setInterval(()=>{if(!el.isConnected){clearInterval(el._ddT);return}if(!document.querySelector(".dd-modal"))render(el,o)},15000);return{redraw:()=>render(el,o)}}
@@ -143,7 +195,13 @@ const css=document.createElement("style");css.textContent=`
 .dd-sum{font-size:15px;margin:10px 0 4px}.dd-sum.over{color:#c0392b}
 .dd-bar2>div{display:flex;height:16px;border-radius:8px;overflow:hidden;border:2px solid #1d1626}
 .dd-chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:700;font-size:14px}
+.dw-p em{display:block;font-style:normal;font-weight:900;font-size:.42em;color:#1d1626;background:rgba(255,255,255,.82);border-radius:4px;padding:0 .2em;margin-top:.1em;white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.dw-clock{font-size:9cqw!important}
+.dd-look{width:min(900px,100%)}.dd-lk{display:grid;grid-template-columns:minmax(220px,1fr) 1.2fr;gap:16px;align-items:start}
+.dd-prev{border:2px dashed #c9c0d6;border-radius:14px;padding:8px;min-height:260px;display:flex;color:#1d1626}.dd-prev .dw{width:100%}
+.dd-box select{font:inherit;border:2px solid #1d1626;border-radius:8px;padding:5px 8px;min-height:38px;color:#1d1626;background:#fff}
+@media (max-width:640px){.dd-lk{grid-template-columns:1fr}}
 `;document.head.appendChild(css);
 
-window.TDDay={mount,edit,plan,laid,VIEWS};
+window.TDDay={mount,edit,lookEdit,look,plan,laid,VIEWS};
 })();
