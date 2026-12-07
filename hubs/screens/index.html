@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <script src="../../config.js"></script>
 <script src="../../pics.js"></script>
+<script src="../shared/daywheel.js"></script>
 <style>
 :root{--bg:#24453a;--panel:rgba(255,255,255,.94);--ink:#1f2a33;--soft:#e9eef0;--accent:#ffcf3f;--accent2:#ff6b4a;--mute:#5f6b75}
 body[data-bg=sky]{--bg:linear-gradient(160deg,#8fd3ff,#d9f2ff)}
@@ -45,6 +46,7 @@ button{cursor:pointer}
 .ptools select{border:2px solid var(--soft);background:var(--panel);border-radius:10px;padding:2px 6px;font-size:14px;min-height:34px}
 .ptitle{font:600 clamp(18px,2.2vw,30px) Fredoka,sans-serif;margin:0 0 10px;color:var(--mute);padding-right:150px}
 body.present .bar,body.present .ptools,body.present .edit-only{display:none!important}
+.panel .dd-bar{padding-right:210px}body.present .panel .dd-bar{padding-right:0}
 body.present .ptitle{padding-right:0}
 .exitp{display:none;position:fixed;right:10px;bottom:10px;z-index:20;background:rgba(0,0,0,.4);color:#fff;border:none;border-radius:10px;padding:6px 10px;font-size:13px;opacity:.25}
 .exitp:hover{opacity:1}
@@ -168,6 +170,7 @@ const nice=t=>{const m=toMin(t);if(m==null)return t||"";let h=Math.floor(m/60);c
 
 const WIDGETS={
  schedule:{n:"🗓️ Visual schedule"},nownext:{n:"➡️ Now and next"},timer:{n:"⏱️ Timer"},firstthen:{n:"1️⃣ First, then"},
+ daywheel:{n:"🎡 Day wheel"},timeleft:{n:"⏳ Time left wheel"},timeline:{n:"📏 Visual timeline"},
  voice:{n:"🔊 Voice level"},pick:{n:"🎯 Name picker"},choice:{n:"🖐️ Choice board"},clock:{n:"🕒 Clock"},text:{n:"💬 Message"}
 };
 const BGS=[["chalk","#24453a","Chalkboard"],["sky","#8fd3ff","Sky"],["sunrise","#ffb88c","Sunrise"],["lavender","#b9a6e0","Lavender"],["paper","#f4efe4","Paper"],["night","#14182b","Night"]];
@@ -181,6 +184,8 @@ function starter(){return [
  {id:"pick",name:"Name picker",layout:2,bg:"sunrise",panels:[P("pick"),P("text",{text:"Raise a quiet hand ✋"})]}
 ]}
 let SCREENS=store.get("screens",null);if(!Array.isArray(SCREENS)||!SCREENS.length)SCREENS=starter();
+/* links like screens/#daywheel open a ready-made screen for the new day tools */
+{const DS={daywheel:["Day wheel","paper"],timeleft:["Time left","night"],timeline:["Visual timeline","sky"]};const h=location.hash.slice(1);Object.entries(DS).forEach(([k,[n,bg]])=>{if(!SCREENS.some(s=>s.id===k)&&(h===k||!store.get("dayScreens",false)))SCREENS.push({id:k,name:n,layout:1,bg,panels:[P(k)]})});store.set("dayScreens",true);store.set("screens",SCREENS)}
 const save=()=>store.set("screens",SCREENS);
 let cur=(location.hash.slice(1)&&SCREENS.find(s=>s.id===location.hash.slice(1)))?location.hash.slice(1):store.get("screenCur",SCREENS[0].id);
 const scr=()=>SCREENS.find(s=>s.id===cur)||SCREENS[0];
@@ -205,6 +210,7 @@ const setOpt=(p,k,v)=>{p.opt[k]=v;save()};
 
 /* ---------- widgets ---------- */
 const R={
+ daywheel(p,el,o){dayPanel(p,el,o,"day")},timeleft(p,el,o){dayPanel(p,el,o,"left")},timeline(p,el,o){dayPanel(p,el,o,"timeline")},
  schedule(p,el,o){
   if(!SCHED.length){el.innerHTML=`<div class="empty">No schedule yet. On <a href="../../index.html">Teacher Dash</a>, click Edit on Today's schedule and add your day with pictures.</div>`;return}
   const n=hm(new Date());
@@ -282,6 +288,7 @@ const R={
   el.querySelector(".ms").oninput=e=>setOpt(p,"text",e.target.innerText);
  }
 };
+function dayPanel(p,el,o,v){if(!window.TDDay){el.innerHTML=`<div class="empty">The day wheel didn't load.</div>`;return}TDDay.mount(el,{view:o.view||v,barClass:"edit-only",onView:x=>setOpt(p,"view",x)})}
 function bindOpts(p,el){el.querySelectorAll("[data-o]").forEach(c=>c.onchange=()=>{setOpt(p,c.dataset.o,c.checked);render(p)})}
 function chime(){try{const c=new AudioContext();[0,.35,.7].forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=[660,880,990][i];o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.25,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.5);o.start(c.currentTime+t);o.stop(c.currentTime+t+.5)})}catch(e){}}
 

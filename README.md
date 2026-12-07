@@ -45,7 +45,9 @@ Tap the **🖼️** button in the bottom-left corner of any page, then tap any p
 | `hubs/brain-games` | Relaxed & Regulated games for kids and staff |
 | `hubs/resources` | A resource library that reads from your own Google Sheet |
 | `hubs/adapt` | Adapt: bring in any worksheet, PDF or typed questions and make leveled versions to print or use on screen |
-| `hubs/screens` | Screens: your class display (visual schedule, now and next, timers, First-Then, voice level, name picker) |
+| `hubs/screens` | Screens: your class display (visual schedule, now and next, timers, First-Then, voice level, name picker, day wheel, time-left wheel, visual timeline) |
+| `hubs/day` | My Day: the student view of the school day as a day wheel, a time-left wheel or a picture timeline |
+| `hubs/shared/daywheel.js` | The day wheel and timeline used by the Today card, Screens and My Day. Edit the day (start, end, activities with minutes) from any of them |
 
 **Resource library sheet:** make a Google Sheet with the columns `Name, Type, Topic, Description, Link`. Then File → Share → Publish to web → CSV → Publish, and paste the link into `resourceSheetCsv` in your settings file (or in `config.js`).
 

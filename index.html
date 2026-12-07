@@ -10,6 +10,7 @@
 <!-- Your settings. Edit config.js (not this file) to make the dash yours. -->
 <script src="config.js"></script>
 <script src="pics.js"></script>
+<script src="hubs/shared/daywheel.js"></script>
 <!-- made4u's activity bank and worksheet levels, used to match students to activities -->
 <script>var M4U={bank:[],presets:[],domains:{}};</script>
 <script src="hubs/made4u/data/profiles.js"></script>
@@ -359,6 +360,7 @@ function schedNow(){const n=hm(new Date());const S=CFG.schedule.map(x=>({...x,a:
 const CARDS={
  apps:{n:"Big buttons",e:"🚀",d:"Your pinned apps and links.",wide:true},
  nownext:{n:"Now and next",e:"➡️",d:"What's happening now and what's next, with pictures.",wide:true},
+ daywheel:{n:"Day wheel and timeline",e:"🎡",d:"Your school day as a wheel, a time-left wheel or a timeline. Enter the day and its activities.",wide:true},
  schedule:{n:"Today's schedule",e:"🗓️",d:"Your day with pictures. Edit it right on the card."},
  homenotes:{n:"Home notes",e:"✉️",d:"Who has a note today, and a shortcut to write them."},
  screens:{n:"Big screen",e:"📺",d:"Open a class screen: schedule, timer, First-Then and more."},
@@ -369,9 +371,11 @@ const CARDS={
  links:{n:"Link group",e:"🔗",d:"One of your School links groups as small buttons.",multi:true},
  students:{n:"My students",e:"👥",d:"Jump to a student's profile, Find or home note."}
 };
-const HOME_DEF=[{type:"apps",wide:true},{type:"nownext",wide:true},{type:"schedule"},{type:"screens"},{type:"homenotes"},{type:"todo"},{type:"sticky"}];
+const HOME_DEF=[{type:"apps",wide:true},{type:"nownext",wide:true},{type:"daywheel",wide:true},{type:"schedule"},{type:"screens"},{type:"homenotes"},{type:"todo"},{type:"sticky"}];
 function homeCards(){let H=store.get("home",null)||CFG.home||HOME_DEF;H=H.filter(c=>CARDS[c.type]).map(c=>({id:c.id||uid(),type:c.type,wide:c.wide??!!CARDS[c.type].wide,opt:c.opt||{}}));return H}
 let HOME=homeCards();
+/* add the new Day wheel card once, under Now and next */
+if(!store.get("dwAdded",false)){if(!HOME.some(c=>c.type==="daywheel")){const i=HOME.findIndex(c=>c.type==="nownext");HOME.splice(i<0?HOME.length:i+1,0,{id:uid(),type:"daywheel",wide:true,opt:{}});store.set("home",HOME)}store.set("dwAdded",true)}
 const saveHome=()=>{store.set("home",HOME);changed()};
 function todayView(){
  const d=new Date(),hr=d.getHours();const hi=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
@@ -389,13 +393,15 @@ function drawCard(c){
   case"apps":{const items=allItems();const pins=(CFG.pinned||[]).map(n=>items.find(i=>i.name===n)).filter(Boolean);
    el.innerHTML=`<div class="pins compact">${(pins.length?pins:items.slice(0,8)).map(t=>tileHTML(t)).join("")}</div>`;break}
   case"nownext":el.innerHTML=`<div class="nowbox" id="nowbox"></div>`;drawSched();break;
+  case"daywheel":{el.innerHTML=card("",`<div class="ddhost" style="min-height:340px;display:flex;flex-direction:column"></div><div class="row" style="justify-content:flex-end;margin-top:6px"><a class="btn gh sm" href="hubs/day/index.html" target="_blank" rel="noopener">🧒 Student view ↗</a><a class="btn gh sm" href="hubs/screens/index.html#daywheel" target="_blank" rel="noopener">📺 Big screen ↗</a></div>`);
+   if(window.TDDay)TDDay.mount(el.querySelector(".ddhost"),{view:o.view||"day",onView:v=>{c.opt.view=v;saveHome()},onSave:()=>{const sv=store.get("cfg",{});CFG.dayPlan=sv.dayPlan;if(sv.schedule)CFG.schedule=sv.schedule;changed();HOME.filter(x=>x.type!=="daywheel").forEach(drawCard)}});break}
   case"schedule":el.innerHTML=`<div class="card" id="schedCard" style="height:100%"></div>`;drawSchedCard();break;
   case"homenotes":{const done=STU.filter(x=>N[x.id+"|"+today]);
    el.innerHTML=card("",`<div class="row" style="margin:0;justify-content:space-between"><h3 style="margin:0">Home notes today</h3><a class="btn alt sm" href="#notes">Write notes →</a></div>
     ${STU.length?`<p class="note">${done.length} of ${STU.length} written.</p><div class="chips" style="margin-top:8px">${STU.map(x=>`<a class="chip" href="#notes" data-gostu="${x.id}" style="text-decoration:none;color:inherit" aria-pressed="${!!N[x.id+"|"+today]}">${N[x.id+"|"+today]?"✓ ":""}${esc(x.name)}</a>`).join("")}</div>`:`<p class="note">Add students on the Students tab to start writing home notes.</p>`}
     ${CFG.homeNotes?.appUrl?`<div class="row"><a class="btn gh sm" href="${esc(CFG.homeNotes.appUrl)}" target="_blank" rel="noopener">${esc(CFG.homeNotes.appName||"Staff home notes app")} ↗</a></div>`:""}`);break}
   case"screens":el.innerHTML=card("📺 Put it on the big screen",`<p class="note" style="margin-top:0">Opens Screens, the class display, in a new tab. Press Present for full screen.</p>
-    <div class="shots" style="margin-top:8px">${[["schedule","🗓️","Visual schedule"],["nownext","➡️","Now and next"],["timer","⏱️","Timer"],["firstthen","1️⃣","First, then"],["work","✏️","Work time"],["pick","🎯","Name picker"]].map(([k,e,n])=>`<a class="shot" href="hubs/screens/index.html#${k}" target="_blank" rel="noopener"><span>${e}</span>${n}</a>`).join("")}</div>`);break;
+    <div class="shots" style="margin-top:8px">${[["schedule","🗓️","Visual schedule"],["nownext","➡️","Now and next"],["daywheel","🎡","Day wheel"],["timeline","📏","Timeline"],["timer","⏱️","Timer"],["firstthen","1️⃣","First, then"],["work","✏️","Work time"],["pick","🎯","Name picker"]].map(([k,e,n])=>`<a class="shot" href="hubs/screens/index.html#${k}" target="_blank" rel="noopener"><span>${e}</span>${n}</a>`).join("")}</div>`);break;
   case"todo":el.innerHTML=card("To do",`<ul class="todo" id="todo"></ul><form class="row" id="todoF"><input type="text" id="todoIn" placeholder="Add a to-do" aria-label="New to-do" style="flex:1"><button class="btn alt">Add</button></form>`);
    drawTodo();$("#todoF").onsubmit=e=>{e.preventDefault();const v=$("#todoIn").value.trim();if(!v)return;const T=store.get("todo",[]);T.push({id:uid(),t:v,ok:false});store.set("todo",T);$("#todoIn").value="";drawTodo()};break;
   case"sticky":{const k=HOME.filter(x=>x.type==="sticky")[0]===c?"sticky":"sticky:"+c.id;

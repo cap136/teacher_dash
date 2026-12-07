@@ -80,6 +80,15 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
   ],
   "tools": [
     {
+      "name": "My Day",
+      "emoji": "🎡",
+      "url": "hubs/day/index.html",
+      "show": true,
+      "about": "For students: the school day as a wheel, a time-left wheel or a picture timeline. Open it on a student device or the board.",
+      "areas": ["A", "M", "N"],
+      "keywords": "day wheel visual timeline time left timer schedule student device routine transitions"
+    },
+    {
       "name": "Screens",
       "emoji": "📺",
       "url": "hubs/screens/index.html",
