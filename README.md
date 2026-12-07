@@ -35,6 +35,10 @@ Open `your-site/home/` (for example `https://yourname.github.io/teacher-dash/hom
 
 Tap the **🖼️** button in the bottom-left corner of any page, then tap any picture or icon (they get dashed outlines) and pick a new one: a picture symbol, emoji, your own photo or a link. It changes on every page that uses that picture: your schedules, Screens, My Home, made4u, PATHS Extended, Brain Games and the rest. **My picture swaps** lists every change so you can undo it. Swaps publish to every device in `settings/YOUR-GITHUB-NAME-pictures.js` when GitHub is connected (or download that file and upload it to the `settings` folder).
 
+## Visuals Album in Google Drive (optional)
+
+The Visuals Album (My tools → 📁 Visuals Album) keeps pictures in your browser. To see the same album on every device and in your own Apps Script apps, open the album and tap **☁️ Keep in Google Drive → Set it up**. You paste one script (`hubs/shared/album-cloud.gs`) into a new Google Sheet, run `setup`, deploy it as a web app, then paste its link and your album key. Pictures go into a private folder in your own Drive; the key stays on your devices and is never put on GitHub. To add another device, open the connect link shown in the album's ☁️ Settings on it once.
+
 ## The hubs folder
 
 | Folder | What it is |
