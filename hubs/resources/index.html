@@ -229,6 +229,11 @@
 
 <main>
   <div class="container">
+    <section id="mine" style="display:none;margin:0 0 1.5rem">
+      <h2 style="font-size:1.1rem;margin-bottom:.25rem">✂️ My adapted work <small style="font-weight:500;color:#777">on this device</small></h2>
+      <p style="color:#777;font-size:.85rem;margin-bottom:.6rem">Worksheets you saved or sent from Adapt. Sent ones also live in your Google sheets above once they're published.</p>
+      <div class="grid" id="mineGrid"></div>
+    </section>
     <div class="meta" id="count"></div>
     <div id="error"></div>
     <div class="grid" id="grid">
@@ -238,6 +243,15 @@
 </main>
 
 <script>
+/* My adapted work: read from Adapt Studio on this device */
+(function(){try{var S=JSON.parse(localStorage.getItem('td:adaptStudio')||'{}');var lib=(S.library||[]).filter(function(d){return d.type==='adapt'});var sent=S.sent||[];
+ if(!lib.length&&!sent.length)return;
+ var e=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+ var pdfFor=function(t){var x=sent.find(function(s){return s.title===t&&s.pdf});return x?x.pdf:''};
+ var cards=lib.map(function(d){var p=pdfFor(d.title);return '<div class="card"><div style="font-weight:600;margin-bottom:.3rem">✂️ '+e(d.title||'Untitled')+'</div><div style="color:#777;font-size:.8rem;margin-bottom:.5rem">'+(d.updated?new Date(d.updated).toLocaleDateString():'')+(d.domain?' · ABLLS-R '+e(d.domain):'')+(d.theme&&d.theme.id?' · 🎨 themed':'')+'</div>'+
+  '<div style="display:flex;gap:.5rem;flex-wrap:wrap"><a href="../adapt/index.html#open='+encodeURIComponent(d.id)+'">Open in Adapt</a>'+(p?' · <a href="'+e(p)+'" target="_blank" rel="noopener">PDF in Drive</a>':'')+'</div></div>'});
+ sent.filter(function(s){return s.pdf&&!lib.some(function(d){return d.title===s.title})}).forEach(function(s){cards.push('<div class="card"><div style="font-weight:600;margin-bottom:.3rem">📄 '+e(s.title)+'</div><div style="color:#777;font-size:.8rem;margin-bottom:.5rem">Sent '+new Date(s.at).toLocaleDateString()+'</div><a href="'+e(s.pdf)+'" target="_blank" rel="noopener">PDF in Drive</a></div>')});
+ document.getElementById('mineGrid').innerHTML=cards.join('');document.getElementById('mine').style.display='';}catch(err){}})();
 var CSV_URL = (window.TEACHER_DASH && TEACHER_DASH.resourceSheetCsv !== undefined) ? TEACHER_DASH.resourceSheetCsv : "";
 var LIB_TITLE = (window.TEACHER_DASH && TEACHER_DASH.resourceLibraryName) || "";
 if (LIB_TITLE) { document.getElementById('libTitle').textContent = LIB_TITLE; document.title = LIB_TITLE; }
