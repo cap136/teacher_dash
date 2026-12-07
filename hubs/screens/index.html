@@ -10,6 +10,7 @@
 <script src="../../config.js"></script>
 <script src="../../pics.js"></script>
 <script src="../shared/daywheel.js"></script>
+<script src="../shared/timers.js"></script>
 <style>
 :root{--bg:#24453a;--panel:rgba(255,255,255,.94);--ink:#1f2a33;--soft:#e9eef0;--accent:#ffcf3f;--accent2:#ff6b4a;--mute:#5f6b75}
 body[data-bg=sky]{--bg:linear-gradient(160deg,#8fd3ff,#d9f2ff)}
@@ -170,7 +171,7 @@ const nice=t=>{const m=toMin(t);if(m==null)return t||"";let h=Math.floor(m/60);c
 
 const WIDGETS={
  schedule:{n:"🗓️ Visual schedule"},nownext:{n:"➡️ Now and next"},timer:{n:"⏱️ Timer"},firstthen:{n:"1️⃣ First, then"},
- daywheel:{n:"🎡 Day wheel"},timeleft:{n:"⏳ Time left wheel"},timeline:{n:"📏 Visual timeline"},
+ tstudio:{n:"⏱️ Timer Studio timer"},daywheel:{n:"🎡 Day wheel"},timeleft:{n:"⏳ Time left wheel"},timeline:{n:"📏 Visual timeline"},
  voice:{n:"🔊 Voice level"},pick:{n:"🎯 Name picker"},choice:{n:"🖐️ Choice board"},clock:{n:"🕒 Clock"},text:{n:"💬 Message"}
 };
 const BGS=[["chalk","#24453a","Chalkboard"],["sky","#8fd3ff","Sky"],["sunrise","#ffb88c","Sunrise"],["lavender","#b9a6e0","Lavender"],["paper","#f4efe4","Paper"],["night","#14182b","Night"]];
@@ -179,6 +180,7 @@ function starter(){return [
  {id:"schedule",name:"Visual schedule",layout:1,bg:"chalk",panels:[P("schedule")]},
  {id:"nownext",name:"Now and next",layout:1,bg:"sky",panels:[P("nownext")]},
  {id:"timer",name:"Timer",layout:1,bg:"night",panels:[P("timer",{min:5})]},
+ {id:"tstudio",name:"Visual timer",layout:1,bg:"paper",panels:[P("tstudio")]},
  {id:"firstthen",name:"First, then",layout:1,bg:"lavender",panels:[P("firstthen")]},
  {id:"work",name:"Work time",layout:3,bg:"chalk",panels:[P("nownext"),P("timer",{min:10}),P("voice",{lv:1})]},
  {id:"pick",name:"Name picker",layout:2,bg:"sunrise",panels:[P("pick"),P("text",{text:"Raise a quiet hand ✋"})]}
@@ -210,6 +212,11 @@ const setOpt=(p,k,v)=>{p.opt[k]=v;save()};
 
 /* ---------- widgets ---------- */
 const R={
+ tstudio(p,el,o){if(!window.TDTimer){el.innerHTML=`<div class="empty">The timers didn't load.</div>`;return}
+  const TL=TDTimer.presets();if(!TL.some(x=>x.id===o.timer))o.timer=(TL[0]||{}).id;const tp=TL.find(x=>x.id===o.timer);
+  el.innerHTML=`<div class="row edit-only" style="justify-content:flex-start;margin:0 150px 6px 0;font-size:14px"><select data-tsel aria-label="Which timer" style="border:2px solid var(--soft);border-radius:10px;padding:2px 6px;min-height:34px;background:var(--panel)">${TL.map(x=>`<option value="${esc(x.id)}" ${x.id===o.timer?"selected":""}>${esc((x.emoji||"⏱️")+" "+x.name)}</option>`).join("")}</select><a href="../timers/index.html?id=${encodeURIComponent(o.timer||"")}" target="_blank" rel="noopener" style="color:inherit">✏️ Edit in Timer Studio</a></div><div class="tthost" style="flex:1;min-height:0;display:flex"></div>`;
+  el.querySelector("[data-tsel]").onchange=e=>{setOpt(p,"timer",e.target.value);render(p)};
+  if(tp)TDTimer.mount(el.querySelector(".tthost"),tp)},
  daywheel(p,el,o){dayPanel(p,el,o,"day")},timeleft(p,el,o){dayPanel(p,el,o,"left")},timeline(p,el,o){dayPanel(p,el,o,"timeline")},
  schedule(p,el,o){
   if(!SCHED.length){el.innerHTML=`<div class="empty">No schedule yet. On <a href="../../index.html">Teacher Dash</a>, click Edit on Today's schedule and add your day with pictures.</div>`;return}

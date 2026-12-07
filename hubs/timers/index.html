@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../../swap.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timer Studio · Teacher Dash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<script src="../../config.js"></script>
+<script src="../../pics.js"></script>
+<script src="../shared/daywheel.js"></script>
+<script src="../shared/timers.js"></script>
+<style>
+/* Timer Studio: build visual timers once, use them everywhere.
+   ?run=ID opens one timer full screen (add &lock=1 to hide the Studio link). */
+:root{--ink:#1d1626;--soft:#efe6f8;--accent:#5b3c88;--yel:#ffcf3f;--mute:#5d5269;--line:#d8cfe6}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:linear-gradient(160deg,#efe6f8,#fdf6e3);color:var(--ink);font:700 16px/1.35 Nunito,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:4px solid #ff6b4a;outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}
+header h1{font:600 28px Fredoka,Nunito,sans-serif;margin:0}
+header .sp{flex:1}
+.btn{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:6px 12px;min-height:42px;font-weight:900;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}.btn.yel{background:var(--yel)}.btn.sm{min-height:34px;padding:3px 9px;font-size:14px}.btn.gh{border-color:var(--line)}
+main{display:grid;grid-template-columns:260px minmax(0,1fr) minmax(0,1.1fr);gap:14px;padding:0 16px 16px;align-items:start}
+@media(max-width:1100px){main{grid-template-columns:230px minmax(0,1fr)}.pv{grid-column:1/-1;order:-1}}
+@media(max-width:720px){main{grid-template-columns:1fr}}
+.box{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:14px}
+.box h2{font:600 20px Fredoka,Nunito,sans-serif;margin:0 0 8px}.box h3{font-size:15px;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.list{display:flex;flex-direction:column;gap:6px}
+.li{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:6px 8px;background:#fff;text-align:left;width:100%}
+.li[aria-current=true]{border-color:var(--ink);background:#fff4c2}
+.li .e{font-size:24px;width:32px;text-align:center}.li small{display:block;color:var(--mute);font-size:12px;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.f{display:flex;flex-direction:column;gap:3px;font-weight:900;font-size:14px}
+input[type=text],input[type=number],select{border:2px solid var(--ink);border-radius:10px;padding:6px 9px;min-height:40px;background:#fff}
+.seg{display:flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden;flex-wrap:wrap}.seg button{flex:1;border:none;background:#fff;padding:8px 10px;font-weight:900;min-width:110px}.seg button[aria-pressed=true]{background:var(--yel)}
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.sty{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:900;text-align:center}
+.sty span{font-size:26px}.sty[aria-pressed=true]{border-color:var(--ink);background:#fff4c2}
+.fam{font-size:12px;color:var(--mute);margin:8px 0 4px;font-weight:900}
+.chk{display:flex;gap:8px;align-items:center;font-weight:800;font-size:14px;margin:4px 0}.chk input{width:20px;height:20px}
+.sw{display:flex;gap:5px;flex-wrap:wrap}.sw button{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.stp{display:flex;gap:6px;align-items:center;margin:5px 0;flex-wrap:wrap}.stp input[type=text]{flex:1;min-width:120px}.stp input[type=number]{width:80px}
+.picb{width:46px;height:42px;border:2px solid var(--ink);border-radius:10px;background:#fff;display:grid;place-items:center;font-size:24px;padding:0}.picb .tdpic,.picb img{width:32px;height:32px;object-fit:contain}
+.pv{position:sticky;top:10px}
+.stage{height:min(62vh,560px);border:2px dashed var(--line);border-radius:16px;padding:10px;display:flex}
+.stage>.tt{flex:1}
+.note{color:var(--mute);font-size:13px;margin:4px 0}
+.pub{font-size:13px;margin-top:8px;color:var(--mute)}
+/* run mode */
+body.run{background:var(--runbg,#fdf6e3);height:100vh;overflow:hidden;display:flex;flex-direction:column}
+body.run header,body.run main{display:none}
+#runBox{display:none}body.run #runBox{display:flex;flex-direction:column;flex:1;min-height:0;padding:14px}
+#runBox .rt{flex:1;min-height:0;display:flex}#runBox .rt>.tt{flex:1}
+#runBar{display:flex;gap:8px;justify-content:space-between;align-items:center}
+#runBar .btn{opacity:.6}#runBar .btn:hover{opacity:1}body.lock #runBar .ed{display:none}
+body[data-rb=dark]{--runbg:#14182b;color:#f1f4ff}body[data-rb=sky]{--runbg:linear-gradient(160deg,#8fd3ff,#d9f2ff)}body[data-rb=lavender]{--runbg:linear-gradient(160deg,#b9a6e0,#efe6f8)}body[data-rb=chalk]{--runbg:#24453a;color:#fff}body[data-rb=white]{--runbg:#fff}
+</style>
+</head>
+<body>
+<header>
+ <a class="btn gh sm" href="../../index.html">← Teacher Dash</a>
+ <h1>⏱️ Timer Studio</h1>
+ <span class="note">Build a visual timer once, then use it on Today, Screens, My Home and student devices.</span>
+ <span class="sp"></span>
+</header>
+<main>
+ <section class="box"><h2>My timers</h2><div class="list" id="list"></div>
+  <div class="row" style="margin-top:10px"><button class="btn pri" id="new">＋ New timer</button></div>
+  <div class="pub" id="pub"></div>
+ </section>
+ <section class="box" id="ed"></section>
+ <section class="box pv"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Preview</h2><span class="note">Manual timers and routines: tap Start to try them.</span></div>
+  <div class="stage" id="stage"></div>
+  <div class="row" style="margin-top:10px"><a class="btn yel" id="run" target="_blank" rel="noopener">⛶ Run full screen</a><button class="btn" id="copy">🔗 Copy student link</button><span class="note" id="copied"></span></div>
+ </section>
+</main>
+<div id="runBox"><div id="runBar"><a class="btn sm ed" href="./">⏱️ Timer Studio</a><span id="runName" style="font:600 22px Fredoka,Nunito,sans-serif"></span><button class="btn sm" id="fs">⛶</button></div><div class="rt" id="runT"></div></div>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pic=p=>window.TDPics?TDPics.html(p||"⭐","tdpic"):esc(p||"⭐");
+const T=window.TDTimer;
+const q=new URLSearchParams(location.search);
+
+/* ---------- run mode: one timer full screen ---------- */
+if(q.get("run")){
+ document.body.classList.add("run");if(q.get("lock"))document.body.classList.add("lock");
+ const P=T.find(q.get("run"));$("#runName").textContent=P?P.emoji+" "+P.name:"";document.title=(P?P.name:"Timer")+" · Timer";
+ document.body.dataset.rb=q.get("bg")||(P&&P.runBg)||"";
+ T.mount($("#runT"),P||q.get("run"));
+ $("#fs").onclick=()=>{document.fullscreenElement?document.exitFullscreen().catch(()=>{}):document.documentElement.requestFullscreen?.().catch(()=>{})};
+ return;
+}
+
+/* ---------- studio ---------- */
+let L=T.presets();let cur=(q.get("id")&&L.find(p=>p.id===q.get("id")))?q.get("id"):(L[0]&&L[0].id);
+const P=()=>L.find(p=>p.id===cur);
+let live=null;
+const save=()=>{T.savePresets(L);pubNote()};
+const SRC={day:["🕒","By the clock","Follows your school day (the Day wheel plan)."],manual:["⏱️","Quick timer","Pick minutes, then Start, Pause, +1 min."],routine:["🪜","Routine","A few steps, each with its own minutes."]};
+
+function drawList(){
+ $("#list").innerHTML=L.map(p=>`<button class="li" data-id="${p.id}" aria-current="${p.id===cur}"><span class="e">${esc(p.emoji||"⏱️")}</span><span><b>${esc(p.name||"Untitled")}</b><small>${SRC[p.source][1]} · ${esc((T.STYLES[p.style]||{}).n||"")}</small></span></button>`).join("")||`<p class="note">No timers yet.</p>`;
+ document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{cur=b.dataset.id;drawAll()});
+}
+function opt(k){const p=P();return Object.assign({},T.OPT_DEF,p.opts||{})[k]}
+function setOpt(k,v,redraw){const p=P();p.opts=p.opts||{};p.opts[k]=v;save();refresh(redraw)}
+function refresh(full){drawList();if(full)drawEd();if(live)live.set(P());updLinks()}
+
+function drawEd(){
+ const p=P();if(!p){$("#ed").innerHTML=`<p class="note">Make a timer with ＋ New timer.</p>`;return}
+ const O=Object.assign({},T.OPT_DEF,p.opts||{});const uses=T.USES[p.style]||[];
+ const fams={};Object.entries(T.STYLES).forEach(([k,s])=>{(fams[s.fam]=fams[s.fam]||[]).push([k,s])});
+ const chk=(k,l)=>`<label class="chk"><input type="checkbox" data-ck="${k}" ${O[k]?"checked":""}> ${l}</label>`;
+ const sw=(k)=>`<div class="sw">${T.COLORS.map(c=>`<button data-sw="${k}" data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${O[k]===c}"></button>`).join("")}<input type="color" data-swc="${k}" value="${esc(O[k])}" aria-label="Own color" style="width:34px;height:30px;border:none;background:none"></div>`;
+ const sel=(k,l,opts)=>`<label class="f">${l}<select data-sel="${k}">${opts.map(([v,t])=>`<option value="${v}" ${String(O[k])===String(v)?"selected":""}>${t}</option>`).join("")}</select></label>`;
+ let src="";
+ if(p.source==="day")src=`<p class="note">Uses your school day from the Day wheel (✏️ Edit day on the Today tab). It moves by itself with the clock.</p>`;
+ if(p.source==="manual")src=`<div class="row"><button class="picb" data-pk="main">${pic(p.pic||"⏱️")}</button><label class="f" style="flex:1">What it's for<input type="text" data-f="label" value="${esc(p.label||"")}" placeholder="Work time"></label><label class="f">Minutes<input type="number" min="0.25" step="0.25" max="600" data-f="min" value="${esc(p.min||5)}" style="width:90px"></label></div>
+  <div class="row" style="margin-top:6px"><button class="picb" data-pk="then">${p.then&&p.then.pic?pic(p.then.pic):"➕"}</button><label class="f" style="flex:1">Then… (optional, like a break)<input type="text" data-f="then" value="${esc((p.then||{}).what||"")}" placeholder="Break"></label></div>
+  <div class="row" style="margin-top:6px">${[1,2,3,5,10,15,20,30].map(m=>`<button class="btn sm gh" data-qm="${m}">${m} min</button>`).join("")}</div>`;
+ if(p.source==="routine")src=`<div id="steps">${(p.steps||[]).map((s,i)=>`<div class="stp" data-i="${i}"><button class="picb" data-pk="s${i}">${pic(s.pic||"⭐")}</button><input type="text" data-sf="what" value="${esc(s.what||"")}" placeholder="Step"><label class="row" style="gap:4px;font-weight:800"><input type="number" min="0.25" step="0.25" max="240" data-sf="min" value="${esc(s.min)}"> min</label><button class="btn sm gh" data-sa="up">↑</button><button class="btn sm gh" data-sa="dn">↓</button><button class="btn sm gh" data-sa="del">✕</button></div>`).join("")}</div>
+  <div class="row"><button class="btn sm" id="addStep">＋ Add step</button><span class="note">Total: ${Math.round((p.steps||[]).reduce((a,s)=>a+(+s.min||0),0)*10)/10} min</span></div>
+  ${chk("autoNext","Move to the next step by itself when time is up (off = wait for Next step)")}`;
+ $("#ed").innerHTML=`<div class="row"><button class="picb" id="emo" title="Timer icon">${esc(p.emoji||"⏱️")}</button><label class="f" style="flex:1">Name<input type="text" id="nm" value="${esc(p.name||"")}"></label></div>
+ <h3>What it times</h3><div class="seg">${Object.entries(SRC).map(([k,[e,n]])=>`<button data-src="${k}" aria-pressed="${p.source===k}">${e} ${n}</button>`).join("")}</div><p class="note">${SRC[p.source][2]}</p>${src}
+ <h3>How it looks</h3>${Object.entries(fams).map(([f,arr])=>`<div class="fam">${f}</div><div class="styles">${arr.map(([k,s])=>`<button class="sty" data-sty="${k}" aria-pressed="${p.style===k}" title="${esc(s.d)}"><span>${s.e}</span>${esc(s.n)}</button>`).join("")}</div>`).join("")}
+ <p class="note">${esc((T.STYLES[p.style]||{}).d||"")}</p>
+ <h3>Options for this look</h3>
+ ${uses.includes("face")?sel("face","Wedge size",[["fit","Whole circle = this activity"],["60","60-minute face (like a Time Timer)"]]):""}
+ ${uses.includes("ticks")?sel("ticks","Ticks",[["auto","Show ticks"],["none","No ticks"]]):""}
+ ${uses.includes("count")?sel("count","How many activities/steps to show",[["all","All of them"],["1","1 (now)"],["2","2"],["3","3"],["4","4"],["5","5"],["6","6"]]):""}
+ ${uses.includes("dir")?sel("dir","Direction",[["empty","Empties as time goes"],["fill","Fills up as time goes"]]):""}
+ ${uses.includes("cells")?`<label class="f">Battery bars<input type="number" min="2" max="10" data-num="cells" value="${O.cells}" style="width:80px"></label>`:""}
+ ${uses.includes("tokens")?`<div class="row"><label class="f">How many tokens<input type="number" min="1" max="20" data-num="tokens" value="${O.tokens}" style="width:80px"></label><label class="f">Token<button class="picb" data-pk="token">${pic(O.token)}</button></label></div>${chk("perStep","One token per finished step (routines)")}`:""}
+ ${uses.includes("nums")?chk("nums","Numbers on the face"):""}${uses.includes("pics")?chk("pics","Pictures"):""}${uses.includes("names")?chk("names","Names"):""}${uses.includes("hand")?chk("hand","Now hand"):""}${uses.includes("fade")?chk("fade","Fade what's done"):""}
+ ${uses.includes("color")?`<label class="f">Color</label>${sw("color")}`:""}
+ <h3>Around the timer</h3>
+ ${chk("label","Show what it's for (picture and words) on top")}${chk("digits","Show minutes:seconds left")}${chk("next","Show what's next")}
+ <label class="f" style="margin-top:6px">Warning color when this many minutes are left (0 = off)<input type="number" min="0" max="60" step="0.5" data-num="warn" value="${O.warn}" style="width:90px"></label>${sw("warnColor")}
+ ${chk("chime","Chime when time is up")}${chk("speak","Say the next step out loud")}
+ ${p.source!=="day"?chk("controls","Show Start / Pause buttons"):""}
+ <div class="row" style="margin-top:6px">${sel("bg","Background",[["none","None (fits the page)"],["white","White"],["soft","Soft purple"],["dark","Dark"]])}<label class="f">Size<input type="range" min="0.7" max="1.8" step="0.1" data-num="size" value="${O.size}"></label></div>
+ <div class="row" style="margin-top:6px">${sel("runBg","Full-screen background",[["","Cream"],["white","White"],["sky","Sky"],["lavender","Lavender"],["chalk","Chalkboard"],["dark","Night"]])}</div>
+ <div class="row" style="margin-top:14px"><button class="btn" id="dup">⧉ Duplicate</button><button class="btn" id="del">🗑 Delete</button></div>`;
+ /* runBg lives on the preset itself */
+ const rb=$('[data-sel="runBg"]');if(rb){rb.value=p.runBg||"";rb.onchange=()=>{p.runBg=rb.value;save();updLinks()}}
+ bindEd();
+}
+function bindEd(){const p=P();const ed=$("#ed");
+ $("#nm").oninput=e=>{p.name=e.target.value;save();drawList()};
+ $("#emo").onclick=()=>pick("Timer icon",p.emoji,v=>{p.emoji=v&&!/^(https?:|data:)/.test(v)?v:(p.emoji||"⏱️");save();refresh(true)},true);
+ ed.querySelectorAll("[data-src]").forEach(b=>b.onclick=()=>{p.source=b.dataset.src;if(p.source==="routine"&&!(p.steps||[]).length)p.steps=[{what:"Step 1",pic:"1️⃣",min:2},{what:"Step 2",pic:"2️⃣",min:2}];if(p.source==="manual"&&!p.min)p.min=5;save();refresh(true)});
+ ed.querySelectorAll("[data-sty]").forEach(b=>b.onclick=()=>{p.style=b.dataset.sty;save();refresh(true)});
+ ed.querySelectorAll("[data-ck]").forEach(c=>c.onchange=()=>setOpt(c.dataset.ck,c.checked,false));
+ ed.querySelectorAll("[data-sel]").forEach(s=>{if(s.dataset.sel!=="runBg")s.onchange=()=>setOpt(s.dataset.sel,s.value,false)});
+ ed.querySelectorAll("[data-num]").forEach(n=>n.onchange=()=>setOpt(n.dataset.num,+n.value,false));
+ ed.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>setOpt(b.dataset.sw,b.dataset.c,true));
+ ed.querySelectorAll("[data-swc]").forEach(i=>i.onchange=()=>setOpt(i.dataset.swc,i.value,true));
+ ed.querySelectorAll("[data-f]").forEach(i=>i.onchange=()=>{const k=i.dataset.f;if(k==="min")p.min=Math.max(.25,+i.value||5);else if(k==="then"){p.then=Object.assign({},p.then||{},{what:i.value.trim()})}else p[k]=i.value;save();refresh(false)});
+ ed.querySelectorAll("[data-qm]").forEach(b=>b.onclick=()=>{p.min=+b.dataset.qm;save();refresh(true)});
+ ed.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const k=b.dataset.pk;
+  if(k==="main")pick(p.label||"timer",p.pic,v=>{p.pic=v;save();refresh(true)});
+  else if(k==="then")pick((p.then||{}).what||"break",(p.then||{}).pic,v=>{p.then=Object.assign({},p.then||{},{pic:v});save();refresh(true)});
+  else if(k==="token")pick("star",opt("token"),v=>setOpt("token",v||"⭐",true));
+  else{const i=+k.slice(1);pick(p.steps[i].what,p.steps[i].pic,v=>{p.steps[i].pic=v;save();refresh(true)})}});
+ const st=$("#steps");if(st){st.oninput=e=>{const r=e.target.closest("[data-i]");if(!r||!e.target.dataset.sf)return;const s=p.steps[+r.dataset.i];if(e.target.dataset.sf==="min")s.min=Math.max(.25,+e.target.value||1);else s.what=e.target.value;save();refresh(false)};
+  st.onclick=e=>{const b=e.target.closest("[data-sa]");if(!b)return;const i=+b.closest("[data-i]").dataset.i,A=p.steps,a=b.dataset.sa;if(a==="del")A.splice(i,1);if(a==="up"&&i>0)[A[i-1],A[i]]=[A[i],A[i-1]];if(a==="dn"&&i<A.length-1)[A[i+1],A[i]]=[A[i],A[i+1]];save();refresh(true)}}
+ const as=$("#addStep");if(as)as.onclick=()=>{p.steps=p.steps||[];p.steps.push({what:"",pic:"",min:2});save();refresh(true);const I=document.querySelectorAll('[data-sf="what"]');I[I.length-1]?.focus()};
+ $("#dup").onclick=()=>{const c=JSON.parse(JSON.stringify(p));c.id=T.uid();c.name=(p.name||"Timer")+" (copy)";L.splice(L.indexOf(p)+1,0,c);cur=c.id;save();drawAll()};
+ $("#del").onclick=()=>{if(!confirm(`Delete the "${p.name}" timer? Screens and cards that use it will ask you to pick another.`))return;L=L.filter(x=>x!==p);cur=L[0]&&L[0].id;save();drawAll()};
+}
+function pick(q,curv,done,emojiOnly){if(window.TDPics&&TDPics.open)TDPics.open({query:q||"",title:"Pick a picture",allowNone:!emojiOnly,onPick:v=>done(v||"")});else{const v=prompt("Type or paste an emoji or picture link:",curv||"");if(v!==null)done(v.trim())}}
+function updLinks(){const p=P();if(!p)return;const u=new URL(location.href.split("?")[0]);u.searchParams.set("run",p.id);$("#run").href=u.toString();
+ const s=new URL(location.href.split("?")[0]);s.searchParams.set("run",p.id);s.searchParams.set("lock","1");$("#copy").dataset.url=s.toString()}
+$("#copy").onclick=()=>{const u=$("#copy").dataset.url;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#copied").textContent="✓ Copied. Students only see the timer."}).catch(()=>prompt("Copy this link:",u))};
+$("#new").onclick=()=>{const p={id:T.uid(),name:"New timer",emoji:"⏱️",source:"manual",min:5,label:"",pic:"⏱️",style:"wedge",opts:{}};L.push(p);cur=p.id;save();drawAll();$("#nm").select()};
+function pubNote(s){const g=T.gh();const el=$("#pub");
+ if(s==="busy")el.textContent="⏳ Publishing to every device…";
+ else if(s==="ok")el.textContent="✅ Published. Every device gets your timers in a minute or two.";
+ else if(s==="err")el.innerHTML="⚠️ Couldn't publish. Check GitHub in Teacher Dash → Settings. Your timers are saved on this device.";
+ else el.innerHTML=g.on?"Saved. Publishing to every device by itself.":`Saved on <b>this device</b>. To use them on every device, connect GitHub once in Teacher Dash → Settings, or <a href="#" id="dl">download the timers file</a> and upload it into your repository's settings folder.`;
+ const dl=$("#dl");if(dl)dl.onclick=e=>{e.preventDefault();T.download()}}
+document.addEventListener("tdtimer:publish",e=>pubNote(e.detail));
+function drawAll(){drawList();drawEd();if(P()){if(!live)live=T.mount($("#stage"),P());else live.set(P())}else $("#stage").innerHTML="";updLinks()}
+drawAll();pubNote();
+})();
+</script>
+</body>
+</html>

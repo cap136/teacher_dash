@@ -11,6 +11,7 @@
 <script src="config.js"></script>
 <script src="pics.js"></script>
 <script src="hubs/shared/daywheel.js"></script>
+<script src="hubs/shared/timers.js"></script>
 <!-- made4u's activity bank and worksheet levels, used to match students to activities -->
 <script>var M4U={bank:[],presets:[],domains:{}};</script>
 <script src="hubs/made4u/data/profiles.js"></script>
@@ -366,6 +367,7 @@ const CARDS={
  apps:{n:"Big buttons",e:"🚀",d:"Your pinned apps and links.",wide:true},
  nownext:{n:"Now and next",e:"➡️",d:"What's happening now and what's next, with pictures.",wide:true},
  daywheel:{n:"Day wheel and timeline",e:"🎡",d:"Your school day as a wheel, a time-left wheel or a timeline. Enter the day and its activities.",wide:true},
+ timer:{n:"Visual timer",e:"⏱️",d:"Any timer from Timer Studio: red wedge, jar, battery, First-Then, routines and more.",multi:true},
  schedule:{n:"Today's schedule",e:"🗓️",d:"Your day with pictures. Edit it right on the card."},
  homenotes:{n:"Home notes",e:"✉️",d:"Who has a note today, and a shortcut to write them."},
  screens:{n:"Big screen",e:"📺",d:"Open a class screen: schedule, timer, First-Then and more."},
@@ -398,7 +400,7 @@ function drawCard(c){
   case"apps":{const items=allItems();const pins=(CFG.pinned||[]).map(n=>items.find(i=>i.name===n)).filter(Boolean);
    el.innerHTML=`<div class="pins compact">${(pins.length?pins:items.slice(0,8)).map(t=>tileHTML(t)).join("")}</div>`;break}
   case"nownext":el.innerHTML=`<div class="nowbox" id="nowbox"></div>`;drawSched();break;
-  case"daywheel":{el.innerHTML=card("",`<div class="ddhost" style="min-height:340px;display:flex;flex-direction:column"></div><div class="row" style="justify-content:flex-end;margin-top:6px"><a class="btn gh sm" href="hubs/day/index.html" target="_blank" rel="noopener">🧒 Student view ↗</a><a class="btn gh sm" href="hubs/screens/index.html#daywheel" target="_blank" rel="noopener">📺 Big screen ↗</a></div>`);
+  case"daywheel":{el.innerHTML=card("",`<div class="ddhost" style="min-height:340px;display:flex;flex-direction:column"></div><div class="row" style="justify-content:flex-end;margin-top:6px"><a class="btn gh sm" href="hubs/day/index.html" target="_blank" rel="noopener">🧒 Student view ↗</a><a class="btn gh sm" href="hubs/timers/index.html" target="_blank" rel="noopener">⏱️ Timer Studio ↗</a><a class="btn gh sm" href="hubs/screens/index.html#daywheel" target="_blank" rel="noopener">📺 Big screen ↗</a></div>`);
    if(window.TDDay)TDDay.mount(el.querySelector(".ddhost"),{view:o.view||"day",onView:v=>{c.opt.view=v;saveHome()},onSave:()=>{const sv=store.get("cfg",{});CFG.dayPlan=sv.dayPlan;if(sv.dayLook)CFG.dayLook=sv.dayLook;if(sv.schedule)CFG.schedule=sv.schedule;changed();HOME.filter(x=>x.type!=="daywheel").forEach(drawCard)}});break}
   case"schedule":el.innerHTML=`<div class="card" id="schedCard" style="height:100%"></div>`;drawSchedCard();break;
   case"homenotes":{const done=STU.filter(x=>N[x.id+"|"+today]);
@@ -419,6 +421,11 @@ function drawCard(c){
     <input type="text" class="cap" value="${esc(o.caption||"")}" placeholder="Caption (optional)" aria-label="Caption"><div class="row"><button class="btn gh sm" data-pp>🖼️ ${o.pic?"Change":"Pick a"} picture</button></div>`);
    el.querySelector("[data-pp]").onclick=()=>TDPics.open({query:o.caption||"",onPick:p=>{o.pic=p;saveHome();drawCard(c)}});
    el.querySelector(".cap").onchange=e=>{o.caption=e.target.value;saveHome()};break;
+  case"timer":{if(!window.TDTimer){el.innerHTML=card("⏱️ Visual timer",`<p class="note">The timers didn't load. Check your internet and refresh.</p>`);break}
+   const TL=TDTimer.presets();if(!TL.some(p=>p.id===o.timer))o.timer=(TL[0]||{}).id;const tp=TL.find(p=>p.id===o.timer);
+   el.innerHTML=card("",`<div class="row" style="margin:0 0 6px;justify-content:space-between"><select class="tsel" aria-label="Which timer" style="width:auto;min-height:36px;flex:1">${TL.map(p=>`<option value="${esc(p.id)}" ${p.id===o.timer?"selected":""}>${esc((p.emoji||"⏱️")+" "+p.name)}</option>`).join("")}</select><a class="btn gh sm" href="hubs/timers/index.html?id=${encodeURIComponent(o.timer||"")}" target="_blank" rel="noopener">✏️ Edit</a><a class="btn gh sm" href="hubs/timers/index.html?run=${encodeURIComponent(o.timer||"")}" target="_blank" rel="noopener">⛶</a></div><div class="tthost" style="height:${c.wide?340:300}px;display:flex"></div>`);
+   el.querySelector(".tsel").onchange=e=>{o.timer=e.target.value;saveHome();drawCard(c)};
+   if(tp)TDTimer.mount(el.querySelector(".tthost"),tp);break}
   case"countdown":{let days=null;if(o.date){const [y,m,dd]=o.date.split("-").map(Number);days=Math.round((new Date(y,m-1,dd)-new Date(d0().getFullYear(),d0().getMonth(),d0().getDate()))/864e5)}
    el.innerHTML=card("",`<div class="cd">${o.date?`<b>${days>0?days:days===0?"Today!":"✓"}</b><span>${days>0?(days===1?"day until":"days until"):days===0?"":"done:"} ${esc(o.what||"")}</span>`:`<span class="note">Set a date below.</span>`}</div>
     <div class="row"><input type="text" class="cdw" value="${esc(o.what||"")}" placeholder="Winter break" aria-label="What" style="flex:1"><input type="date" class="cdd" value="${esc(o.date||"")}" aria-label="Date"></div>`);
