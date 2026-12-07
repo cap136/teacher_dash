@@ -4,7 +4,7 @@ One activity in, every learner's version out. Adapted K-2 worksheets printed in 
 
 Live site: https://cap136.github.io/made4u/
 
-- `index.html`: the app (print versions, activity builder, profiles and the ABLLS-R helper)
+- `index.html`: the app (print versions with the same adapt options as Teacher Dash > Adapt, ABLLS-R levels and adapt menu, activity builder, profiles, Play, Sessions and Visual Directions)
 - `data/bank.js`: the starter bank of activities (format notes at the top)
 - `data/profiles.js`: the ready-made levels and ABLLS-R domain names
 
