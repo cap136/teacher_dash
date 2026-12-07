@@ -80,15 +80,6 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
   ],
   "tools": [
     {
-      "name": "Visuals Album",
-      "emoji": "📁",
-      "url": "hubs/album/index.html",
-      "show": true,
-      "about": "Every picture you upload, in one place: folders, tags and search. Pick from it in any picture button.",
-      "areas": ["A", "N"],
-      "keywords": "pictures photos images album visuals upload folders tags icons symbols"
-    },
-    {
       "name": "Screens",
       "emoji": "📺",
       "url": "hubs/screens/index.html",
@@ -251,9 +242,6 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
   "resourceSheetCsv": "https://docs.google.com/spreadsheets/d/1AkPyujYVgRqOp8MqVjZCkBUxaxBnh9hSMSszJaVN3w4/gviz/tq?tqx=out:csv&headers=1&sheet=All%20Resources",
   "resourceLibraryName": "Ohio Standards Resource Library",
   "homeNotes": {
-    "appName": "I.S. Dash home notes",
-    "appUrl": "https://script.google.com/macros/s/AKfycbwetPt4rdL15xGOKmP0JMszQka_NjK4Guxvzh2CYdvVbQv5gPZQ7IPpTZCvCrwZg4UTDg/exec",
-    "signOff": "",
     "ratings": [
       "Followed directions",
       "Did my work",
@@ -277,7 +265,79 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
       "I had a great time at",
       "Tomorrow we will",
       "Please practice"
-    ]
+    ],
+    "days": [
+      [
+        "great",
+        "😀",
+        "Great day"
+      ],
+      [
+        "good",
+        "🙂",
+        "Good day"
+      ],
+      [
+        "mixed",
+        "😐",
+        "Up and down"
+      ],
+      [
+        "tough",
+        "😟",
+        "Tough day"
+      ]
+    ],
+    "didList": [],
+    "didSchedule": true,
+    "brought": [
+      "Lunch box",
+      "Backpack",
+      "Water bottle",
+      "Snack",
+      "Folder",
+      "Coat",
+      "Library book",
+      "Comfort item"
+    ],
+    "pics": {},
+    "who": {
+      "day": "both",
+      "rate": "both"
+    },
+    "whoLabels": {
+      "student": "Student",
+      "staff": "Staff"
+    },
+    "titles": {
+      "day": "How was the day?",
+      "rate": "Today I…",
+      "did": "What we did",
+      "brought": "Brought in today",
+      "needs": "Please send",
+      "note": "Note"
+    },
+    "show": {
+      "day": true,
+      "rate": true,
+      "did": true,
+      "brought": true,
+      "needs": true,
+      "note": true
+    },
+    "custom": [],
+    "bankAdd": {
+      "ratings": [],
+      "did": [],
+      "brought": [],
+      "needs": [],
+      "phrases": []
+    },
+    "style": "quick",
+    "pdf": null,
+    "appName": "I.S. Dash home notes",
+    "appUrl": "https://script.google.com/macros/s/AKfycbwetPt4rdL15xGOKmP0JMszQka_NjK4Guxvzh2CYdvVbQv5gPZQ7IPpTZCvCrwZg4UTDg/exec",
+    "signOff": ""
   },
   "linkGroups": [
     {
