@@ -10,7 +10,8 @@ window.TD_TIMERS = [
   "source": "manual",
   "style": "tokens",
   "opts": {
-   "face": "fit"
+   "face": "fit",
+   "tokKind": "word"
   },
   "min": 2
  },
