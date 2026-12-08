@@ -95,6 +95,54 @@ body.run header,body.run main{display:none}
 body[data-rb=dark]{--runbg:#14182b;color:#f1f4ff}body[data-rb=sky]{--runbg:linear-gradient(160deg,#8fd3ff,#d9f2ff)}body[data-rb=lavender]{--runbg:linear-gradient(160deg,#b9a6e0,#efe6f8)}body[data-rb=chalk]{--runbg:#24453a;color:#fff}body[data-rb=white]{--runbg:#fff}
 #listName{cursor:text;border-radius:6px;padding:0 4px;outline:none}#listName:hover,#listName:focus{background:rgba(0,0,0,.06)}#listName:hover::after{content:" ✏️";font-size:.7em}#listName:focus::after{content:""}
 #listName:empty:before{content:"Type a name";opacity:.45}
+/* ---------- print ---------- */
+.prl{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}.prl button small{font-size:11px;color:var(--mute);font-weight:700}
+.prg{display:flex;gap:6px;flex-wrap:wrap}.prchip{display:inline-flex;border:2px solid var(--ink);border-radius:99px;overflow:hidden;background:#fff4c2}.prchip button{border:none;background:none;padding:4px 10px;font-weight:900;min-height:36px}.prchip button+button{border-left:2px solid var(--line);padding:4px 8px}
+.prpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 10px;max-height:190px;overflow:auto;border:2px solid var(--line);border-radius:12px;padding:4px 10px}
+#printBox textarea{width:100%;border:2px solid var(--ink);border-radius:10px;padding:6px 9px;font:inherit;resize:vertical}
+.prfoot{border-top:2px dashed var(--line);margin-top:14px;padding-top:12px}
+#printArea{display:none}
+@media print{
+ @page{size:letter;margin:.4in}
+ body.printing{background:#fff!important;min-height:0}
+ body.printing>*:not(#printArea){display:none!important}
+ body.printing #printArea{display:block}
+}
+.pp{color:#1d1626;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:Nunito,sans-serif}
+.pp-page{height:10.1in;display:grid;gap:.2in;break-after:page;page-break-after:always}
+.pp-page:last-child{break-after:auto;page-break-after:auto}
+.L-full{--pic:3in;--fs:34pt;--hs:22pt}.L-full .pp-page{grid-template-rows:1fr}
+.L-half{--pic:1.8in;--fs:22pt;--hs:16pt}.L-half .pp-page{grid-template-rows:1fr 1fr}
+.L-cards{--pic:1.25in;--fs:15pt;--hs:12pt}.L-cards .pp-page{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.L-strip{--pic:1.05in;--fs:12pt;--hs:12pt}
+.pp-flow{display:flex;flex-direction:column;gap:.18in}
+.pc{border:3px solid #1d1626;border-radius:.18in;padding:.16in;display:flex;flex-direction:column;gap:.1in;min-height:0;overflow:hidden;break-inside:avoid;page-break-inside:avoid;background:#fff}
+.pc-h{display:flex;justify-content:space-between;align-items:baseline;gap:.15in;font-size:var(--hs);border-bottom:2px solid #d8cfe6;padding-bottom:.05in}
+.pc-who{font-weight:900;white-space:nowrap}.pc-who.line{font-weight:700;color:#5d5269;min-width:2in;border-bottom:1.5px solid #1d1626}
+.pc-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.12in;min-height:0}
+.pc-p{width:var(--pw,var(--pic));height:var(--pw,var(--pic));display:grid;place-items:center;margin:0 auto}
+.pc-p img{width:100%;height:100%;object-fit:contain}.pc-p .tdpic-emoji{font-size:calc(var(--pw,var(--pic))*.78);line-height:1}
+.pc-p.pc-blank{border:2px dashed #b9aecb;border-radius:.12in}
+.pc-w{font-size:var(--fs);font-weight:900;text-align:center;line-height:1.15}
+.pc-min{display:block;text-align:center;font-size:calc(var(--fs)*.6);color:#5d5269;font-weight:900}
+.pc-ft{display:flex;align-items:stretch;gap:.1in}.pc-c{flex:1;border:2.5px solid #1d1626;border-radius:.14in;padding:.1in;display:flex;flex-direction:column;justify-content:center;gap:.06in;container-type:inline-size;--pw:min(var(--pic),80cqw)}
+.pc-t{font:600 var(--hs) Fredoka,Nunito,sans-serif;text-align:center;background:#efe6f8;border-radius:.1in;padding:.03in}
+.pc-arrow{align-self:center;font-size:var(--hs);font-weight:900}
+.pc-one{container-type:inline-size;--pw:min(calc(var(--pic)*1.2),70cqw)}
+.pc-steps{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.08in}
+.pc-s{position:relative;border:2px solid #1d1626;border-radius:.12in;padding:.08in .05in;display:flex;flex-direction:column;gap:.04in;justify-content:center;container-type:inline-size;--pw:min(var(--pic),72cqw)}
+.pc-s .pc-w{font-size:calc(var(--fs)*.75)}
+.pc-num{position:absolute;top:.04in;left:.06in;font-weight:900;font-size:calc(var(--fs)*.55);color:#5b3c88}
+.pc-ck{position:absolute;top:.05in;right:.05in;width:.24in;height:.24in;border:2px solid #1d1626;border-radius:.04in}
+.pc-task{display:flex;align-items:center;justify-content:center;gap:.12in;container-type:inline-size;--pw:calc(var(--pic)*.7)}.pc-task .pc-p{margin:0}
+.pc-toks{display:flex;flex-wrap:wrap;justify-content:center;gap:.08in;--tk:min(calc(var(--pic)*.75),1.1in)}
+.pc-tk{width:var(--tk);height:var(--tk);border:2.5px dashed #5d5269;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:calc(var(--tk)*.45);color:#b9aecb;--pw:calc(var(--tk)*.8)}.pc-tk .pc-p{margin:0}
+.pc-rw{display:flex;align-items:center;justify-content:center;gap:.12in;font-weight:900;font-size:calc(var(--fs)*.7)}.pc-rbox{border:3px solid #1d1626;border-radius:.14in;min-width:1.4in;min-height:calc(var(--pic)*.8);display:flex;align-items:center;gap:.08in;padding:.06in .12in;--pw:calc(var(--pic)*.7)}.pc-rbox .pc-p{margin:0}
+.L-strip .pc-body{justify-content:flex-start}
+.pp-pieces{break-before:page;page-break-before:always}.pp-pieces h2{font:600 16pt Fredoka,Nunito,sans-serif;margin:0 0 .1in}
+.pz-grid{display:grid;grid-template-columns:repeat(auto-fill,1.3in);justify-content:center}
+.pz{width:1.3in;height:1.3in;border:1.5px dashed #8a7f99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.03in;--pw:.85in;break-inside:avoid;page-break-inside:avoid}.pz .pc-p{margin:0}.pz b{font-size:10pt;text-align:center;line-height:1.1}.pz.tk .pc-p{border:2px solid #1d1626;border-radius:50%;padding:.06in}.pz .lt{font:900 44pt Nunito,sans-serif}
+.pp.bw img,.pp.bw .tdpic-emoji{filter:grayscale(1) contrast(1.15)}.pp.bw .pc-t{background:#fff;border:2px solid #1d1626}.pp.bw .pc-num{color:#1d1626}
 </style>
 </head>
 <body>
@@ -113,12 +161,14 @@ body[data-rb=dark]{--runbg:#14182b;color:#f1f4ff}body[data-rb=sky]{--runbg:linea
   <div class="list" id="list"></div>
   <div class="pub" id="pub"></div>
  </section>
- <section class="box pv"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="pvName">Preview</h2><span class="row" style="gap:6px"><button class="btn sm" id="edMode" aria-pressed="true">✏️ Tap to edit: On</button><a class="btn yel sm" id="run" target="_blank" rel="noopener">⛶ Full screen</a><button class="btn sm" id="copy">🔗 Student link</button></span></div>
+ <section class="box pv"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="pvName">Preview</h2><span class="row" style="gap:6px"><button class="btn sm" id="edMode" aria-pressed="true">✏️ Tap to edit: On</button><a class="btn yel sm" id="run" target="_blank" rel="noopener">⛶ Full screen</a><button class="btn sm" id="copy">🔗 Student link</button><button class="btn sm" id="printBtn">🖨️ Print</button></span></div>
   <div class="stage" id="stage"></div><p class="note" id="copied" style="min-height:1.2em"><span class="edhint">✏️ Tap any picture or word in the preview to change it.</span> Use the buttons under it to try the timer.</p>
  </section>
  <section class="box" id="ed"></section>
 </main>
 <div class="modal" id="bankM" hidden><section class="box" id="bankBox" role="dialog" aria-modal="true" aria-label="Bank"></section></div>
+<div class="modal" id="printM" hidden><section class="box" id="printBox" role="dialog" aria-modal="true" aria-label="Print"></section></div>
+<div id="printArea"></div>
 <div id="runBox"><div id="runBar"><a class="btn sm ed" href="./">🎨 Visuals Studio</a><span id="runName" style="font:600 22px Fredoka,Nunito,sans-serif"></span><button class="btn sm" id="fs">⛶</button></div><div class="rt" id="runT"></div></div>
 <script>
 (function(){
@@ -354,6 +404,114 @@ $("#stage").addEventListener("click",e=>{if(!edMode)return;const t=e.target.clos
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closePop()});
 document.addEventListener("mousedown",e=>{const x=$("#edpop");if(x&&!x.contains(e.target)&&!e.target.closest("#stage [data-ed]")&&!e.target.closest("#tdpk,.tdpk,[class*=tdpk]"))closePop()});
 if(L.some(p=>p._moved)){L.forEach(p=>delete p._moved);setTimeout(()=>save(),0)}
+
+/* ---------- print: quick prints and saved groups (kept in this browser) ---------- */
+const PGK="td_visuals_printGroups",PLK="td_visuals_printLast";
+const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const LAYOUTS=[["full","📄","Full page","1 per page"],["half","✂️","Half page","2 per page"],["cards","🃏","Cards","4 per page"],["strip","🎞️","Strips","In a row, to cut out"]];
+const PER={full:1,half:2,cards:4};
+const PKEYS=["layout","copies","names","bw","cut","mins","checks","nameLine"];
+let PR=null;
+function prDefaults(){const last=lsGet(PLK,{});const d={layout:"full",copies:1,names:"",bw:false,cut:false,mins:true,checks:false,nameLine:true,label:""};PKEYS.forEach(k=>{if(k in last&&k!=="names")d[k]=last[k]});d.ids=cur?[cur]:[];return d}
+function openPrint(g){PR=prDefaults();if(g){PKEYS.forEach(k=>{if(k in g)PR[k]=g[k]});PR.ids=(g.ids||[]).slice();PR.label=g.label||""}
+ PR.ids=PR.ids.filter(id=>L.some(p=>p.id===id));$("#printM").hidden=false;drawPrint();$("#prX").focus()}
+function closePrint(){$("#printM").hidden=true;$("#printBtn").focus()}
+$("#printM").onclick=e=>{if(e.target.id==="printM")closePrint()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#printM").hidden)closePrint()});
+function prList(){const items=PR.ids.map(id=>L.find(p=>p.id===id)).filter(Boolean);
+ const names=String(PR.names||"").split(/\n/).map(s=>s.trim()).filter(Boolean),out=[];
+ if(names.length)names.forEach(n=>items.forEach(p=>out.push([p,n])));
+ else items.forEach(p=>{for(let c=0;c<Math.max(1,Math.min(30,+PR.copies||1));c++)out.push([p,""])});
+ return out}
+function prCount(){const n=prList().length,b=$("#prGo");if(!b)return;b.disabled=!n;
+ const pages=PR.layout==="strip"?"":` · about ${Math.ceil(n/PER[PR.layout])} page${Math.ceil(n/PER[PR.layout])===1?"":"s"}`;
+ b.textContent=n?`🖨️ Print ${n}${pages}`:"🖨️ Pick something to print"}
+function drawPrint(){const G=lsGet(PGK,[]),sel=new Set(PR.ids);
+ $("#printBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">🖨️ Print</h2><button class="btn sm gh" id="prX">✕ Close</button></div>
+ <p class="note">Paper copies to laminate, Velcro or send home. Pick a quick print, or save the setup as a group so it's one tap next time.</p>
+ ${G.length?`<h3>My groups</h3><div class="prg">${G.map((g,i)=>`<span class="prchip"><button data-gload="${i}" title="Open this group's setup">${esc(g.label)}</button><button data-gprint="${i}" title="Print now" aria-label="Print ${esc(g.label)} now">🖨️</button><button data-gdel="${i}" aria-label="Delete the ${esc(g.label)} group">✕</button></span>`).join("")}</div>`:""}
+ <h3>Quick print</h3><div class="ftl prl">${LAYOUTS.map(([k,e,n,d])=>`<button data-play="${k}" aria-pressed="${PR.layout===k}"><span>${e}</span>${n}<small>${d}</small></button>`).join("")}</div>
+ <h3>What to print</h3><div class="row" style="margin-bottom:6px"><button class="btn sm gh" data-pall="1">Pick all</button><button class="btn sm gh" data-pall="0">Clear</button><span class="note" id="prN">${sel.size} picked</span></div>
+ <div class="prpick">${L.map(p=>`<label class="chk"><input type="checkbox" data-pid="${p.id}" ${sel.has(p.id)?"checked":""}> ${esc(p.emoji||"⏱️")} ${esc(p.name||"Untitled")}</label>`).join("")||`<p class="note">Nothing in your list yet.</p>`}</div>
+ <h3>How many</h3><div class="row" style="align-items:flex-start"><label class="f">Copies of each<input type="number" min="1" max="30" id="prCopies" value="${esc(PR.copies)}" style="width:80px"></label>
+  <label class="f" style="flex:1;min-width:220px">Or type names, one per line (one copy each, with the name printed on it)<textarea id="prNames" rows="3" placeholder="Ava&#10;Ben&#10;Cole">${esc(PR.names)}</textarea><span class="note" style="font-weight:700">Names stay in this browser only.</span></label></div>
+ <h3>Extras</h3>
+ <div class="seg" style="margin-bottom:6px"><button data-pbw="0" aria-pressed="${!PR.bw}">🎨 Color</button><button data-pbw="1" aria-pressed="${!!PR.bw}">⚫ Black and white (saves ink)</button></div>
+ <label class="chk"><input type="checkbox" data-pck="mins" ${PR.mins?"checked":""}> Show the minutes</label>
+ <label class="chk"><input type="checkbox" data-pck="checks" ${PR.checks?"checked":""}> Check-off boxes on routine steps</label>
+ <label class="chk"><input type="checkbox" data-pck="nameLine" ${PR.nameLine?"checked":""}> Blank name line (when no names are typed)</label>
+ <label class="chk"><input type="checkbox" data-pck="cut" ${PR.cut?"checked":""}> Add a cut-out page (tokens and pictures for Velcro)</label>
+ <div class="row prfoot"><input type="text" id="prGName" placeholder="Group name, like Reading group or Ava" value="${esc(PR.label||"")}" maxlength="40" style="flex:1;min-width:160px"><button class="btn sm" id="prSave">💾 Save as group</button><button class="btn pri" id="prGo">🖨️ Print</button></div>
+ <p class="note" id="prMsg" style="min-height:1.2em"></p>`;
+ const B=$("#printBox");
+ $("#prX").onclick=closePrint;
+ B.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{PR.layout=b.dataset.play;drawPrint()});
+ B.querySelectorAll("[data-pid]").forEach(c=>c.onchange=()=>{const id=c.dataset.pid;PR.ids=PR.ids.filter(x=>x!==id);if(c.checked)PR.ids.push(id);$("#prN").textContent=PR.ids.length+" picked";prCount()});
+ B.querySelectorAll("[data-pall]").forEach(b=>b.onclick=()=>{PR.ids=b.dataset.pall==="1"?L.map(p=>p.id):[];drawPrint()});
+ $("#prCopies").oninput=e=>{PR.copies=Math.max(1,Math.min(30,+e.target.value||1));prCount()};
+ $("#prNames").oninput=e=>{PR.names=e.target.value;prCount()};
+ B.querySelectorAll("[data-pbw]").forEach(b=>b.onclick=()=>{PR.bw=b.dataset.pbw==="1";drawPrint()});
+ B.querySelectorAll("[data-pck]").forEach(c=>c.onchange=()=>{PR[c.dataset.pck]=c.checked});
+ $("#prGName").oninput=e=>{PR.label=e.target.value};
+ $("#prSave").onclick=()=>{const nm=$("#prGName").value.trim();if(!nm){$("#prMsg").textContent="Type a group name first.";$("#prGName").focus();return}
+  if(!PR.ids.length){$("#prMsg").textContent="Pick at least one thing to print first.";return}
+  const G2=lsGet(PGK,[]),g={label:nm,ids:PR.ids.slice()};PKEYS.forEach(k=>g[k]=PR[k]);const i=G2.findIndex(x=>x.label.toLowerCase()===nm.toLowerCase());
+  if(i>=0)G2[i]=g;else G2.push(g);lsSet(PGK,G2);PR.label=nm;drawPrint();$("#prMsg").textContent=`✓ Saved "${nm}". Tap its 🖨️ to print it any time.`};
+ B.querySelectorAll("[data-gload]").forEach(b=>b.onclick=()=>{const g=lsGet(PGK,[])[+b.dataset.gload];if(g)openPrint(g)});
+ B.querySelectorAll("[data-gprint]").forEach(b=>b.onclick=()=>{const g=lsGet(PGK,[])[+b.dataset.gprint];if(g){openPrint(g);doPrint()}});
+ B.querySelectorAll("[data-gdel]").forEach(b=>b.onclick=()=>{const G2=lsGet(PGK,[]),g=G2[+b.dataset.gdel];if(!g||!confirm(`Delete the "${g.label}" print group? Your timers stay.`))return;G2.splice(+b.dataset.gdel,1);lsSet(PGK,G2);drawPrint()});
+ $("#prGo").onclick=doPrint;
+ prCount()}
+
+/* paper versions of each visual */
+function prData(p){const O=Object.assign({},T.OPT_DEF,p.opts||{});
+ if(p.source==="day"){let acts=[];try{acts=(window.TDDay&&TDDay.plan().acts)||[]}catch(e){}return{O,kind:"steps",steps:acts.filter(a=>+a.min>0).map(a=>({what:a.what,pic:a.pic,min:+a.min}))}}
+ const tok=p.style==="tokens"||(p.style==="firstthen"&&O.ftTimer==="tokens");
+ if(tok){let n=O.tokKind==="word"?Math.max(1,String(O.tokWord||"").replace(/\s+/g,"").length):+O.tokens||5;
+  if(p.source==="routine"&&O.perStep)n=(p.steps||[]).filter(s=>+s.min>0).length||n;
+  return{O,kind:"tokens",n,task:p.source==="manual"?{what:p.label||p.name,pic:p.pic,min:p.min}:{what:p.name,pic:p.emoji},steps:p.source==="routine"?(p.steps||[]).filter(s=>+s.min>0):null}}
+ if(p.source==="routine")return{O,kind:"steps",steps:(p.steps||[]).filter(s=>+s.min>0).map(s=>({what:s.what,pic:s.pic,min:+s.min}))};
+ if((p.then&&(p.then.what||p.then.pic))||p.style==="firstthen")return{O,kind:"ft",cards:[{title:O.w1||"First",what:p.label,pic:p.pic,min:p.min},{title:O.w2||"Then",what:(p.then||{}).what,pic:(p.then||{}).pic}]};
+ return{O,kind:"one",what:p.label||p.name,pic:p.pic,min:p.min}}
+const fmtMin=m=>{m=+m;if(!m)return"";return m<1?Math.round(m*60)+" sec":(Math.round(m*100)/100)+" min"};
+function cols(n,lay){if(lay==="strip")return Math.min(n,6);if(lay==="full")return n<=3?n:n===4?2:3;if(lay==="half")return Math.min(n,n<=4?n:4);return n<=2?n:n<=4?2:3}
+function prCard(p,who,lay){const d=prData(p),O=d.O,F=(T.FONTS[O.textFont]||[])[1]||"";
+ const tx=s=>{s=String(s??"");return esc(O.textCase==="upper"?s.toUpperCase():O.textCase==="lower"?s.toLowerCase():s)};
+ const P=v=>v?`<div class="pc-p">${window.TDPics?TDPics.html(v,"tdpic"):esc(v)}</div>`:`<div class="pc-p pc-blank"></div>`;
+ const mn=m=>PR.mins&&m?`<small class="pc-min">${fmtMin(m)}</small>`:"";
+ const head=`<div class="pc-h"><b>${esc(p.emoji||"")} ${tx(p.name||"")}</b>${who?`<span class="pc-who">${esc(who)}</span>`:PR.nameLine?`<span class="pc-who line">Name:</span>`:""}</div>`;
+ let body="";
+ if(d.kind==="ft")body=`<div class="pc-ft">${d.cards.map(c=>`<div class="pc-c"><div class="pc-t">${tx(c.title)}</div>${P(c.pic)}<div class="pc-w">${tx(c.what||"")}</div>${mn(c.min)}</div>`).join(`<div class="pc-arrow">➜</div>`)}</div>`;
+ else if(d.kind==="one")body=`<div class="pc-one">${P(d.pic)}<div class="pc-w">${tx(d.what||"")}</div>${mn(d.min)}</div>`;
+ else if(d.kind==="steps")body=d.steps.length?`<div class="pc-steps" style="--n:${cols(d.steps.length,lay)}">${d.steps.map((s,i)=>`<div class="pc-s"><span class="pc-num">${i+1}</span>${PR.checks?`<span class="pc-ck"></span>`:""}${P(s.pic)}<div class="pc-w">${tx(s.what||"")}</div>${mn(s.min)}</div>`).join("")}</div>`:`<p class="pc-w">No steps yet.</p>`;
+ else{const word=O.tokKind==="word"?String(O.tokWord||"").replace(/\s+/g,"").split(""):null;
+  const slot=i=>word?`<div class="pc-tk">${esc(word[i]||"")}</div>`:O.tokDir==="remove"?`<div class="pc-tk" style="border-style:solid">${P(O.token)}</div>`:`<div class="pc-tk">${O.tokEmpty==="number"?i+1:""}</div>`;
+  body=`<div class="pc-task">${P(d.task.pic)}<div><div class="pc-w">${tx(d.task.what||"")}</div>${mn(d.task.min)}</div></div>
+   <div class="pc-toks">${Array.from({length:d.n},(_,i)=>slot(i)).join("")}</div>
+   <div class="pc-rw"><span>I'm working for</span><div class="pc-rbox">${O.reward?P(O.reward):""}<b>${tx(O.rewardText||"")}</b></div></div>`}
+ return `<div class="pc" style="${F?`font-family:${esc(F)};`:""}${O.textColor?`color:${esc(O.textColor)}`:""}">${head}<div class="pc-body">${body}</div></div>`}
+function prPieces(list){const out=[];list.forEach(([p])=>{const d=prData(p),O=d.O;
+ const add=(pic,w,tk)=>out.push(`<div class="pz${tk?" tk":""}">${window.TDPics?`<div class="pc-p">${TDPics.html(pic,"tdpic")}</div>`:esc(pic)}${w?`<b>${esc(w)}</b>`:""}</div>`);
+ if(d.kind==="tokens"){if(O.tokKind==="word")String(O.tokWord||"").replace(/\s+/g,"").split("").forEach(ch=>out.push(`<div class="pz"><span class="lt">${esc(ch)}</span></div>`));else for(let i=0;i<d.n+2;i++)add(O.token||"⭐","",true);if(O.reward)add(O.reward,O.rewardText)}
+ else if(d.kind==="steps")d.steps.forEach(s=>s.pic&&add(s.pic,s.what));
+ else if(d.kind==="ft")d.cards.forEach(c=>c.pic&&add(c.pic,c.what));
+ else if(d.pic)add(d.pic,d.what)});
+ return out.length?`<div class="pp-pieces"><h2>✂️ Cut out and Velcro</h2><div class="pz-grid">${out.join("")}</div></div>`:""}
+function doPrint(){const list=prList();if(!list.length){const m=$("#prMsg");if(m)m.textContent="Pick at least one thing to print.";return}
+ const keep={};PKEYS.forEach(k=>{if(k!=="names")keep[k]=PR[k]});lsSet(PLK,keep);
+ list.forEach(([p])=>{const f=(p.opts||{}).textFont;if(f)T.loadFont(f)});
+ const lay=PR.layout,cards=list.map(([p,w])=>prCard(p,w,lay));let pages="";
+ if(lay==="strip")pages=`<div class="pp-flow">${cards.join("")}</div>`;
+ else for(let i=0;i<cards.length;i+=PER[lay])pages+=`<div class="pp-page">${cards.slice(i,i+PER[lay]).join("")}</div>`;
+ const pa=$("#printArea");pa.innerHTML=`<div class="pp L-${lay}${PR.bw?" bw":""}">${pages}${PR.cut?prPieces(list):""}</div>`;
+ document.body.classList.add("printing");
+ const imgs=[...pa.querySelectorAll("img")];imgs.forEach(i=>i.loading="eager");
+ Promise.all(imgs.filter(i=>!i.complete).map(i=>new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,3000)}))).then(()=>{
+  const done=()=>{document.body.classList.remove("printing");window.removeEventListener("afterprint",done)};window.addEventListener("afterprint",done);
+  try{window.print()}catch(e){done();const m=$("#prMsg");if(m)m.textContent="Printing is blocked here. Open Visuals Studio in its own tab to print."}})}
+$("#printBtn").onclick=()=>openPrint();
+
 function drawAll(){drawList();drawEd();$("#pvName").textContent=P()?P().name||"Preview":"Preview";if(P()){if(!live)live=T.mount($("#stage"),P());else live.set(P())}else $("#stage").innerHTML="";updLinks()}
 drawAll();pubNote();
 })();
