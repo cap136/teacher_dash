@@ -80,8 +80,8 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
   ],
   "tools": [
     {
-      "name": "Timer Studio",
-      "emoji": "⏱️",
+      "name": "Visuals Studio",
+      "emoji": "🎨",
       "url": "hubs/timers/index.html",
       "show": true,
       "about": "Build visual timers once and use them everywhere: red wedge, ring, bar, jar, battery, big numbers, clock, First-Then, token board, picture steps. By the clock, quick timers or routines.",

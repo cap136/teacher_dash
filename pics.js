@@ -123,7 +123,7 @@
     var back = document.createElement("div"); back.className = "tdpk-back";
     back.innerHTML = '<div class="tdpk" role="dialog" aria-modal="true" aria-label="Pick a picture">' +
       "<header><b>" + esc(opt.title || "Pick a picture") + '</b><button class="btn gh" data-none>No picture</button><button class="x" data-close aria-label="Close">✕</button></header>' +
-      '<div class="tabs"><button data-tab="sym" aria-pressed="true">🔎 Picture symbols</button><button data-tab="emo" aria-pressed="false">😀 Emoji</button><button data-tab="album" aria-pressed="false">📁 My album</button><button data-tab="mine" aria-pressed="false">📷 My photo</button><button data-tab="link" aria-pressed="false">🔗 Picture link</button></div>' +
+      '<div class="tabs"><button data-tab="sym" aria-pressed="true">🔎 Picture symbols</button><button data-tab="emo" aria-pressed="false">😀 Emoji</button><button data-tab="album" aria-pressed="false">📁 My album</button><button data-tab="drive" aria-pressed="false">🗂️ Drive folder</button><button data-tab="mine" aria-pressed="false">📷 My photo</button><button data-tab="link" aria-pressed="false">🔗 Picture link</button></div>' +
       '<div class="body"></div></div>';
     document.body.appendChild(back);
     var body = back.querySelector(".body");
@@ -168,6 +168,8 @@
           if (err || !window.TDAlbum) { body.innerHTML = '<p class="note">The album didn\'t load. Check your internet.</p>'; return; }
           TDAlbum.mount(body, function (pic) { done(pic); });
         });
+      } else if (tab === "drive") {
+        driveTab(body, done);
       } else if (tab === "mine") {
         body.innerHTML = '<p>Use a photo of the real thing: your classroom, the bus, the lunch tray, a student\'s favorite toy.</p>' +
           '<label class="btn" style="display:inline-flex;align-items:center">📷 Take or choose a photo<input type="file" accept="image/*" hidden id="tdpkF"></label>' +
@@ -191,6 +193,98 @@
       }
     }
     show("sym");
+  }
+
+  /* ---------- 🗂️ Pictures from Google Drive folders ----------
+     Needs the small reader script (hubs/shared/drive-pics.gs) deployed once as a web app.
+     Settings live in td:cfg.drivePics = {reader, folders:[{id,name}]}, so they publish
+     with your Teacher Dash settings and every device gets them. */
+  var DRIVE_GS = ME.replace(/pics\.js(\?.*)?$/, "hubs/shared/drive-pics.gs");
+  (function () { var h = /^([^.]+)\.github\.io$/i.exec(location.hostname), r = location.pathname.split("/").filter(Boolean)[0];
+    if (h && r) DRIVE_GS = "https://github.com/" + h[1] + "/" + r + "/blob/main/hubs/shared/drive-pics.gs"; })();
+  var dcache = {};
+  function dcfg() {
+    var c = {}; try { c = JSON.parse(localStorage.getItem("td:cfg") || "{}"); } catch (e) {}
+    var d = c.drivePics || (window.TEACHER_DASH && window.TEACHER_DASH.drivePics) || {};
+    return { reader: d.reader || "", folders: (d.folders || []).slice() };
+  }
+  function dsave(d) {
+    var c = {}; try { c = JSON.parse(localStorage.getItem("td:cfg") || "{}"); } catch (e) {}
+    c.drivePics = d; try { localStorage.setItem("td:cfg", JSON.stringify(c)); } catch (e) {}
+    if (window.TEACHER_DASH) window.TEACHER_DASH.drivePics = d;
+    if (typeof window.changed === "function") { try { if (window.CFG) window.CFG.drivePics = d; } catch (e) {} window.changed(); }
+    else try { localStorage.setItem("td:dirty", "true"); } catch (e) {}
+  }
+  function folderId(v) { var m = /folders\/([\w-]+)/.exec(v) || /[?&]id=([\w-]+)/.exec(v); return m ? m[1] : (/^[\w-]{20,}$/.test(v) ? v : ""); }
+  function dlist(d, id) {
+    if (dcache[id]) return Promise.resolve(dcache[id]);
+    return fetch(d.reader + (d.reader.indexOf("?") < 0 ? "?" : "&") + "folder=" + encodeURIComponent(id)).then(function (r) { return r.json(); })
+      .then(function (j) { if (j.ok) dcache[id] = j; return j; })
+      .catch(function () { return { ok: false, error: "Couldn't reach your Drive picture script. Check the web app link and that it's deployed for Anyone." }; });
+  }
+  var thumb = function (id) { return "https://drive.google.com/thumbnail?id=" + id + "&sz=w400"; };
+  function driveTab(body, done, openId, trail) {
+    var d = dcfg();
+    if (!d.reader) {
+      body.innerHTML = '<p>Show the pictures in your own Google Drive folders right here, in every picture picker. One-time setup, about 3 minutes:</p>' +
+        '<ol style="margin:6px 0 0 18px;padding:0;line-height:1.5"><li>Go to <a href="https://script.new" target="_blank" rel="noopener">script.new</a> and name the project <b>Teacher Dash Drive Pictures</b>.</li>' +
+        '<li>Replace everything in Code.gs with <a href="' + esc(DRIVE_GS) + '" target="_blank" rel="noopener">this script</a> (open it, select all, copy). Save.</li>' +
+        '<li><b>Deploy → New deployment → Web app</b>. Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Deploy, then approve access.</li>' +
+        '<li>Copy the <b>Web app URL</b> (it ends in /exec) and paste it here:</li></ol>' +
+        '<div style="display:flex;gap:6px;margin-top:8px"><input type="url" id="tdpkDr" placeholder="https://script.google.com/macros/s/…/exec"><button class="btn" id="tdpkDrGo">Save</button></div><p class="note" id="tdpkDm"></p>' +
+        '<p class="note">The script only lists folders you share as "Anyone with the link". Private folders stay private.</p>';
+      body.querySelector("#tdpkDrGo").onclick = function () {
+        var v = body.querySelector("#tdpkDr").value.trim();
+        if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(v)) { body.querySelector("#tdpkDm").textContent = "Paste the Web app URL from Deploy (starts with https://script.google.com/)."; return; }
+        d.reader = v; dsave(d); driveTab(body, done);
+      };
+      return;
+    }
+    trail = trail || [];
+    var chips = d.folders.map(function (f) { return '<button class="btn gh" data-df="' + esc(f.id) + '" style="' + (f.id === (trail[0] || {}).id ? "background:#ffcf3f" : "") + '">🗂️ ' + esc(f.name) + '</button>'; }).join(" ");
+    body.innerHTML = '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' + (chips || '<span class="note" style="margin:0">No folders yet.</span>') + '</div>' +
+      '<details style="margin-top:8px"' + (d.folders.length ? "" : " open") + '><summary style="cursor:pointer;font-weight:900">＋ Add a folder</summary>' +
+      '<p class="note">In Google Drive: right-click the folder → Share → General access: <b>Anyone with the link</b> → Copy link. Paste it here:</p>' +
+      '<div style="display:flex;gap:6px"><input type="url" id="tdpkDf" placeholder="https://drive.google.com/drive/folders/…"><button class="btn" id="tdpkDfGo">Add</button></div><p class="note" id="tdpkDm"></p>' +
+      (d.folders.length ? '<p class="note">Remove a folder: ' + d.folders.map(function (f) { return '<button class="btn gh" data-dx="' + esc(f.id) + '" style="min-height:30px;padding:2px 8px;font-size:12px">✕ ' + esc(f.name) + "</button>"; }).join(" ") + "</p>" : "") +
+      '<p class="note">Picture script: <button class="btn gh" id="tdpkDrX" style="min-height:30px;padding:2px 8px;font-size:12px">Change link</button></p></details>' +
+      '<div id="tdpkDv"></div>';
+    var m = body.querySelector("#tdpkDm");
+    body.querySelector("#tdpkDfGo").onclick = function () {
+      var id = folderId(body.querySelector("#tdpkDf").value.trim());
+      if (!id) { m.textContent = "That doesn't look like a Drive folder link."; return; }
+      m.textContent = "Opening the folder…";
+      dlist(d, id).then(function (j) {
+        if (!j.ok) { m.textContent = "⚠️ " + (j.error || "That folder didn't open."); return; }
+        if (!d.folders.some(function (f) { return f.id === id; })) d.folders.push({ id: id, name: j.name || "Drive folder" });
+        dsave(d); driveTab(body, done, id, [{ id: id, name: j.name }]);
+      });
+    };
+    body.querySelector("#tdpkDrX").onclick = function () { d.reader = ""; dsave(d); driveTab(body, done); };
+    body.querySelectorAll("[data-dx]").forEach(function (b) { b.onclick = function () { d.folders = d.folders.filter(function (f) { return f.id !== b.dataset.dx; }); dsave(d); driveTab(body, done); }; });
+    body.querySelectorAll("[data-df]").forEach(function (b) { b.onclick = function () { var f = d.folders.filter(function (x) { return x.id === b.dataset.df; })[0]; driveTab(body, done, f.id, [f]); }; });
+    var id = openId || (d.folders[0] && d.folders[0].id);
+    if (!openId && d.folders[0]) trail = [d.folders[0]];
+    if (!id) return;
+    var v = body.querySelector("#tdpkDv");
+    v.innerHTML = '<p class="note">Loading pictures…</p>';
+    dlist(d, id).then(function (j) {
+      if (!j.ok) { v.innerHTML = '<p class="note">⚠️ ' + esc(j.error || "That folder didn't open.") + "</p>"; return; }
+      var path = trail.length > 1 ? '<p class="note">' + trail.map(function (t, i) { return '<a href="#" data-tr="' + i + '">' + esc(t.name) + "</a>"; }).join(" › ") + "</p>" : "";
+      v.innerHTML = path + (j.folders.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' + j.folders.map(function (f) { return '<button class="btn gh" data-sub="' + esc(f.id) + '" data-sn="' + esc(f.name) + '" style="min-height:34px;padding:2px 10px;font-size:13px">📂 ' + esc(f.name) + "</button>"; }).join("") + "</div>" : "") +
+        (j.pics.length > 12 ? '<input type="text" id="tdpkDs" placeholder="Search ' + j.pics.length + ' pictures" style="margin-top:8px">' : "") +
+        '<div class="grid" id="tdpkDg"></div>';
+      function grid(q) {
+        q = (q || "").toLowerCase();
+        var list = j.pics.filter(function (x) { return !q || x.name.toLowerCase().indexOf(q) >= 0; });
+        v.querySelector("#tdpkDg").innerHTML = list.map(function (x) { return '<button data-pic="' + esc(thumb(x.id)) + '"><img src="' + esc(thumb(x.id)) + '" alt="" loading="lazy">' + esc(x.name) + "</button>"; }).join("") ||
+          '<p class="note">' + (j.pics.length ? "No pictures match." : "No pictures in this folder.") + "</p>";
+      }
+      grid("");
+      var s = v.querySelector("#tdpkDs"); if (s) s.oninput = function () { grid(s.value); };
+      v.querySelectorAll("[data-sub]").forEach(function (b) { b.onclick = function () { driveTab(body, done, b.dataset.sub, trail.concat([{ id: b.dataset.sub, name: b.dataset.sn }])); }; });
+      v.querySelectorAll("[data-tr]").forEach(function (a) { a.onclick = function (e) { e.preventDefault(); var t = trail.slice(0, +a.dataset.tr + 1); driveTab(body, done, t[t.length - 1].id, t); }; });
+    });
   }
 
   window.TDPics = { album: withAlbum, open: open, html: html, search: search, autoFind: autoFind, isImg: isImg };

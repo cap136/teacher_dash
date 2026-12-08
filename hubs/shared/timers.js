@@ -6,9 +6,10 @@
              "manual"   a quick timer you start, pause and add time to
              "routine"  a short list of steps, each with its own minutes
      style   wedge, ring, pie, bar, timeline, jar, battery, digital,
-             words, clock, firstthen, tokens, steps
+             words, clock, firstthen, tokens, steps, hourglass, traffic,
+             race, candle, reveal, dots, pizza, flower, sunset
 
-   Presets are made in Timer Studio (hubs/timers/). They are saved on this
+   Presets are made in Visuals Studio (hubs/timers/). They are saved on this
    device (td:timerPresets) and published to every device in
    settings/YOUR-GITHUB-NAME-timers.js when GitHub is connected.
    Copies of the template have no timers file, so they start with the
@@ -50,16 +51,28 @@ const STYLES={
  battery:{n:"Battery",e:"🔋",fam:"Bars and strips",d:"Battery bars go out one by one."},
  firstthen:{n:"First, then",e:"1️⃣",fam:"Picture steps",d:"First card with its timer, then the next card."},
  tokens:{n:"Token board",e:"⭐",fam:"Picture steps",d:"Tokens light up as time passes, or one per finished step."},
- steps:{n:"Picture steps",e:"🪜",fam:"Picture steps",d:"Each step in a row; done steps get a check."}
+ steps:{n:"Picture steps",e:"🪜",fam:"Picture steps",d:"Each step in a row; done steps get a check."},
+ hourglass:{n:"Sand timer",e:"⏳",fam:"Fun to watch",d:"Sand falls from the top to the bottom."},
+ traffic:{n:"Traffic light",e:"🚦",fam:"Fun to watch",d:"Green while there's time, yellow when it's almost done, red when time's up."},
+ race:{n:"Race to the finish",e:"🏁",fam:"Fun to watch",d:"A picture (car, rocket, bus) travels to the finish as time goes by."},
+ candle:{n:"Candle",e:"🕯️",fam:"Fun to watch",d:"The candle melts down as time goes by."},
+ flower:{n:"Growing flower",e:"🌷",fam:"Fun to watch",d:"A flower grows taller and blooms when time is up."},
+ sunset:{n:"Sunset",e:"🌅",fam:"Fun to watch",d:"The sun sinks and the sky gets darker as time goes by."},
+ pizza:{n:"Pizza slices",e:"🍕",fam:"Count-down pictures",d:"A slice gets eaten as each part of the time passes."},
+ dots:{n:"Disappearing dots",e:"🔵",fam:"Count-down pictures",d:"Dots (or any picture) go away one by one."},
+ reveal:{n:"Picture reveal",e:"🧩",fam:"Count-down pictures",d:"Squares come off a picture as time passes. The whole picture shows when time is up."}
 };
 const COLORS=["#e2453c","#ff8a00","#f2c200","#2bb673","#1e88e5","#5b3c88","#d81b60","#1d1626"];
 const OPT_DEF={color:"#e2453c",warn:1,warnColor:"#f2c200",label:true,digits:true,next:true,chime:true,speak:false,dir:"empty",
- face:"fit",ticks:"auto",nums:true,count:"all",pics:true,names:false,hand:true,fade:true,tokens:5,token:"⭐",perStep:false,cells:5,size:1,bg:"none",controls:true,autoNext:true};
+ face:"fit",ticks:"auto",nums:true,count:"all",pics:true,names:false,hand:true,fade:true,tokens:5,token:"⭐",perStep:false,cells:5,size:1,bg:"none",controls:true,autoNext:true,
+ racer:"🚗",goal:"🏁",revealPic:"🎉",tiles:12,dots:10,dot:"🔵",slices:8};
 /* which options each style uses (the Studio shows only these) */
 const USES={
  wedge:["face","ticks","nums","color"],ring:["color","dir"],pie:["count","pics","names","hand","fade"],clock:["color","nums"],
  digital:["color"],words:[],bar:["dir","color"],timeline:["count","pics","names","fade"],jar:["dir","color"],battery:["cells","color"],
- firstthen:["color"],tokens:["tokens","token","perStep"],steps:["count","pics","names"]
+ firstthen:["color"],tokens:["tokens","token","perStep"],steps:["count","pics","names"],
+ hourglass:["color"],traffic:[],race:["racer","goal","color"],candle:["color"],flower:["color"],sunset:[],
+ pizza:["slices"],dots:["dots","dot"],reveal:["revealPic","tiles"]
 };
 
 /* ---------- starter presets (what a fresh copy of the template starts with) ---------- */
@@ -77,6 +90,46 @@ const STARTERS=[
  {id:"s-hands",name:"Wash hands",emoji:"🧼",source:"routine",style:"steps",steps:[{what:"Wet hands",pic:"💧",min:0.5},{what:"Soap",pic:"🧼",min:0.5},{what:"Scrub",pic:"🙌",min:0.5},{what:"Rinse",pic:"🚰",min:0.5},{what:"Dry",pic:"🧻",min:0.5}],opts:{autoNext:true,speak:true,names:true}},
  {id:"s-arrive",name:"Morning arrival",emoji:"🎒",source:"routine",style:"steps",steps:[{what:"Hang up backpack",pic:"🎒",min:2},{what:"Wash hands",pic:"🧼",min:2},{what:"Breakfast",pic:"🥣",min:10},{what:"Morning work",pic:"✏️",min:10}],opts:{autoNext:false,names:true}}
 ];
+
+/* ---------- the bank: ready-made timers and routines to add in one tap ---------- */
+const B=(g,name,emoji,src,o)=>Object.assign({g,name,emoji,source:src},o);
+const BANK=[
+ B("Transitions","2-minute warning","⏳","manual",{min:2,label:"2 more minutes",pic:"⏳",style:"traffic",opts:{warn:1}}),
+ B("Transitions","Line up","🚶","manual",{min:1,label:"Line up",pic:"🚶",style:"race",opts:{racer:"🚶",goal:"🚪"}}),
+ B("Transitions","Clean up race","🧹","manual",{min:3,label:"Clean up",pic:"🧹",style:"race",opts:{racer:"🏎️",goal:"🏁",color:"#1e88e5"}}),
+ B("Transitions","Pack up","🎒","manual",{min:5,label:"Pack up",pic:"🎒",style:"hourglass",opts:{color:"#f2b33d"}}),
+ B("Transitions","Rocket to recess","🚀","manual",{min:5,label:"Get ready for recess",pic:"🚀",style:"race",opts:{racer:"🚀",goal:"🌙",color:"#5b3c88"},then:{what:"Recess",pic:"🛝"}}),
+ B("Transitions","Time left in this activity","🕒","day",{style:"traffic",opts:{warn:2}}),
+ B("Work and breaks","Work 10, break 5","✏️","routine",{style:"firstthen",steps:[{what:"Work",pic:"✏️",min:10},{what:"Break",pic:"🧸",min:5}],opts:{autoNext:true,chime:true}}),
+ B("Work and breaks","Work 5, break 2","✏️","routine",{style:"firstthen",steps:[{what:"Work",pic:"✏️",min:5},{what:"Break",pic:"🧸",min:2}],opts:{autoNext:true}}),
+ B("Work and breaks","Work for a treat","🍕","manual",{min:10,label:"Work time",pic:"✏️",style:"pizza",opts:{slices:8},then:{what:"Treat",pic:"🍪"}}),
+ B("Work and breaks","Picture reveal reward","🧩","manual",{min:10,label:"Work time",pic:"✏️",style:"reveal",opts:{revealPic:"🎉",tiles:12}}),
+ B("Work and breaks","Earn 3 stars","⭐","manual",{min:6,label:"Work time",pic:"✏️",style:"tokens",opts:{tokens:3,token:"⭐"}}),
+ B("Work and breaks","Brain break","🧠","manual",{min:3,label:"Brain break",pic:"🤸",style:"battery",opts:{cells:5,color:"#2bb673"}}),
+ B("Work and breaks","Independent work","📝","manual",{min:15,label:"Independent work",pic:"📝",style:"wedge",opts:{face:"60"}}),
+ B("Calm down","Calm corner","🧘","manual",{min:5,label:"Calm corner",pic:"🧘",style:"sunset",opts:{chime:true}}),
+ B("Calm down","Candle breathing","🕯️","manual",{min:2,label:"Smell the flower, blow the candle",pic:"🕯️",style:"candle",opts:{color:"#b9a6e0"}}),
+ B("Calm down","Grow calm","🌷","manual",{min:3,label:"Calm body",pic:"🌷",style:"flower",opts:{color:"#d81b60"}}),
+ B("Calm down","Calm-down steps","🌈","routine",{style:"steps",steps:[{what:"Stop",pic:"✋",min:.25},{what:"Belly breaths",pic:"🌬️",min:1},{what:"Squeeze and let go",pic:"✊",min:1},{what:"Pick a calm tool",pic:"🧸",min:2},{what:"Ready to learn",pic:"😊",min:.5}],opts:{autoNext:true,speak:true,names:true}}),
+ B("Calm down","Quiet time","🤫","manual",{min:10,label:"Quiet time",pic:"🤫",style:"dots",opts:{dots:10,dot:"🌙"}}),
+ B("Routines","Bathroom","🚽","routine",{style:"steps",steps:[{what:"Pants down",pic:"👖",min:.5},{what:"Potty",pic:"🚽",min:2},{what:"Wipe",pic:"🧻",min:.5},{what:"Flush",pic:"💦",min:.25},{what:"Pants up",pic:"👖",min:.5},{what:"Wash hands",pic:"🧼",min:1}],opts:{autoNext:false,names:true}}),
+ B("Routines","Lunch","🍽️","routine",{style:"steps",steps:[{what:"Wash hands",pic:"🧼",min:2},{what:"Get lunch",pic:"🥪",min:3},{what:"Eat",pic:"🍽️",min:15},{what:"Throw away trash",pic:"🗑️",min:2},{what:"Line up",pic:"🚶",min:2}],opts:{autoNext:false,names:true}}),
+ B("Routines","Pack up and go home","🏠","routine",{style:"steps",steps:[{what:"Clean desk",pic:"🧹",min:2},{what:"Folder in backpack",pic:"📁",min:1},{what:"Coat on",pic:"🧥",min:2},{what:"Backpack on",pic:"🎒",min:1},{what:"Line up",pic:"🚶",min:1}],opts:{autoNext:false,names:true}}),
+ B("Routines","Snack","🍎","routine",{style:"steps",steps:[{what:"Wash hands",pic:"🧼",min:1},{what:"Eat snack",pic:"🍎",min:8},{what:"Clean up",pic:"🧹",min:1}],opts:{autoNext:true,names:true}}),
+ B("Routines","Brush teeth","🪥","routine",{style:"steps",steps:[{what:"Toothpaste",pic:"🪥",min:.25},{what:"Top teeth",pic:"😁",min:.75},{what:"Bottom teeth",pic:"😬",min:.75},{what:"Spit and rinse",pic:"🚰",min:.25}],opts:{autoNext:true,speak:true,names:true}}),
+ B("Routines","Get dressed for outside","🧥","routine",{style:"steps",steps:[{what:"Coat",pic:"🧥",min:1},{what:"Zip",pic:"🤐",min:.5},{what:"Hat",pic:"🧢",min:.5},{what:"Gloves",pic:"🧤",min:1},{what:"Boots",pic:"🥾",min:2}],opts:{autoNext:false,names:true}}),
+ B("Routines","Morning arrival","🎒","routine",{style:"steps",steps:[{what:"Hang up backpack",pic:"🎒",min:2},{what:"Wash hands",pic:"🧼",min:2},{what:"Breakfast",pic:"🥣",min:10},{what:"Morning work",pic:"✏️",min:10}],opts:{autoNext:false,names:true}}),
+ B("Centers and groups","3 centers","🧩","routine",{style:"timeline",steps:[{what:"Center 1",pic:"1️⃣",min:12},{what:"Center 2",pic:"2️⃣",min:12},{what:"Center 3",pic:"3️⃣",min:12}],opts:{autoNext:true,chime:true,names:true}}),
+ B("Centers and groups","4 centers with clean-up","🔄","routine",{style:"timeline",steps:[{what:"Reading",pic:"📖",min:10},{what:"Clean up",pic:"🧹",min:1},{what:"Math",pic:"🔢",min:10},{what:"Clean up",pic:"🧹",min:1},{what:"Writing",pic:"✏️",min:10},{what:"Clean up",pic:"🧹",min:1},{what:"Play",pic:"🧸",min:10}],opts:{autoNext:true,chime:true,names:true}}),
+ B("Centers and groups","Small group","👥","manual",{min:15,label:"Small group",pic:"👥",style:"ring"}),
+ B("Centers and groups","Turn taking (1 minute each)","🔁","routine",{style:"firstthen",steps:[{what:"My turn",pic:"🙋",min:1},{what:"Your turn",pic:"👉",min:1},{what:"My turn",pic:"🙋",min:1},{what:"Your turn",pic:"👉",min:1}],opts:{autoNext:true,chime:true}}),
+ B("Class games and fun","Freeze dance","💃","manual",{min:3,label:"Freeze dance",pic:"💃",style:"dots",opts:{dots:12,dot:"🎵"}}),
+ B("Class games and fun","Read aloud","📖","manual",{min:15,label:"Read aloud",pic:"📖",style:"sunset"}),
+ B("Class games and fun","Mystery picture","🎁","manual",{min:5,label:"Mystery picture",pic:"🎁",style:"reveal",opts:{revealPic:"🦄",tiles:16}}),
+ B("Class games and fun","Big countdown","🔢","manual",{min:1,label:"Countdown",pic:"🔢",style:"digital",opts:{color:"#1d1626"}})
+];
+/* makes a timer from a bank item */
+function fromBank(b){const p=JSON.parse(JSON.stringify(b));delete p.g;p.id=uid();p.opts=p.opts||{};return p}
 function presets(){const l=jget("td:timerPresets",null);if(Array.isArray(l))return l;if(Array.isArray(window.TD_TIMERS))return JSON.parse(JSON.stringify(window.TD_TIMERS));return JSON.parse(JSON.stringify(STARTERS))}
 function savePresets(l){const ok=jset("td:timerPresets",l);publishSoon();return ok}
 function find(id){return presets().find(p=>p.id===id)||null}
@@ -159,7 +212,47 @@ const DRAW={
  tokens(M,O){let n,lit;if(O.perStep&&M.segs.length>1){n=M.segs.length;lit=Math.min(n,M.idx)}else{n=Math.max(1,Math.min(20,+O.tokens||5));lit=M.after?n:(M.cur?Math.floor((1-frac(M))*n+1e-6):0)}
   return `<div class="tt-tok" style="--n:${Math.min(n,10)}">${Array.from({length:n},(_,k)=>`<span class="${k<lit?"on":""}">${pic(O.token||"⭐")}</span>`).join("")}</div>`},
  steps(M,O){const W=windowSegs(M,O);if(!W.length)return empty("No steps yet.");
-  return `<div class="tt-steps">${W.map(x=>{const done=M.t>=x.b||M.idx>x.i,on=M.idx===x.i;return `<div class="tt-st ${on?"on":""} ${done?"done":""}">${O.pics?pic(x.pic):""}${O.names?`<b>${esc(x.what)}</b>`:""}${on?`<span class="tt-mini"><i style="width:${(frac(M)*100).toFixed(1)}%;background:${colorNow(M,O)}"></i></span>`:""}${done?`<span class="tt-ck">✓</span>`:""}</div>`}).join("")}</div>`}
+  return `<div class="tt-steps">${W.map(x=>{const done=M.t>=x.b||M.idx>x.i,on=M.idx===x.i;return `<div class="tt-st ${on?"on":""} ${done?"done":""}">${O.pics?pic(x.pic):""}${O.names?`<b>${esc(x.what)}</b>`:""}${on?`<span class="tt-mini"><i style="width:${(frac(M)*100).toFixed(1)}%;background:${colorNow(M,O)}"></i></span>`:""}${done?`<span class="tt-ck">✓</span>`:""}</div>`}).join("")}</div>`},
+
+ hourglass(M,O){const f=frac(M),c=O.color,run=M.cur&&M.run!==false&&f>0&&f<1;
+  const top=f,bot=1-f;const tH=70*top,bH=70*bot;
+  return svgBox(`<defs><clipPath id="hgT"><path d="M52 22 H148 Q148 70 104 98 H96 Q52 70 52 22Z"/></clipPath><clipPath id="hgB"><path d="M96 102 H104 Q148 130 148 178 H52 Q52 130 96 102Z"/></clipPath></defs>
+   <rect x="40" y="8" width="120" height="14" rx="5" fill="#8a6d4b"/><rect x="40" y="178" width="120" height="14" rx="5" fill="#8a6d4b"/>
+   <g clip-path="url(#hgT)"><rect x="40" y="${(98-tH).toFixed(1)}" width="120" height="${tH.toFixed(1)}" fill="${c}"/></g>
+   <g clip-path="url(#hgB)"><path d="M40 178 L40 ${(178-bH).toFixed(1)} Q100 ${(178-bH-14*Math.min(1,bot*3)).toFixed(1)} 160 ${(178-bH).toFixed(1)} L160 178Z" fill="${c}"/></g>
+   ${run?`<line x1="100" y1="96" x2="100" y2="${(176-bH).toFixed(1)}" stroke="${c}" stroke-width="3" stroke-dasharray="4 4"><animate attributeName="stroke-dashoffset" from="0" to="-16" dur=".6s" repeatCount="indefinite"/></line>`:""}
+   <path d="M52 22 H148 Q148 70 104 98 H96 Q52 70 52 22Z M96 102 H104 Q148 130 148 178 H52 Q52 130 96 102Z" fill="none" stroke="#333" stroke-width="4"/>`,4)},
+ traffic(M,O){const l=M.cur?M.left:0,warn=O.warn>0?O.warn*60:M.total*.2;const k=!M.cur||l<=0?"r":l<=warn?"y":"g";
+  const L=(id,col,y)=>`<circle cx="100" cy="${y}" r="26" fill="${k===id?col:"#3a3a3a"}" ${k===id?`style="filter:drop-shadow(0 0 10px ${col})"`:""}/>`;
+  return `<div class="tt-traffic">${svgBox(`<rect x="62" y="6" width="76" height="188" rx="22" fill="#1d1626"/>${L("r","#e2453c",42)}${L("y","#f2c200",100)}${L("g","#2bb673",158)}`,4)}<b class="tt-tw">${k==="g"?"Keep going":k==="y"?"Almost done":"Stop. Time's up!"}</b></div>`},
+ race(M,O){const p=1-frac(M);return `<div class="tt-race"><div class="tt-track"><i style="width:${(p*100).toFixed(2)}%;background:${O.color}"></i><span class="tt-racer" style="left:${(p*100).toFixed(2)}%">${pic(O.racer||"🚗")}</span></div><span class="tt-goal">${pic(O.goal||"🏁")}</span></div>`},
+ candle(M,O){const f=frac(M),h=20+130*f,y=180-h,lit=M.cur&&f>0;
+  return svgBox(`<ellipse cx="100" cy="184" rx="62" ry="10" fill="#c9b79c"/>
+   <rect x="72" y="${y.toFixed(1)}" width="56" height="${h.toFixed(1)}" rx="8" fill="${O.color}"/><rect x="80" y="${(y+6).toFixed(1)}" width="10" height="${Math.max(0,h-14).toFixed(1)}" rx="5" fill="#fff" opacity=".35"/>
+   <path d="M100 ${(y-2).toFixed(1)} v-10" stroke="#333" stroke-width="3"/>
+   ${lit?`<path d="M100 ${(y-46).toFixed(1)} Q116 ${(y-24).toFixed(1)} 100 ${(y-10).toFixed(1)} Q84 ${(y-24).toFixed(1)} 100 ${(y-46).toFixed(1)}Z" fill="#ffb300"><animateTransform attributeName="transform" type="scale" values="1 1;1.04 .94;1 1" dur=".8s" repeatCount="indefinite" additive="sum"/></path><path d="M100 ${(y-34).toFixed(1)} Q107 ${(y-22).toFixed(1)} 100 ${(y-13).toFixed(1)} Q93 ${(y-22).toFixed(1)} 100 ${(y-34).toFixed(1)}Z" fill="#fff3b0"/>`:`<path d="M100 ${(y-14).toFixed(1)} q6 -10 0 -18 q-6 -8 0 -16" fill="none" stroke="#999" stroke-width="2"/>`}`,4)},
+ flower(M,O){const g=1-frac(M),h=20+120*g,top=182-h,bloom=M.after||(M.cur&&g>=.999),bud=8+10*g;
+  const petals=bloom?[0,1,2,3,4,5].map(k=>{const[x,y]=polar(100,top,20,k/6*Math.PI*2);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" fill="${O.color}"/>`}).join("")+`<circle cx="100" cy="${top.toFixed(1)}" r="12" fill="#ffcf3f"/>`:`<ellipse cx="100" cy="${(top-bud/2).toFixed(1)}" rx="${(bud*.6).toFixed(1)}" ry="${bud.toFixed(1)}" fill="${O.color}"/>`;
+  const lv=h>50?`<path d="M100 ${(182-h*.45).toFixed(1)} q-26 -6 -32 -24 q24 0 32 20" fill="#2bb673"/>`:"";const lv2=h>90?`<path d="M100 ${(182-h*.7).toFixed(1)} q26 -6 32 -24 q-24 0 -32 20" fill="#2bb673"/>`:"";
+  return svgBox(`<path d="M58 182 h84 l-10 16 h-64z" fill="#c8693c"/><rect x="54" y="172" width="92" height="12" rx="4" fill="#a4532c"/><path d="M100 182 V${top.toFixed(1)}" stroke="#2b8a4f" stroke-width="6" stroke-linecap="round"/>${lv}${lv2}${petals}`,4)},
+ sunset(M,O){const g=1-frac(M),sy=40+130*g;const sky=["#8fd3ff","#ffd08a","#ff8a5c","#5b3c88","#1d1d3a"];const i=Math.min(3,Math.floor(g*4)),t=g*4-i;
+  const mix=(a,b,t)=>{const p=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));const A=p(a),B=p(b);return "#"+A.map((v,k)=>Math.round(v+(B[k]-v)*t).toString(16).padStart(2,"0")).join("")};
+  const col=mix(sky[i],sky[i+1],t);
+  return svgBox(`<defs><clipPath id="ssC"><rect x="0" y="0" width="200" height="200" rx="24"/></clipPath></defs><g clip-path="url(#ssC)"><rect width="200" height="200" fill="${col}"/>
+   <circle cx="100" cy="${sy.toFixed(1)}" r="30" fill="${g<.6?"#ffcf3f":"#ff7a3d"}"/>
+   ${g>.7?[[30,30],[160,40],[120,22],[60,58]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#fff" opacity="${((g-.7)/.3).toFixed(2)}"/>`).join(""):""}
+   <path d="M0 150 Q50 136 100 150 T200 148 V200 H0Z" fill="#2b8a4f"/><path d="M0 170 Q60 156 120 172 T200 166 V200 H0Z" fill="#1f6e3d"/></g>`,4)},
+ pizza(M,O){const n=Math.max(2,Math.min(16,+O.slices||8)),left=M.after?0:M.cur?Math.ceil(frac(M)*n-1e-9):n,R=86;
+  let sl="";for(let k=0;k<n;k++){const a0=k/n*Math.PI*2,a1=(k+1)/n*Math.PI*2;if(k<left){sl+=`<path d="${arcPath(100,100,R,a0,a1)}" fill="#f2b33d" stroke="#c97b20" stroke-width="2"/>`;
+    const[px,py]=polar(100,100,R*.6,(a0+a1)/2);sl+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${Math.max(4,30/n+3).toFixed(1)}" fill="#c0392b"/>`}
+   else sl+=`<path d="${arcPath(100,100,R,a0,a1)}" fill="none" stroke="#d8cfe6" stroke-width="1.5" stroke-dasharray="3 3"/>`}
+  return svgBox(`<circle cx="100" cy="100" r="${R+8}" fill="#fff" stroke="#d8cfe6" stroke-width="3"/>${sl}`,4)},
+ dots(M,O){const n=Math.max(2,Math.min(30,+O.dots||10)),left=M.after?0:M.cur?Math.ceil(frac(M)*n-1e-9):n,cols=Math.min(n,Math.ceil(Math.sqrt(n*1.6)));
+  return `<div class="tt-dots" style="--c:${cols}">${Array.from({length:n},(_,k)=>`<span class="${k<left?"":"gone"}">${pic(O.dot||"🔵")}</span>`).join("")}</div>`},
+ reveal(M,O){const n=Math.max(4,Math.min(36,+O.tiles||12)),off=M.after?n:M.cur?Math.floor((1-frac(M))*n+1e-9):0,cols=n<=6?3:n<=12?4:n<=20?5:6,rows=Math.ceil(n/cols);
+  /* a fixed shuffled order so squares come off in a scattered way */
+  const ord=Array.from({length:cols*rows},(_,k)=>k).sort((a,b)=>((a*37+11)%97)-((b*37+11)%97));const gone=new Set(ord.slice(0,off));
+  return `<div class="tt-reveal"><div class="tt-rpic">${pic(O.revealPic||"🎉")}</div><div class="tt-rgrid" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${Array.from({length:cols*rows},(_,k)=>`<i class="${gone.has(k)?"off":""}" style="--h:${(k*47)%360}"></i>`).join("")}</div></div>`}
 };
 function svgBox(inner,pad){return `<svg class="tt-svg" viewBox="${-pad} ${-pad} ${200+pad*2} ${200+pad*2}" aria-hidden="true">${inner}</svg>`}
 function empty(t){return `<div class="tt-empty">${esc(t)}</div>`}
@@ -206,10 +299,10 @@ function mount(el,P0,mo){mo=mo||{};let P=typeof P0==="string"?find(P0):P0;let r=
 
 /* ---------- publishing presets to every device ---------- */
 function gh(){let tok=jget("td:ghToken",""),repo=jget("td:ghRepo","");if(!repo&&NAME){const p=location.pathname.split("/").filter(Boolean)[0];if(p)repo=NAME+"/"+p}return{tok,repo,auto:jget("td:ghAuto",true),on:!!(tok&&repo)}}
-function fileText(){return "/* MY TIMER PRESETS ("+(NAME||"my")+")\n   Made with Teacher Dash Timer Studio on "+new Date().toLocaleDateString()+".\n   Change them in Timer Studio (hubs/timers/). */\n\nwindow.TD_TIMERS = "+JSON.stringify(presets(),null,1)+";\n"}
+function fileText(){return "/* MY TIMER PRESETS ("+(NAME||"my")+")\n   Made with Teacher Dash Visuals Studio on "+new Date().toLocaleDateString()+".\n   Change them in Visuals Studio (hubs/timers/). */\n\nwindow.TD_TIMERS = "+JSON.stringify(presets(),null,1)+";\n"}
 let pt;function publishSoon(){const g=gh();if(g.on&&g.auto!==false){clearTimeout(pt);pt=setTimeout(publish,1500)}}
 function publish(){const g=gh();if(!g.on)return Promise.resolve(false);const url="https://api.github.com/repos/"+g.repo+"/contents/"+FILE,H={"Accept":"application/vnd.github+json","Authorization":"Bearer "+g.tok};
- note("busy");return fetch(url,{headers:H}).then(r=>r.status===404?{}:r.json()).then(j=>fetch(url,{method:"PUT",headers:H,body:JSON.stringify({message:"Update timer presets from Timer Studio",content:btoa(unescape(encodeURIComponent(fileText()))),sha:j.sha})})).then(r=>{note(r.ok?"ok":"err");return r.ok}).catch(()=>{note("err");return false})}
+ note("busy");return fetch(url,{headers:H}).then(r=>r.status===404?{}:r.json()).then(j=>fetch(url,{method:"PUT",headers:H,body:JSON.stringify({message:"Update timer presets from Visuals Studio",content:btoa(unescape(encodeURIComponent(fileText()))),sha:j.sha})})).then(r=>{note(r.ok?"ok":"err");return r.ok}).catch(()=>{note("err");return false})}
 function note(s){document.dispatchEvent(new CustomEvent("tdtimer:publish",{detail:s}))}
 function download(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([fileText()],{type:"text/javascript"}));a.download=(NAME||"my")+"-timers.js";document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}
 
@@ -245,7 +338,14 @@ const css=document.createElement("style");css.textContent=`
 .tt-steps{display:flex;gap:1.5cqmin;width:98%;justify-content:center}.tt-st{position:relative;flex:1 1 0;min-width:0;max-width:12em;border:3px solid currentColor;border-radius:16px;padding:.4em;display:flex;flex-direction:column;align-items:center;gap:.25em;background:rgba(255,255,255,.55);color:#1d1626}
 .tt-st .tdpic{font-size:clamp(28px,12cqmin,110px)}.tt-st b{font-size:clamp(12px,3.4cqmin,26px)}.tt-st.on{background:#fff;box-shadow:0 0 0 5px #ffcf3f;transform:scale(1.05)}.tt-st.done{opacity:.5}.tt-ck{position:absolute;top:-.4em;right:-.3em;background:#2bb673;color:#fff;border-radius:50%;width:1.4em;height:1.4em;display:grid;place-items:center;font-weight:900}
 .tt-ctl{display:flex;gap:.5em;flex-wrap:wrap;justify-content:center}.tt-ctl button{font:inherit;font-weight:900;font-size:clamp(14px,3cqmin,20px);border:2px solid currentColor;background:rgba(255,255,255,.85);color:#1d1626;border-radius:12px;padding:.35em .9em;min-height:44px;cursor:pointer}.tt-ctl button.on{background:#ffcf3f}.tt-ctl button.hot{background:#2bb673;color:#fff}
+.tt-traffic{display:flex;flex-direction:column;align-items:center;height:100%;max-height:100%;gap:.3em}.tt-traffic .tt-svg{flex:1;min-height:0}.tt-tw{font:600 clamp(16px,6cqmin,40px) Fredoka,Nunito,sans-serif}
+.tt-race{display:flex;align-items:center;gap:2cqw;width:96%}.tt-track{position:relative;flex:1;height:clamp(28px,12cqh,70px);border-radius:999px;background:repeating-linear-gradient(90deg,rgba(127,127,127,.25) 0 18px,rgba(127,127,127,.12) 18px 36px);border:3px solid currentColor}.tt-track>i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;opacity:.55}
+.tt-racer{position:absolute;top:50%;transform:translate(-50%,-55%);font-size:clamp(40px,22cqmin,150px);transition:left .5s linear}.tt-racer .tdpic,.tt-goal .tdpic{font-size:1em;width:1em;height:1em}.tt-goal{font-size:clamp(40px,22cqmin,150px)}
+.tt-dots{display:grid;grid-template-columns:repeat(var(--c),1fr);gap:2cqmin;width:min(96%,calc(var(--c) * 18cqh))}.tt-dots span{aspect-ratio:1;display:grid;place-items:center;font-size:min(calc(70cqw / var(--c)),16cqh);transition:opacity .4s,transform .4s}.tt-dots span .tdpic{font-size:1em;width:1em;height:1em}.tt-dots span.gone{opacity:.08;transform:scale(.5)}
+.tt-reveal{position:relative;height:100%;max-height:min(100cqh,100cqw);aspect-ratio:1;max-width:100%;border:4px solid currentColor;border-radius:18px;overflow:hidden;background:#fff}
+.tt-rpic{position:absolute;inset:0;display:grid;place-items:center;font-size:min(70cqh,70cqw)}.tt-rpic .tdpic,.tt-rpic img.tdpic{width:100%;height:100%;font-size:1em;object-fit:cover}
+.tt-rgrid{position:absolute;inset:0;display:grid}.tt-rgrid i{background:hsl(var(--h) 60% 72%);border:2px solid #fff;transition:opacity .6s,transform .6s}.tt-rgrid i.off{opacity:0;transform:scale(.4) rotate(20deg)}
 `;document.head.appendChild(css);
 
-window.TDTimer={mount,presets,savePresets,find,STYLES,USES,OPT_DEF,COLORS,STARTERS,publish,download,gh,uid,model,steps,newRun};
+window.TDTimer={mount,presets,savePresets,find,STYLES,USES,OPT_DEF,COLORS,STARTERS,BANK,fromBank,publish,download,gh,uid,model,steps,newRun};
 })();

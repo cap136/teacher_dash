@@ -367,7 +367,7 @@ const CARDS={
  apps:{n:"Big buttons",e:"🚀",d:"Your pinned apps and links.",wide:true},
  nownext:{n:"Now and next",e:"➡️",d:"What's happening now and what's next, with pictures.",wide:true},
  daywheel:{n:"Day wheel and timeline",e:"🎡",d:"Your school day as a wheel, a time-left wheel or a timeline. Enter the day and its activities.",wide:true},
- timer:{n:"Visual timer",e:"⏱️",d:"Any timer from Timer Studio: red wedge, jar, battery, First-Then, routines and more.",multi:true},
+ timer:{n:"Visual timer",e:"⏱️",d:"Any timer from Visuals Studio: red wedge, jar, battery, First-Then, routines and more.",multi:true},
  schedule:{n:"Today's schedule",e:"🗓️",d:"Your day with pictures. Edit it right on the card."},
  homenotes:{n:"Home notes",e:"✉️",d:"Who has a note today, and a shortcut to write them."},
  screens:{n:"Big screen",e:"📺",d:"Open a class screen: schedule, timer, First-Then and more."},
@@ -400,7 +400,7 @@ function drawCard(c){
   case"apps":{const items=allItems();const pins=(CFG.pinned||[]).map(n=>items.find(i=>i.name===n)).filter(Boolean);
    el.innerHTML=`<div class="pins compact">${(pins.length?pins:items.slice(0,8)).map(t=>tileHTML(t)).join("")}</div>`;break}
   case"nownext":el.innerHTML=`<div class="nowbox" id="nowbox"></div>`;drawSched();break;
-  case"daywheel":{el.innerHTML=card("",`<div class="ddhost" style="min-height:340px;display:flex;flex-direction:column"></div><div class="row" style="justify-content:flex-end;margin-top:6px"><a class="btn gh sm" href="hubs/day/index.html" target="_blank" rel="noopener">🧒 Student view ↗</a><a class="btn gh sm" href="hubs/timers/index.html" target="_blank" rel="noopener">⏱️ Timer Studio ↗</a><a class="btn gh sm" href="hubs/screens/index.html#daywheel" target="_blank" rel="noopener">📺 Big screen ↗</a></div>`);
+  case"daywheel":{el.innerHTML=card("",`<div class="ddhost" style="min-height:340px;display:flex;flex-direction:column"></div><div class="row" style="justify-content:flex-end;margin-top:6px"><a class="btn gh sm" href="hubs/day/index.html" target="_blank" rel="noopener">🧒 Student view ↗</a><a class="btn gh sm" href="hubs/timers/index.html" target="_blank" rel="noopener">🎨 Visuals Studio ↗</a><a class="btn gh sm" href="hubs/screens/index.html#daywheel" target="_blank" rel="noopener">📺 Big screen ↗</a></div>`);
    if(window.TDDay)TDDay.mount(el.querySelector(".ddhost"),{view:o.view||"day",onView:v=>{c.opt.view=v;saveHome()},onSave:()=>{const sv=store.get("cfg",{});CFG.dayPlan=sv.dayPlan;if(sv.dayLook)CFG.dayLook=sv.dayLook;if(sv.schedule)CFG.schedule=sv.schedule;changed();HOME.filter(x=>x.type!=="daywheel").forEach(drawCard)}});break}
   case"schedule":el.innerHTML=`<div class="card" id="schedCard" style="height:100%"></div>`;drawSchedCard();break;
   case"homenotes":{const done=STU.filter(x=>N[x.id+"|"+today]);
@@ -1058,7 +1058,7 @@ function readSetup(){
  return {homeNotes,title1:$("#cT1").value.trim(),title2:$("#cT2").value.trim(),logo:LOGO,headerTextColor:col("cHT"),titleColor:col("cTC"),textColor:col("cPT"),teacherName:$("#cName").value.trim(),school:$("#cSchool").value.trim(),room:$("#cRoom").value.trim(),accentColor:$("#cColor").value,tagline:$("#cTag").value.trim(),
   schedule:sched,tools,toolGroups,removedTools,linkGroups:readLinks(),pinned:[...document.querySelectorAll("#cPins [aria-pressed=true]")].map(b=>b.dataset.pin)};
 }
-const SETTINGS_KEYS=["title1","title2","logo","teacherName","school","room","tagline","accentColor","headerTextColor","titleColor","textColor","schedule","tools","toolGroups","removedTools","resourceSheetCsv","resourceLibraryName","homeNotes","home","linkGroups","pinned","today"];
+const SETTINGS_KEYS=["title1","title2","logo","teacherName","school","room","tagline","accentColor","headerTextColor","titleColor","textColor","schedule","tools","toolGroups","removedTools","resourceSheetCsv","resourceLibraryName","homeNotes","home","linkGroups","pinned","today","drivePics"];
 function myName(){const r=GH.repo()||guessRepo();return (r.split("/")[0]||"my").toLowerCase()}
 function configFile(c){
  const keep={};SETTINGS_KEYS.forEach(k=>{const v=k==="home"?(store.get("home",null)||c.home):c[k];if(v!==undefined)keep[k]=v});
