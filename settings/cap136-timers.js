@@ -8,7 +8,7 @@ window.TD_TIMERS = [
   "name": "Time left in this activity",
   "emoji": "⏳",
   "source": "day",
-  "style": "wedge",
+  "style": "battery",
   "opts": {
    "face": "fit"
   },
