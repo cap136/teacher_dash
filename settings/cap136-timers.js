@@ -1,13 +1,13 @@
 /* MY TIMER PRESETS (cap136)
-   Made with Teacher Dash Timer Studio on 12/7/2026.
-   Change them in Timer Studio (hubs/timers/). */
+   Made with Teacher Dash Visuals Studio on 12/8/2026.
+   Change them in Visuals Studio (hubs/timers/). */
 
 window.TD_TIMERS = [
  {
   "id": "s-left",
   "name": "Time left in this activity",
   "emoji": "⏳",
-  "source": "day",
+  "source": "manual",
   "style": "battery",
   "opts": {
    "face": "fit"
