@@ -66,12 +66,13 @@ const COLORS=["#e2453c","#ff8a00","#f2c200","#2bb673","#1e88e5","#5b3c88","#d81b
 const OPT_DEF={color:"#e2453c",warn:1,warnColor:"#f2c200",label:true,digits:true,next:true,chime:true,speak:false,dir:"empty",
  face:"fit",ticks:"auto",nums:true,count:"all",pics:true,names:false,hand:true,fade:true,tokens:5,token:"⭐",perStep:false,cells:5,size:1,bg:"none",controls:true,autoNext:true,
  racer:"🚗",goal:"🏁",revealPic:"🎉",tiles:12,dots:10,dot:"🔵",slices:8,
- textFont:"round",textSize:1,textColor:"",textCase:"none",w1:"First",w2:"Then"};
+ textFont:"round",textSize:1,textColor:"",textCase:"none",w1:"First",w2:"Then",
+ tokMode:"spread",tokMin:2,tokEmpty:"faded",reward:"",rewardText:"",tokChime:true,tokCap:true};
 /* which options each style uses (the Studio shows only these) */
 const USES={
  wedge:["face","ticks","nums","color"],ring:["color","dir"],pie:["count","pics","names","hand","fade"],clock:["color","nums"],
  digital:["color"],words:[],bar:["dir","color"],timeline:["count","pics","names","fade"],jar:["dir","color"],battery:["cells","color"],
- firstthen:["color"],tokens:["tokens","token","perStep"],steps:["count","pics","names"],
+ firstthen:["color"],tokens:["tokens","token","perStep","tokMode"],steps:["count","pics","names"],
  hourglass:["color"],traffic:[],race:["racer","goal","color"],candle:["color"],flower:["color"],sunset:[],
  pizza:["slices"],dots:["dots","dot"],reveal:["revealPic","tiles"]
 };
@@ -210,8 +211,12 @@ const DRAW={
   return `<div class="tt-batt"><div class="tt-bcase">${Array.from({length:n},(_,k)=>`<i style="background:${n-k<=on?c:"transparent"}"></i>`).join("")}</div><span class="tt-bcap"></span></div>`},
  firstthen(M,O){if(!M.cur&&!M.next)return empty(M.after?"All done!":"Nothing yet.");const f=frac(M);
   return `<div class="tt-ft"><div class="tt-c on" data-ed="${M.idx}"><small>${esc(O.w1||"First")}</small>${M.cur?pic(M.cur.pic)+`<b>${esc(M.cur.what)}</b><span class="tt-mini"><i style="width:${(f*100).toFixed(1)}%;background:${colorNow(M,O)}"></i></span>`:`<b>Not yet</b>`}</div><div class="tt-arr">➜</div><div class="tt-c" data-ed="${M.next?M.idx+1:""}"><small>${esc(O.w2||"Then")}</small>${M.next?pic(M.next.pic)+`<b>${esc(M.next.what)}</b>`:`${pic("🎉")}<b>All done!</b>`}</div></div>`},
- tokens(M,O){let n,lit;if(O.perStep&&M.segs.length>1){n=M.segs.length;lit=Math.min(n,M.idx)}else{n=Math.max(1,Math.min(20,+O.tokens||5));lit=M.after?n:(M.cur?Math.floor((1-frac(M))*n+1e-6):0)}
-  return `<div class="tt-tok" style="--n:${Math.min(n,10)}">${Array.from({length:n},(_,k)=>`<span class="${k<lit?"on":""}">${pic(O.token||"⭐")}</span>`).join("")}</div>`},
+ tokens(M,O){let n,lit,per=false;if(O.perStep&&M.segs.length>1){n=M.segs.length;lit=Math.min(n,M.idx);per=true}else{n=Math.max(1,Math.min(30,+O.tokens||5));lit=M.after?n:(M.cur?Math.floor((1-frac(M))*n+1e-6):0)}
+  const full=lit>=n,rw=O.reward||O.rewardText,cols=Math.min(n+(rw?1:0),10);
+  const every=per?"":(()=>{const sec=M.total/n;return sec>=60?`${Math.round(sec/6)/10} min`:`${Math.round(sec)} sec`})();
+  const box=k=>{const on=k<lit;return `<span class="${on?"on":""} tk-${O.tokEmpty||"faded"}">${on||O.tokEmpty==="faded"?pic(O.token||"⭐"):O.tokEmpty==="number"?`<em>${k+1}</em>`:""}</span>`};
+  return `<div class="tt-tokw" data-lit="${lit}"><div class="tt-tok" style="--n:${cols}">${Array.from({length:n},(_,k)=>box(k)).join("")}${rw?`<span class="tt-rw ${full?"on":""}">${O.reward?pic(O.reward):""}${O.rewardText?`<b>${esc(O.rewardText)}</b>`:""}</span>`:""}</div>
+   ${O.tokCap!==false?`<div class="tt-tokcap">${full?(rw?`🎉 You earned ${esc(O.rewardText||"it")}!`:"🎉 All tokens earned!"):`${lit} of ${n} earned${every?` · 1 every ${every}`:""}`}</div>`:""}</div>`},
  steps(M,O){const W=windowSegs(M,O);if(!W.length)return empty("No steps yet.");
   return `<div class="tt-steps">${W.map(x=>{const done=M.t>=x.b||M.idx>x.i,on=M.idx===x.i;return `<div class="tt-st ${on?"on":""} ${done?"done":""}" data-ed="${x.i}">${O.pics?pic(x.pic):""}${O.names?`<b>${esc(x.what)}</b>`:""}${on?`<span class="tt-mini"><i style="width:${(frac(M)*100).toFixed(1)}%;background:${colorNow(M,O)}"></i></span>`:""}${done?`<span class="tt-ck">✓</span>`:""}</div>`}).join("")}</div>`},
 
@@ -279,6 +284,7 @@ function wordStyle(el,O){const f=FONTS[O.textFont]||FONTS.round;loadFont(O.textF
 
 /* ---------- sounds ---------- */
 let AC=null;function chime(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const c=AC;[0,.3,.6].forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=[660,880,990][i];o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.22,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.5);o.start(c.currentTime+t);o.stop(c.currentTime+t+.55)})}catch(e){}}
+function ding(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const c=AC,o=c.createOscillator(),g=c.createGain();o.type="triangle";o.frequency.setValueAtTime(1046,c.currentTime);o.frequency.setValueAtTime(1568,c.currentTime+.08);o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.2,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.45);o.start();o.stop(c.currentTime+.5)}catch(e){}}
 function say(t){try{if(t&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}}
 
 /* ---------- mount a timer into a box ---------- */
@@ -302,7 +308,7 @@ function mount(el,P0,mo){mo=mo||{};let P=typeof P0==="string"?find(P0):P0;let r=
   if(P.source!=="day")settle(P,r,O,onEnd);
   const M=model(P,r);
   if(P.source==="day"){if(lastDayCur!==null&&M.cur!==lastDayCur&&M.cur&&(!lastDayCur||M.cur.a!==lastDayCur.a))onEnd(lastDayCur,M.cur);lastDayCur=M.cur}
-  const v=el.querySelector(".tt-view");if(v)v.innerHTML=view(P,M,O);
+  const v=el.querySelector(".tt-view");if(v){v.innerHTML=view(P,M,O);const tw=v.querySelector(".tt-tokw");if(tw){const l=+tw.dataset.lit;if(O.tokChime!==false&&el._lit!=null&&l>el._lit&&r.at)ding();el._lit=l}else el._lit=null}
   const g=el.querySelector('[data-t="go"]');if(g){const S=steps(P);g.textContent=r.at?"⏸ Pause":r.idx>=S.length?"↺ Again":(r.acc>0||r.idx>0)?"▶ Keep going":"▶ Start";g.classList.toggle("on",!r.at)}
   const nb=el.querySelector('[data-t="next"]');if(nb)nb.classList.toggle("hot",!!r.held)};
  const iv=setInterval(()=>tick(),500);
@@ -361,6 +367,13 @@ const css=document.createElement("style");css.textContent=`
 .tt b,.tt .tt-next,.tt .tt-words,.tt .tt-tlb span,.tt .tt-c small{color:var(--tt-tc,inherit)}
 .tt b,.tt .tt-next,.tt .tt-words,.tt .tt-tlb span{text-transform:var(--tt-case,none)}
 .tt b,.tt .tt-next,.tt .tt-words,.tt .tt-tlb span,.tt .tt-c small{zoom:var(--tt-ts,1)}
+.tt-tokw{display:flex;flex-direction:column;align-items:center;gap:1.2cqmin;width:100%}
+.tt-tok span.tk-outline,.tt-tok span.tk-number{opacity:1;filter:none}.tt-tok span.tk-number em{font:700 calc(min(30cqw / var(--n),11cqh)) Fredoka,Nunito,sans-serif;font-style:normal;opacity:.45}
+.tt-tok span.on{border-style:solid}
+.tt-rw{aspect-ratio:1;border:4px solid currentColor;border-radius:18%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em;font-size:calc(min(50cqw / var(--n),18cqh));background:#fff4c2;color:#1d1626;opacity:.55;filter:grayscale(.6)}
+.tt-rw .tdpic{font-size:1em}.tt-rw b{font-size:max(11px,.28em);line-height:1.1;text-align:center}.tt-rw.on{opacity:1;filter:none;box-shadow:0 0 0 6px #ffcf3f;animation:ttpop .6s ease 2}
+@keyframes ttpop{50%{transform:scale(1.08)}}
+.tt-tokcap{font-weight:900;font-size:clamp(13px,3.6cqmin,26px);zoom:var(--tt-ts,1)}
 `;document.head.appendChild(css);
 
 window.TDTimer={FONTS,loadFont,mount,presets,savePresets,find,STYLES,USES,OPT_DEF,COLORS,STARTERS,BANK,fromBank,publish,download,gh,uid,model,steps,newRun};

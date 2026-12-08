@@ -43,6 +43,8 @@ main{display:grid;grid-template-columns:250px minmax(0,1fr) 400px;gap:16px;paddi
 .more{margin-top:12px}.more summary{cursor:pointer;font-weight:900;color:var(--accent);padding:6px 0}
 .pv .stage{height:min(58vh,560px)}
 .modal[hidden]{display:none}
+.optsfirst{background:#fbf8ff;border:2px solid var(--line)!important;border-radius:14px;padding:10px!important;margin:4px 0 12px!important}
+.tokbox .step{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:12px;padding:2px;background:#fff}.tokbox .step button{width:40px;height:40px;border:none;border-radius:10px;background:var(--soft);font-size:22px;font-weight:900}.tokbox .step b{min-width:2ch;text-align:center;font-size:20px}
 .picb.big{width:64px;height:72px;flex-direction:column;gap:0;font-size:30px;line-height:1}.picb.big em{font:900 11px Nunito,sans-serif;font-style:normal;color:var(--accent)}.picb.big .tdpic{width:40px;height:40px;font-size:32px}
 .fonts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fonts button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 8px;text-align:left;min-height:54px;display:flex;flex-direction:column}.fonts button b{font-size:12px;font-family:Nunito,sans-serif;color:var(--mute)}.fonts button span{font-size:18px}.fonts button[aria-pressed=true]{border-color:var(--ink);background:#fff4c2}
 .edon #stage [data-ed]{outline:3px dashed transparent;outline-offset:3px;cursor:pointer;border-radius:12px;transition:outline-color .15s}
@@ -189,7 +191,15 @@ function drawEd(){
  ${uses.includes("count")?sel("count","How many activities/steps to show",[["all","All of them"],["1","1 (now)"],["2","2"],["3","3"],["4","4"],["5","5"],["6","6"]]):""}
  ${uses.includes("dir")?sel("dir","Direction",[["empty","Empties as time goes"],["fill","Fills up as time goes"]]):""}
  ${uses.includes("cells")?`<label class="f">Battery bars<input type="number" min="2" max="10" data-num="cells" value="${O.cells}" style="width:80px"></label>`:""}
- ${uses.includes("tokens")?`<div class="row"><label class="f">How many tokens<input type="number" min="1" max="20" data-num="tokens" value="${O.tokens}" style="width:80px"></label><label class="f">Token<button class="picb" data-pk="token">${pic(O.token)}</button></label></div>${chk("perStep","One token per finished step (routines)")}`:""}
+ ${uses.includes("tokens")?`<div class="tokbox">
+  ${p.source==="routine"?chk("perStep","One token for each finished step"):""}
+  ${!(p.source==="routine"&&O.perStep)?`<div class="seg" style="margin-bottom:8px"><button data-tmode="spread" aria-pressed="${O.tokMode!=="each"}">Spread over the time</button>${p.source==="manual"?`<button data-tmode="each" aria-pressed="${O.tokMode==="each"}">Minutes for each token</button>`:""}</div>
+  <div class="row"><label class="f">How many tokens<span class="step"><button data-tstep="-1" aria-label="One less">−</button><b>${O.tokens}</b><button data-tstep="1" aria-label="One more">＋</button></span></label>
+   ${O.tokMode==="each"&&p.source==="manual"?`<label class="f">Minutes each<input type="number" min="0.25" step="0.25" max="60" data-tokmin value="${O.tokMin}" style="width:80px"></label><span class="note">= ${Math.round(O.tokens*O.tokMin*100)/100} min total</span>`:`<span class="note">${p.source==="manual"?`1 token every ${Math.round((p.min||5)/O.tokens*100)/100} min`:""}</span>`}</div>`:""}
+  <div class="row" style="margin-top:8px"><label class="f">Token<button class="picb" data-pk="token">${pic(O.token)}</button></label>
+   <label class="f">Empty spots<select data-sel="tokEmpty"><option value="faded" ${O.tokEmpty==="faded"?"selected":""}>Faded token</option><option value="outline" ${O.tokEmpty==="outline"?"selected":""}>Empty box</option><option value="number" ${O.tokEmpty==="number"?"selected":""}>Numbers 1, 2, 3</option></select></label></div>
+  <div class="row" style="margin-top:8px"><label class="f">Working for<button class="picb" data-pk="reward">${O.reward?pic(O.reward):"➕"}</button></label><label class="f" style="flex:1">Reward words<input type="text" data-wtxt="rewardText" value="${esc(O.rewardText)}" placeholder="iPad time"></label>${O.reward||O.rewardText?`<button class="btn sm gh" data-nore>✕</button>`:""}</div>
+  ${chk("tokChime","Ding when a token is earned")}${chk("tokCap","Show \"3 of 5 earned\" under the board")}</div>`:""}
  ${uses.includes("racer")?`<div class="row"><label class="f">Traveler<button class="picb" data-pk="racer">${pic(O.racer)}</button></label><label class="f">Finish<button class="picb" data-pk="goal">${pic(O.goal)}</button></label><span class="note">Try 🚀 to 🌙, 🚌 to 🏫, 🐢 to 🥬.</span></div>`:""}
  ${uses.includes("revealPic")?`<div class="row"><label class="f">Hidden picture<button class="picb" data-pk="revealPic">${pic(O.revealPic)}</button></label><label class="f">Squares<input type="number" min="4" max="36" data-num="tiles" value="${O.tiles}" style="width:80px"></label><span class="note">Use a photo of the reward, a favorite character or the next activity.</span></div>`:""}
  ${uses.includes("dots")?`<div class="row"><label class="f">How many<input type="number" min="2" max="30" data-num="dots" value="${O.dots}" style="width:80px"></label><label class="f">Picture<button class="picb" data-pk="dot">${pic(O.dot)}</button></label></div>`:""}
@@ -200,9 +210,10 @@ function drawEd(){
  if(edTab==="what")body=`<div class="grp"><h4>What it times</h4><div class="seg">${Object.entries(SRC).map(([k,[e,n]])=>`<button data-src="${k}" aria-pressed="${p.source===k}">${e} ${n}</button>`).join("")}</div><p class="note">${SRC[p.source][2]}</p></div>
   <div class="grp">${src}</div>`;
  if(edTab==="look")body=`<div class="cur"><span>${ST.e||"⏱️"}</span><div><b>${esc(ST.n||"")}</b><small>${esc(ST.d||"")}</small></div></div>
-  <div class="famchips">${FAMS.map(f=>`<button data-fam="${esc(f)}" aria-pressed="${famF===f}">${esc(f)}</button>`).join("")}</div>
+  ${OPTS.trim()?`<div class="grp optsfirst"><h4>Options for ${esc(ST.n||"this look")}</h4>${OPTS}</div>`:""}
+  <div class="grp"><h4>Change the look</h4>  <div class="famchips">${FAMS.map(f=>`<button data-fam="${esc(f)}" aria-pressed="${famF===f}">${esc(f)}</button>`).join("")}</div>
   <div class="styles">${looks.map(([k,x])=>`<button class="sty" data-sty="${k}" aria-pressed="${p.style===k}" title="${esc(x.d)}"><span>${x.e}</span>${esc(x.n)}</button>`).join("")}</div>
-  ${OPTS.trim()?`<div class="grp" style="margin-top:12px"><h4>Options for ${esc(ST.n||"this look")}</h4>${OPTS}</div>`:""}`;
+</div>`;
  if(edTab==="words")body=`<div class="grp"><h4>Font</h4><div class="fonts">${Object.entries(T.FONTS).map(([k,[n,f]])=>`<button data-font="${k}" aria-pressed="${O.textFont===k}" style="font-family:${esc(f)}"><b>${esc(n)}</b><span>Work, then break</span></button>`).join("")}</div></div>
   <div class="grp"><h4>Size</h4><div class="row"><span style="font-size:13px;font-weight:900">A</span><input type="range" min="0.6" max="2" step="0.1" data-num="textSize" value="${O.textSize}" style="flex:1" aria-label="Word size"><span style="font-size:24px;font-weight:900">A</span><button class="btn sm gh" data-tsz="1">Reset</button></div></div>
   <div class="grp"><h4>Color</h4><div class="sw"><button data-tcol="" aria-pressed="${!O.textColor}" style="background:linear-gradient(135deg,#fff 45%,#1d1626 55%)" aria-label="Same as the page"></button>${["#1d1626","#5b3c88","#1e88e5","#2b8a4f","#e2453c","#f57c00","#d81b60","#ffffff"].map(c=>`<button data-tcol="${c}" aria-pressed="${O.textColor===c}" style="background:${c}" aria-label="${c}"></button>`).join("")}<input type="color" data-tcolc value="${esc(O.textColor||"#1d1626")}" aria-label="Own color" style="width:34px;height:30px;border:none;background:none"></div></div>
@@ -231,6 +242,11 @@ function bindEd(){const p=P();const ed=$("#ed");
  ed.querySelectorAll("[data-tcase]").forEach(b=>b.onclick=()=>setOpt("textCase",b.dataset.tcase,true));
  ed.querySelectorAll("[data-tsz]").forEach(b=>b.onclick=()=>setOpt("textSize",1,true));
  ed.querySelectorAll("[data-wtxt]").forEach(i=>i.oninput=()=>setOpt(i.dataset.wtxt,i.value,false));
+ const tokTotal=pp=>{const o=Object.assign({},T.OPT_DEF,pp.opts||{});if(pp.source==="manual"&&o.tokMode==="each")pp.min=Math.max(.25,Math.round(o.tokens*o.tokMin*100)/100)};
+ ed.querySelectorAll("[data-tmode]").forEach(b=>b.onclick=()=>{const pp=P();pp.opts=pp.opts||{};pp.opts.tokMode=b.dataset.tmode;if(b.dataset.tmode==="each")pp.opts.tokMin=Math.max(.25,Math.round((pp.min||5)/(pp.opts.tokens||T.OPT_DEF.tokens)*4)/4);tokTotal(pp);save();refresh(true)});
+ ed.querySelectorAll("[data-tstep]").forEach(b=>b.onclick=()=>{const pp=P();pp.opts=pp.opts||{};pp.opts.tokens=Math.max(1,Math.min(30,(+opt("tokens")||5)+ +b.dataset.tstep));tokTotal(pp);save();refresh(true)});
+ const tm=ed.querySelector("[data-tokmin]");if(tm)tm.onchange=()=>{const pp=P();pp.opts=pp.opts||{};pp.opts.tokMin=Math.max(.25,+tm.value||1);tokTotal(pp);save();refresh(true)};
+ ed.querySelectorAll("[data-nore]").forEach(b=>b.onclick=()=>{const pp=P();pp.opts=pp.opts||{};pp.opts.reward="";pp.opts.rewardText="";save();refresh(true)});
  ed.querySelectorAll("[data-wpair]").forEach(b=>b.onclick=()=>{const [a,c]=b.dataset.wpair.split("|");const pp=P();pp.opts=pp.opts||{};pp.opts.w1=a;pp.opts.w2=c;save();refresh(true)});
  ed.querySelectorAll("[data-fam]").forEach(b=>b.onclick=()=>{famF=b.dataset.fam;drawEd()});
  $("#emo").onclick=()=>pick("Timer icon",p.emoji,v=>{p.emoji=v&&!/^(https?:|data:)/.test(v)?v:(p.emoji||"⏱️");save();refresh(true)},true);
@@ -247,6 +263,7 @@ function bindEd(){const p=P();const ed=$("#ed");
   if(k==="main")pick(p.label||"timer",p.pic,v=>{p.pic=v;save();refresh(true)});
   else if(k==="then")pick((p.then||{}).what||"break",(p.then||{}).pic,v=>{p.then=Object.assign({},p.then||{},{pic:v});save();refresh(true)});
   else if(k==="token")pick("star",opt("token"),v=>setOpt("token",v||"⭐",true));
+  else if(k==="reward")pick(opt("rewardText")||"reward",opt("reward"),v=>setOpt("reward",v||"",true));
   else if(["racer","goal","revealPic","dot"].includes(k))pick({racer:"car",goal:"finish",revealPic:"reward",dot:"circle"}[k],opt(k),v=>setOpt(k,v||T.OPT_DEF[k],true));
   else{const i=+k.slice(1);pick(p.steps[i].what,p.steps[i].pic,v=>{p.steps[i].pic=v;save();refresh(true)})}});
  const st=$("#steps");if(st){st.oninput=e=>{const r=e.target.closest("[data-i]");if(!r||!e.target.dataset.sf)return;const s=p.steps[+r.dataset.i];if(e.target.dataset.sf==="min")s.min=Math.max(.25,+e.target.value||1);else s.what=e.target.value;save();refresh(false)};
