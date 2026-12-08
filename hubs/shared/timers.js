@@ -50,7 +50,7 @@ const STYLES={
  jar:{n:"Jar",e:"🫙",fam:"Bars and strips",d:"A jar that drains (or fills) as time goes by."},
  battery:{n:"Battery",e:"🔋",fam:"Bars and strips",d:"Battery bars go out one by one."},
  firstthen:{n:"First, then",e:"1️⃣",fam:"Picture steps",d:"First card with its timer, then the next card."},
- tokens:{n:"Token board",e:"⭐",fam:"Picture steps",d:"Tokens light up as time passes, or one per finished step."},
+ tokens:{n:"Token board",e:"⭐",fam:"Picture steps",d:"Tokens fill in (or disappear) as time passes: stars, any picture, or letters that spell a word."},
  steps:{n:"Picture steps",e:"🪜",fam:"Picture steps",d:"Each step in a row; done steps get a check."},
  hourglass:{n:"Sand timer",e:"⏳",fam:"Fun to watch",d:"Sand falls from the top to the bottom."},
  traffic:{n:"Traffic light",e:"🚦",fam:"Fun to watch",d:"Green while there's time, yellow when it's almost done, red when time's up."},
@@ -59,7 +59,7 @@ const STYLES={
  flower:{n:"Growing flower",e:"🌷",fam:"Fun to watch",d:"A flower grows taller and blooms when time is up."},
  sunset:{n:"Sunset",e:"🌅",fam:"Fun to watch",d:"The sun sinks and the sky gets darker as time goes by."},
  pizza:{n:"Pizza slices",e:"🍕",fam:"Count-down pictures",d:"A slice gets eaten as each part of the time passes."},
- dots:{n:"Disappearing dots",e:"🔵",fam:"Count-down pictures",d:"Dots (or any picture) go away one by one."},
+ dots:{n:"Disappearing dots",e:"🔵",fam:"Count-down pictures",d:"Now part of Token board (Disappear).",hidden:true},
  reveal:{n:"Picture reveal",e:"🧩",fam:"Count-down pictures",d:"Squares come off a picture as time passes. The whole picture shows when time is up."}
 };
 const COLORS=["#e2453c","#ff8a00","#f2c200","#2bb673","#1e88e5","#5b3c88","#d81b60","#1d1626"];
@@ -67,12 +67,13 @@ const OPT_DEF={color:"#e2453c",warn:1,warnColor:"#f2c200",label:true,digits:true
  face:"fit",ticks:"auto",nums:true,count:"all",pics:true,names:false,hand:true,fade:true,tokens:5,token:"⭐",perStep:false,cells:5,size:1,bg:"none",controls:true,autoNext:true,
  racer:"🚗",goal:"🏁",revealPic:"🎉",tiles:12,dots:10,dot:"🔵",slices:8,
  textFont:"round",textSize:1,textColor:"",textCase:"none",w1:"First",w2:"Then",
- tokMode:"spread",tokMin:2,tokEmpty:"faded",reward:"",rewardText:"",tokChime:true,tokCap:true};
+ tokMode:"spread",tokMin:2,tokEmpty:"faded",reward:"",rewardText:"",tokChime:true,tokCap:true,
+ tokDir:"earn",tokKind:"pic",tokWord:"BREAK"};
 /* which options each style uses (the Studio shows only these) */
 const USES={
  wedge:["face","ticks","nums","color"],ring:["color","dir"],pie:["count","pics","names","hand","fade"],clock:["color","nums"],
  digital:["color"],words:[],bar:["dir","color"],timeline:["count","pics","names","fade"],jar:["dir","color"],battery:["cells","color"],
- firstthen:["color"],tokens:["tokens","token","perStep","tokMode"],steps:["count","pics","names"],
+ firstthen:["color"],tokens:["tokens","token","perStep","tokMode","tokDir","tokKind"],steps:["count","pics","names"],
  hourglass:["color"],traffic:[],race:["racer","goal","color"],candle:["color"],flower:["color"],sunset:[],
  pizza:["slices"],dots:["dots","dot"],reveal:["revealPic","tiles"]
 };
@@ -113,7 +114,7 @@ const BANK=[
  B("Calm down","Candle breathing","🕯️","manual",{min:2,label:"Smell the flower, blow the candle",pic:"🕯️",style:"candle",opts:{color:"#b9a6e0"}}),
  B("Calm down","Grow calm","🌷","manual",{min:3,label:"Calm body",pic:"🌷",style:"flower",opts:{color:"#d81b60"}}),
  B("Calm down","Calm-down steps","🌈","routine",{style:"steps",steps:[{what:"Stop",pic:"✋",min:.25},{what:"Belly breaths",pic:"🌬️",min:1},{what:"Squeeze and let go",pic:"✊",min:1},{what:"Pick a calm tool",pic:"🧸",min:2},{what:"Ready to learn",pic:"😊",min:.5}],opts:{autoNext:true,speak:true,names:true}}),
- B("Calm down","Quiet time","🤫","manual",{min:10,label:"Quiet time",pic:"🤫",style:"dots",opts:{dots:10,dot:"🌙"}}),
+ B("Calm down","Quiet time","🤫","manual",{min:10,label:"Quiet time",pic:"🤫",style:"tokens",opts:{tokens:10,token:"🌙",tokDir:"remove",tokEmpty:"outline"}}),
  B("Routines","Bathroom","🚽","routine",{style:"steps",steps:[{what:"Pants down",pic:"👖",min:.5},{what:"Potty",pic:"🚽",min:2},{what:"Wipe",pic:"🧻",min:.5},{what:"Flush",pic:"💦",min:.25},{what:"Pants up",pic:"👖",min:.5},{what:"Wash hands",pic:"🧼",min:1}],opts:{autoNext:false,names:true}}),
  B("Routines","Lunch","🍽️","routine",{style:"steps",steps:[{what:"Wash hands",pic:"🧼",min:2},{what:"Get lunch",pic:"🥪",min:3},{what:"Eat",pic:"🍽️",min:15},{what:"Throw away trash",pic:"🗑️",min:2},{what:"Line up",pic:"🚶",min:2}],opts:{autoNext:false,names:true}}),
  B("Routines","Pack up and go home","🏠","routine",{style:"steps",steps:[{what:"Clean desk",pic:"🧹",min:2},{what:"Folder in backpack",pic:"📁",min:1},{what:"Coat on",pic:"🧥",min:2},{what:"Backpack on",pic:"🎒",min:1},{what:"Line up",pic:"🚶",min:1}],opts:{autoNext:false,names:true}}),
@@ -125,7 +126,7 @@ const BANK=[
  B("Centers and groups","4 centers with clean-up","🔄","routine",{style:"timeline",steps:[{what:"Reading",pic:"📖",min:10},{what:"Clean up",pic:"🧹",min:1},{what:"Math",pic:"🔢",min:10},{what:"Clean up",pic:"🧹",min:1},{what:"Writing",pic:"✏️",min:10},{what:"Clean up",pic:"🧹",min:1},{what:"Play",pic:"🧸",min:10}],opts:{autoNext:true,chime:true,names:true}}),
  B("Centers and groups","Small group","👥","manual",{min:15,label:"Small group",pic:"👥",style:"ring"}),
  B("Centers and groups","Turn taking (1 minute each)","🔁","routine",{style:"firstthen",steps:[{what:"My turn",pic:"🙋",min:1},{what:"Your turn",pic:"👉",min:1},{what:"My turn",pic:"🙋",min:1},{what:"Your turn",pic:"👉",min:1}],opts:{autoNext:true,chime:true}}),
- B("Class games and fun","Freeze dance","💃","manual",{min:3,label:"Freeze dance",pic:"💃",style:"dots",opts:{dots:12,dot:"🎵"}}),
+ B("Class games and fun","Freeze dance","💃","manual",{min:3,label:"Freeze dance",pic:"💃",style:"tokens",opts:{tokens:12,token:"🎵",tokDir:"remove",tokEmpty:"outline"}}),
  B("Class games and fun","Read aloud","📖","manual",{min:15,label:"Read aloud",pic:"📖",style:"sunset"}),
  B("Class games and fun","Mystery picture","🎁","manual",{min:5,label:"Mystery picture",pic:"🎁",style:"reveal",opts:{revealPic:"🦄",tiles:16}}),
  B("Class games and fun","Big countdown","🔢","manual",{min:1,label:"Countdown",pic:"🔢",style:"digital",opts:{color:"#1d1626"}})
@@ -211,12 +212,17 @@ const DRAW={
   return `<div class="tt-batt"><div class="tt-bcase">${Array.from({length:n},(_,k)=>`<i style="background:${n-k<=on?c:"transparent"}"></i>`).join("")}</div><span class="tt-bcap"></span></div>`},
  firstthen(M,O){if(!M.cur&&!M.next)return empty(M.after?"All done!":"Nothing yet.");const f=frac(M);
   return `<div class="tt-ft"><div class="tt-c on" data-ed="${M.idx}"><small>${esc(O.w1||"First")}</small>${M.cur?pic(M.cur.pic)+`<b>${esc(M.cur.what)}</b><span class="tt-mini"><i style="width:${(f*100).toFixed(1)}%;background:${colorNow(M,O)}"></i></span>`:`<b>Not yet</b>`}</div><div class="tt-arr">➜</div><div class="tt-c" data-ed="${M.next?M.idx+1:""}"><small>${esc(O.w2||"Then")}</small>${M.next?pic(M.next.pic)+`<b>${esc(M.next.what)}</b>`:`${pic("🎉")}<b>All done!</b>`}</div></div>`},
- tokens(M,O){let n,lit,per=false;if(O.perStep&&M.segs.length>1){n=M.segs.length;lit=Math.min(n,M.idx);per=true}else{n=Math.max(1,Math.min(30,+O.tokens||5));lit=M.after?n:(M.cur?Math.floor((1-frac(M))*n+1e-6):0)}
-  const full=lit>=n,rw=O.reward||O.rewardText,cols=Math.min(n+(rw?1:0),10);
+ tokens(M,O){let n,lit,per=false;const word=O.tokKind==="word"?String(O.tokWord||"").replace(/\s+/g,"").slice(0,30):"";
+  if(O.perStep&&M.segs.length>1){n=M.segs.length;lit=Math.min(n,M.idx);per=true}else{n=word?Math.max(1,word.length):Math.max(1,Math.min(30,+O.tokens||5));lit=M.after?n:(M.cur?Math.floor((1-frac(M))*n+1e-6):0)}
+  const rm=O.tokDir==="remove",full=lit>=n,rw=O.reward||O.rewardText,cols=Math.min(n+(rw?1:0),10);
   const every=per?"":(()=>{const sec=M.total/n;return sec>=60?`${Math.round(sec/6)/10} min`:`${Math.round(sec)} sec`})();
-  const box=k=>{const on=k<lit;return `<span class="${on?"on":""} tk-${O.tokEmpty||"faded"}">${on||O.tokEmpty==="faded"?pic(O.token||"⭐"):O.tokEmpty==="number"?`<em>${k+1}</em>`:""}</span>`};
+  const face=k=>word?`<i class="tk-l">${esc(word[k]||"")}</i>`:pic(O.token||"⭐");
+  /* earn: fill in from the left. remove: all there at the start, go away from the right */
+  const box=k=>{const on=rm?k<n-lit:k<lit;return `<span class="${on?"on":""} tk-${O.tokEmpty||"faded"}">${on||O.tokEmpty==="faded"?face(k):O.tokEmpty==="number"?`<em>${k+1}</em>`:""}</span>`};
+  const cap=full?(rw?`🎉 ${rm?"Time for":"You earned"} ${esc(O.rewardText||"it")}!`:rm?"⏰ All gone. Time's up!":"🎉 All tokens earned!"):rm?`${n-lit} left${every?` · 1 goes every ${every}`:""}`:`${lit} of ${n} earned${every?` · 1 every ${every}`:""}`;
   return `<div class="tt-tokw" data-lit="${lit}"><div class="tt-tok" style="--n:${cols}">${Array.from({length:n},(_,k)=>box(k)).join("")}${rw?`<span class="tt-rw ${full?"on":""}">${O.reward?pic(O.reward):""}${O.rewardText?`<b>${esc(O.rewardText)}</b>`:""}</span>`:""}</div>
-   ${O.tokCap!==false?`<div class="tt-tokcap">${full?(rw?`🎉 You earned ${esc(O.rewardText||"it")}!`:"🎉 All tokens earned!"):`${lit} of ${n} earned${every?` · 1 every ${every}`:""}`}</div>`:""}</div>`},
+   ${O.tokCap!==false?`<div class="tt-tokcap">${cap}</div>`:""}</div>`},
+ dots(M,O){return DRAW.tokens(M,Object.assign({},O,{tokDir:"remove",tokens:O.dots,token:O.dot,tokKind:"pic",tokEmpty:"outline"}))},
  steps(M,O){const W=windowSegs(M,O);if(!W.length)return empty("No steps yet.");
   return `<div class="tt-steps">${W.map(x=>{const done=M.t>=x.b||M.idx>x.i,on=M.idx===x.i;return `<div class="tt-st ${on?"on":""} ${done?"done":""}" data-ed="${x.i}">${O.pics?pic(x.pic):""}${O.names?`<b>${esc(x.what)}</b>`:""}${on?`<span class="tt-mini"><i style="width:${(frac(M)*100).toFixed(1)}%;background:${colorNow(M,O)}"></i></span>`:""}${done?`<span class="tt-ck">✓</span>`:""}</div>`}).join("")}</div>`},
 
@@ -253,8 +259,6 @@ const DRAW={
     const[px,py]=polar(100,100,R*.6,(a0+a1)/2);sl+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${Math.max(4,30/n+3).toFixed(1)}" fill="#c0392b"/>`}
    else sl+=`<path d="${arcPath(100,100,R,a0,a1)}" fill="none" stroke="#d8cfe6" stroke-width="1.5" stroke-dasharray="3 3"/>`}
   return svgBox(`<circle cx="100" cy="100" r="${R+8}" fill="#fff" stroke="#d8cfe6" stroke-width="3"/>${sl}`,4)},
- dots(M,O){const n=Math.max(2,Math.min(30,+O.dots||10)),left=M.after?0:M.cur?Math.ceil(frac(M)*n-1e-9):n,cols=Math.min(n,Math.ceil(Math.sqrt(n*1.6)));
-  return `<div class="tt-dots" style="--c:${cols}">${Array.from({length:n},(_,k)=>`<span class="${k<left?"":"gone"}">${pic(O.dot||"🔵")}</span>`).join("")}</div>`},
  reveal(M,O){const n=Math.max(4,Math.min(36,+O.tiles||12)),off=M.after?n:M.cur?Math.floor((1-frac(M))*n+1e-9):0,cols=n<=6?3:n<=12?4:n<=20?5:6,rows=Math.ceil(n/cols);
   /* a fixed shuffled order so squares come off in a scattered way */
   const ord=Array.from({length:cols*rows},(_,k)=>k).sort((a,b)=>((a*37+11)%97)-((b*37+11)%97));const gone=new Set(ord.slice(0,off));
@@ -352,7 +356,7 @@ const css=document.createElement("style");css.textContent=`
 .tt-ft{display:flex;align-items:stretch;gap:3cqw;width:100%;height:100%;justify-content:center}.tt-c{flex:1;max-width:46%;border:4px solid currentColor;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;padding:.6em;background:rgba(255,255,255,.6);color:#1d1626}.tt-c.on{background:#fff;box-shadow:0 0 0 6px #ffcf3f}
 .tt-c small{font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:clamp(12px,3cqmin,22px)}.tt-c .tdpic{font-size:clamp(40px,22cqmin,180px)}.tt-c b{font:600 clamp(18px,6cqmin,48px) Fredoka,Nunito,sans-serif}.tt-arr{align-self:center;font-size:clamp(24px,8cqmin,64px)}
 .tt-mini{display:block;width:90%;height:.7em;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden}.tt-mini i{display:block;height:100%}
-.tt-tok{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2cqmin;width:96%;max-width:calc(var(--n) * 26cqh)}.tt-tok span{aspect-ratio:1;min-width:0;border:3px dashed currentColor;border-radius:18%;display:grid;place-items:center;font-size:calc(min(60cqw / var(--n),22cqh));opacity:.35;filter:grayscale(1)}.tt-tok span .tdpic{font-size:1em}.tt-tok span.on{opacity:1;filter:none;border-style:solid;background:#fff8d6}
+.tt-tok{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2cqmin;width:96%;max-width:calc(var(--n) * 26cqh)}.tt-tok>span{aspect-ratio:1;min-width:0;border:3px dashed currentColor;border-radius:18%;display:grid;place-items:center;font-size:calc(min(60cqw / var(--n),22cqh));opacity:.35;filter:grayscale(1)}.tt-tok span .tdpic{font-size:1em}.tt-tok>span.on{opacity:1;filter:none;border-style:solid;background:#fff8d6}
 .tt-steps{display:flex;gap:1.5cqmin;width:98%;justify-content:center}.tt-st{position:relative;flex:1 1 0;min-width:0;max-width:12em;border:3px solid currentColor;border-radius:16px;padding:.4em;display:flex;flex-direction:column;align-items:center;gap:.25em;background:rgba(255,255,255,.55);color:#1d1626}
 .tt-st .tdpic{font-size:clamp(28px,12cqmin,110px)}.tt-st b{font-size:clamp(12px,3.4cqmin,26px)}.tt-st.on{background:#fff;box-shadow:0 0 0 5px #ffcf3f;transform:scale(1.05)}.tt-st.done{opacity:.5}.tt-ck{position:absolute;top:-.4em;right:-.3em;background:#2bb673;color:#fff;border-radius:50%;width:1.4em;height:1.4em;display:grid;place-items:center;font-weight:900}
 .tt-ctl{display:flex;gap:.5em;flex-wrap:wrap;justify-content:center}.tt-ctl button{font:inherit;font-weight:900;font-size:clamp(14px,3cqmin,20px);border:2px solid currentColor;background:rgba(255,255,255,.85);color:#1d1626;border-radius:12px;padding:.35em .9em;min-height:44px;cursor:pointer}.tt-ctl button.on{background:#ffcf3f}.tt-ctl button.hot{background:#2bb673;color:#fff}
@@ -368,12 +372,14 @@ const css=document.createElement("style");css.textContent=`
 .tt b,.tt .tt-next,.tt .tt-words,.tt .tt-tlb span{text-transform:var(--tt-case,none)}
 .tt b,.tt .tt-next,.tt .tt-words,.tt .tt-tlb span,.tt .tt-c small{zoom:var(--tt-ts,1)}
 .tt-tokw{display:flex;flex-direction:column;align-items:center;gap:1.2cqmin;width:100%}
-.tt-tok span.tk-outline,.tt-tok span.tk-number{opacity:1;filter:none}.tt-tok span.tk-number em{font:700 calc(min(30cqw / var(--n),11cqh)) Fredoka,Nunito,sans-serif;font-style:normal;opacity:.45}
-.tt-tok span.on{border-style:solid}
+.tt-tok>span.tk-outline,.tt-tok>span.tk-number{opacity:1;filter:none}.tt-tok>span.tk-number em{font:700 calc(min(30cqw / var(--n),11cqh)) Fredoka,Nunito,sans-serif;font-style:normal;opacity:.45}
+.tt-tok>span.on{border-style:solid}
 .tt-rw{aspect-ratio:1;border:4px solid currentColor;border-radius:18%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em;font-size:calc(min(50cqw / var(--n),18cqh));background:#fff4c2;color:#1d1626;opacity:.55;filter:grayscale(.6)}
 .tt-rw .tdpic{font-size:1em}.tt-rw b{font-size:max(11px,.28em);line-height:1.1;text-align:center}.tt-rw.on{opacity:1;filter:none;box-shadow:0 0 0 6px #ffcf3f;animation:ttpop .6s ease 2}
 @keyframes ttpop{50%{transform:scale(1.08)}}
 .tt-tokcap{font-weight:900;font-size:clamp(13px,3.6cqmin,26px);zoom:var(--tt-ts,1)}
+.tt-tok .tk-l{font:700 calc(min(42cqw / var(--n),16cqh))/1 Fredoka,Nunito,sans-serif;font-family:var(--tt-font,Fredoka,Nunito,sans-serif);font-style:normal;color:var(--tt-tc,inherit);text-transform:var(--tt-case,none)}
+.tt-tok>span.tk-outline:not(.on),.tt-tok>span.tk-number:not(.on){border-style:dashed}
 `;document.head.appendChild(css);
 
 window.TDTimer={FONTS,loadFont,mount,presets,savePresets,find,STYLES,USES,OPT_DEF,COLORS,STARTERS,BANK,fromBank,publish,download,gh,uid,model,steps,newRun};

@@ -132,7 +132,9 @@ if(q.get("run")){
 }
 
 /* ---------- studio ---------- */
-let L=T.presets();let cur=(q.get("id")&&L.find(p=>p.id===q.get("id")))?q.get("id"):(L[0]&&L[0].id);
+let L=T.presets();
+/* Disappearing dots is now part of Token board (Disappear) */
+L.forEach(p=>{if(p.style==="dots"){const o=p.opts||{};p.style="tokens";p.opts=Object.assign({},o,{tokens:o.dots||10,token:o.dot||"🔵",tokDir:"remove",tokEmpty:"outline"});p._moved=1}});let cur=(q.get("id")&&L.find(p=>p.id===q.get("id")))?q.get("id"):(L[0]&&L[0].id);
 const P=()=>L.find(p=>p.id===cur);
 let live=null,bankGroup="All",edTab="what",famF="All",kindF="all",findQ="";
 const save=()=>{T.savePresets(L);pubNote()};
@@ -184,7 +186,7 @@ function drawEd(){
   <div class="row"><button class="btn sm" id="addStep">＋ Add step</button><button class="btn sm" id="autoPics">✨ Picture symbols for every step</button><span class="note">Total: ${Math.round((p.steps||[]).reduce((a,s)=>a+(+s.min||0),0)*10)/10} min</span></div>
   ${chk("autoNext","Move to the next step by itself when time is up (off = wait for Next step)")}`;
  const ST=T.STYLES[p.style]||{};const FAMS=["All",...new Set(Object.values(T.STYLES).map(x=>x.fam))];
- const looks=Object.entries(T.STYLES).filter(([k,x])=>famF==="All"||x.fam===famF);
+ const looks=Object.entries(T.STYLES).filter(([k,x])=>!x.hidden&&(famF==="All"||x.fam===famF));
  const TABS=[["what","What"],["look","Look"],["words","Aa Words"],["extra","Extras"]];
  const OPTS=` ${uses.includes("face")?sel("face","Wedge size",[["fit","Whole circle = this activity"],["60","60-minute face (like a Time Timer)"]]):""}
  ${uses.includes("ticks")?sel("ticks","Ticks",[["auto","Show ticks"],["none","No ticks"]]):""}
@@ -193,13 +195,16 @@ function drawEd(){
  ${uses.includes("cells")?`<label class="f">Battery bars<input type="number" min="2" max="10" data-num="cells" value="${O.cells}" style="width:80px"></label>`:""}
  ${uses.includes("tokens")?`<div class="tokbox">
   ${p.source==="routine"?chk("perStep","One token for each finished step"):""}
-  ${!(p.source==="routine"&&O.perStep)?`<div class="seg" style="margin-bottom:8px"><button data-tmode="spread" aria-pressed="${O.tokMode!=="each"}">Spread over the time</button>${p.source==="manual"?`<button data-tmode="each" aria-pressed="${O.tokMode==="each"}">Minutes for each token</button>`:""}</div>
-  <div class="row"><label class="f">How many tokens<span class="step"><button data-tstep="-1" aria-label="One less">−</button><b>${O.tokens}</b><button data-tstep="1" aria-label="One more">＋</button></span></label>
+  <h4 style="margin:4px 0">Tokens…</h4><div class="seg" style="margin-bottom:8px"><button data-sel2="tokDir" data-v="earn" aria-pressed="${O.tokDir!=="remove"}">⭐ Fill in (earn)</button><button data-sel2="tokDir" data-v="remove" aria-pressed="${O.tokDir==="remove"}">💨 Disappear (count down)</button></div>
+  <h4 style="margin:4px 0">What the tokens are</h4><div class="seg" style="margin-bottom:6px"><button data-sel2="tokKind" data-v="pic" aria-pressed="${O.tokKind!=="word"}">🖼️ A picture</button><button data-sel2="tokKind" data-v="word" aria-pressed="${O.tokKind==="word"}">🔤 Letters of a word</button></div>
+  ${O.tokKind==="word"?`<div class="row"><label class="f" style="flex:1">Word to spell<input type="text" data-tword value="${esc(O.tokWord)}" placeholder="BREAK" maxlength="30"></label></div><div class="row" style="margin-top:4px">${["BREAK","RECESS","iPAD","PLAY","FREE TIME"].map(w=>`<button class="btn sm gh" data-twq="${w}">${w}</button>`).join("")}</div><p class="note">One token per letter. The word spells out as time goes by.</p>`
+   :`<div class="row" style="align-items:center"><button class="picb big" data-pk="token" aria-label="Token picture">${pic(O.token)}<em>Change</em></button><div class="row" style="gap:4px">${["⭐","😀","❤️","🟢","✅","🪙","🍪","🚗","🦖","🌙","🔵","🎵"].map(t=>`<button class="btn sm gh" data-tq="${t}" aria-pressed="${O.token===t}" style="font-size:20px;min-width:40px">${t}</button>`).join("")}</div></div>`}
+  ${!(p.source==="routine"&&O.perStep)?`<div class="seg" style="margin:10px 0 8px"><button data-tmode="spread" aria-pressed="${O.tokMode!=="each"}">Spread over the time</button>${p.source==="manual"?`<button data-tmode="each" aria-pressed="${O.tokMode==="each"}">Minutes for each token</button>`:""}</div>
+  <div class="row">${O.tokKind==="word"?"":`<label class="f">How many tokens<span class="step"><button data-tstep="-1" aria-label="One less">−</button><b>${O.tokens}</b><button data-tstep="1" aria-label="One more">＋</button></span></label>`}
    ${O.tokMode==="each"&&p.source==="manual"?`<label class="f">Minutes each<input type="number" min="0.25" step="0.25" max="60" data-tokmin value="${O.tokMin}" style="width:80px"></label><span class="note">= ${Math.round(O.tokens*O.tokMin*100)/100} min total</span>`:`<span class="note">${p.source==="manual"?`1 token every ${Math.round((p.min||5)/O.tokens*100)/100} min`:""}</span>`}</div>`:""}
-  <div class="row" style="margin-top:8px"><label class="f">Token<button class="picb" data-pk="token">${pic(O.token)}</button></label>
-   <label class="f">Empty spots<select data-sel="tokEmpty"><option value="faded" ${O.tokEmpty==="faded"?"selected":""}>Faded token</option><option value="outline" ${O.tokEmpty==="outline"?"selected":""}>Empty box</option><option value="number" ${O.tokEmpty==="number"?"selected":""}>Numbers 1, 2, 3</option></select></label></div>
+  <div class="row" style="margin-top:8px"><label class="f">${O.tokDir==="remove"?"Gone spots":"Empty spots"}<select data-sel="tokEmpty"><option value="faded" ${O.tokEmpty==="faded"?"selected":""}>Faded token</option><option value="outline" ${O.tokEmpty==="outline"?"selected":""}>Empty box</option><option value="number" ${O.tokEmpty==="number"?"selected":""}>Numbers 1, 2, 3</option></select></label></div>
   <div class="row" style="margin-top:8px"><label class="f">Working for<button class="picb" data-pk="reward">${O.reward?pic(O.reward):"➕"}</button></label><label class="f" style="flex:1">Reward words<input type="text" data-wtxt="rewardText" value="${esc(O.rewardText)}" placeholder="iPad time"></label>${O.reward||O.rewardText?`<button class="btn sm gh" data-nore>✕</button>`:""}</div>
-  ${chk("tokChime","Ding when a token is earned")}${chk("tokCap","Show \"3 of 5 earned\" under the board")}</div>`:""}
+  ${chk("tokChime",O.tokDir==="remove"?"Sound when a token goes away":"Ding when a token is earned")}${chk("tokCap",O.tokDir==="remove"?"Show \"3 left\" under the board":"Show \"3 of 5 earned\" under the board")}</div>`:""}
  ${uses.includes("racer")?`<div class="row"><label class="f">Traveler<button class="picb" data-pk="racer">${pic(O.racer)}</button></label><label class="f">Finish<button class="picb" data-pk="goal">${pic(O.goal)}</button></label><span class="note">Try 🚀 to 🌙, 🚌 to 🏫, 🐢 to 🥬.</span></div>`:""}
  ${uses.includes("revealPic")?`<div class="row"><label class="f">Hidden picture<button class="picb" data-pk="revealPic">${pic(O.revealPic)}</button></label><label class="f">Squares<input type="number" min="4" max="36" data-num="tiles" value="${O.tiles}" style="width:80px"></label><span class="note">Use a photo of the reward, a favorite character or the next activity.</span></div>`:""}
  ${uses.includes("dots")?`<div class="row"><label class="f">How many<input type="number" min="2" max="30" data-num="dots" value="${O.dots}" style="width:80px"></label><label class="f">Picture<button class="picb" data-pk="dot">${pic(O.dot)}</button></label></div>`:""}
@@ -245,6 +250,10 @@ function bindEd(){const p=P();const ed=$("#ed");
  const tokTotal=pp=>{const o=Object.assign({},T.OPT_DEF,pp.opts||{});if(pp.source==="manual"&&o.tokMode==="each")pp.min=Math.max(.25,Math.round(o.tokens*o.tokMin*100)/100)};
  ed.querySelectorAll("[data-tmode]").forEach(b=>b.onclick=()=>{const pp=P();pp.opts=pp.opts||{};pp.opts.tokMode=b.dataset.tmode;if(b.dataset.tmode==="each")pp.opts.tokMin=Math.max(.25,Math.round((pp.min||5)/(pp.opts.tokens||T.OPT_DEF.tokens)*4)/4);tokTotal(pp);save();refresh(true)});
  ed.querySelectorAll("[data-tstep]").forEach(b=>b.onclick=()=>{const pp=P();pp.opts=pp.opts||{};pp.opts.tokens=Math.max(1,Math.min(30,(+opt("tokens")||5)+ +b.dataset.tstep));tokTotal(pp);save();refresh(true)});
+ ed.querySelectorAll("[data-sel2]").forEach(b=>b.onclick=()=>{const pp=P();pp.opts=pp.opts||{};pp.opts[b.dataset.sel2]=b.dataset.v;if(b.dataset.sel2==="tokDir"&&b.dataset.v==="remove"&&!pp.opts.tokEmpty)pp.opts.tokEmpty="outline";tokTotal(pp);save();refresh(true)});
+ ed.querySelectorAll("[data-tq]").forEach(b=>b.onclick=()=>setOpt("token",b.dataset.tq,true));
+ const tw=ed.querySelector("[data-tword]");if(tw){tw.oninput=()=>{const pp=P();pp.opts=pp.opts||{};pp.opts.tokWord=tw.value;pp.opts.tokens=Math.max(1,tw.value.replace(/\s+/g,"").length);tokTotal(pp);save();refresh(false)};tw.onchange=()=>refresh(true)}
+ ed.querySelectorAll("[data-twq]").forEach(b=>b.onclick=()=>{const pp=P();pp.opts=pp.opts||{};pp.opts.tokWord=b.dataset.twq;pp.opts.tokens=b.dataset.twq.replace(/\s+/g,"").length;tokTotal(pp);save();refresh(true)});
  const tm=ed.querySelector("[data-tokmin]");if(tm)tm.onchange=()=>{const pp=P();pp.opts=pp.opts||{};pp.opts.tokMin=Math.max(.25,+tm.value||1);tokTotal(pp);save();refresh(true)};
  ed.querySelectorAll("[data-nore]").forEach(b=>b.onclick=()=>{const pp=P();pp.opts=pp.opts||{};pp.opts.reward="";pp.opts.rewardText="";save();refresh(true)});
  ed.querySelectorAll("[data-wpair]").forEach(b=>b.onclick=()=>{const [a,c]=b.dataset.wpair.split("|");const pp=P();pp.opts=pp.opts||{};pp.opts.w1=a;pp.opts.w2=c;save();refresh(true)});
@@ -313,6 +322,7 @@ $("#stage").addEventListener("click",e=>{if(!edMode)return;const t=e.target.clos
 },true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closePop()});
 document.addEventListener("mousedown",e=>{const x=$("#edpop");if(x&&!x.contains(e.target)&&!e.target.closest("#stage [data-ed]")&&!e.target.closest("#tdpk,.tdpk,[class*=tdpk]"))closePop()});
+if(L.some(p=>p._moved)){L.forEach(p=>delete p._moved);setTimeout(()=>save(),0)}
 function drawAll(){drawList();drawEd();$("#pvName").textContent=P()?P().name||"Preview":"Preview";if(P()){if(!live)live=T.mount($("#stage"),P());else live.set(P())}else $("#stage").innerHTML="";updLinks()}
 drawAll();pubNote();
 })();
