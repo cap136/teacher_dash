@@ -88,7 +88,7 @@ window.TD_TIMERS = [
   "pic": "https://static.arasaac.org/pictograms/22147/22147_300.png",
   "then": {
    "what": "Break",
-   "pic": "🧸"
+   "pic": "https://static.arasaac.org/pictograms/25603/25603_300.png"
   },
   "style": "firstthen",
   "opts": {}
