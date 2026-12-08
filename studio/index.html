@@ -31,14 +31,18 @@ h3{font-size:20px;margin:0 0 4px}
 section{margin:44px 0}
 
 /* hero */
-.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;padding-top:34px}
-.hero h1{font-size:clamp(38px,6vw,58px);margin:0 0 10px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:26px;padding-top:34px}
+.hero .intro{max-width:760px}
+.hero .intro .tags{justify-content:center}
+.hero h1{font-size:clamp(38px,6vw,58px);margin:0 0 10px;text-wrap:balance}
 .hero h1 span{display:block;font-size:.45em;color:var(--accent);font-family:Nunito,sans-serif;font-weight:900;letter-spacing:.02em;margin-bottom:6px}
-.hero p.lead{font-size:20px;margin:0 0 18px}
+.hero p.lead{font-size:20px;margin:0 auto 18px;max-width:640px}
 .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .tags span{background:#fff;border:2px solid var(--line);border-radius:99px;padding:3px 12px;font-size:14px}
-.demo{background:#fff;border:3px solid var(--ink);border-radius:26px;padding:20px;text-align:center}
-.demo .ft{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.demo{background:#fff;border:3px solid var(--ink);border-radius:26px;padding:20px;text-align:center;display:flex;align-items:center;gap:18px;width:100%;max-width:620px}
+.demo .ring{flex:none}
+.demo .ft{flex:1}
+.demo .ft{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .demo .card{border:3px solid var(--ink);border-radius:18px;padding:12px 6px;background:#fff4c2}
 .demo .card.then{background:#e6f7ee}
 .demo .card b{display:block;font-family:Fredoka,sans-serif;font-size:22px}
@@ -92,11 +96,11 @@ details p{margin:8px 0 2px}
 footer{text-align:center;padding:10px 0 40px}
 
 @media(max-width:860px){
- .hero,.two,.name{grid-template-columns:1fr}
+ .two,.name{grid-template-columns:1fr}
  .steps{grid-template-columns:1fr 1fr;row-gap:34px}
  .ideas{grid-template-columns:1fr 1fr}
 }
-@media(max-width:540px){.steps,.ideas{grid-template-columns:1fr}.mock{min-width:0}}
+@media(max-width:540px){.demo{flex-direction:column}.steps,.ideas{grid-template-columns:1fr}.mock{min-width:0}}
 @media print{body{background:#fff}.btn{border-width:2px}}
 </style>
 </head>
@@ -105,8 +109,8 @@ footer{text-align:center;padding:10px 0 40px}
 
 <!-- HERO -->
 <section class="hero">
- <div>
-  <h1><span>🎨 VISUALS STUDIO</span>Visual timers and routines your students can actually see.</h1>
+ <div class="intro">
+  <h1><span>🎨 VISUALS STUDIO</span>Visuals you can individualize and utilize in the&nbsp;moment!</h1>
   <p class="lead">Make a timer, a First/Then board, a token board or a step-by-step picture routine in a minute or two. Put it up on your board, or send a link to a student's device.</p>
   <a class="btn pri" href="../hubs/timers/index.html?share=1">▶ Open Visuals Studio</a>
   <a class="btn" href="#start" style="margin-left:6px">How to start ↓</a>
