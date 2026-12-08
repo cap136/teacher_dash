@@ -118,7 +118,8 @@ window.TD_TIMERS = [
   "pic": "🏃",
   "style": "timeline",
   "opts": {
-   "color": "#f2c200"
+   "color": "#f2c200",
+   "textColor": "#1e88e5"
   }
  },
  {
