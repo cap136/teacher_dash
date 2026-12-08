@@ -119,7 +119,9 @@ window.TD_TIMERS = [
   "style": "timeline",
   "opts": {
    "color": "#f2c200",
-   "textColor": "#1e88e5"
+   "textColor": "#1e88e5",
+   "names": false,
+   "pics": true
   }
  },
  {
