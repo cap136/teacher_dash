@@ -85,7 +85,7 @@ window.TD_TIMERS = [
   "name": "Work, then break",
   "emoji": "✏️",
   "source": "manual",
-  "min": 10,
+  "min": 1,
   "label": "Work",
   "pic": "https://static.arasaac.org/pictograms/22147/22147_300.png",
   "then": {
