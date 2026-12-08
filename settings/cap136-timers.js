@@ -61,7 +61,7 @@ window.TD_TIMERS = [
   "source": "day",
   "style": "firstthen",
   "opts": {
-   "textSize": 1.7
+   "textSize": 1.4
   }
  },
  {
