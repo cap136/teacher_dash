@@ -12,7 +12,7 @@ window.TD_TIMERS = [
   "opts": {
    "face": "fit"
   },
-  "min": 5
+  "min": 2
  },
  {
   "id": "s-day",
