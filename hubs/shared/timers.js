@@ -68,12 +68,14 @@ const OPT_DEF={color:"#e2453c",warn:1,warnColor:"#f2c200",label:true,digits:true
  racer:"🚗",goal:"🏁",revealPic:"🎉",tiles:12,dots:10,dot:"🔵",slices:8,
  textFont:"round",textSize:1,textColor:"",textCase:"none",w1:"First",w2:"Then",
  tokMode:"spread",tokMin:2,tokEmpty:"faded",reward:"",rewardText:"",tokChime:true,tokCap:true,
- tokDir:"earn",tokKind:"pic",tokWord:"BREAK"};
+ tokDir:"earn",tokKind:"pic",tokWord:"BREAK",
+ ftTimer:"bar",ftWhere:"card",
+ textSizeTop:1,textSizeTime:1};
 /* which options each style uses (the Studio shows only these) */
 const USES={
  wedge:["face","ticks","nums","color"],ring:["color","dir"],pie:["count","pics","names","hand","fade"],clock:["color","nums"],
  digital:["color"],words:[],bar:["dir","color"],timeline:["count","pics","names","fade"],jar:["dir","color"],battery:["cells","color"],
- firstthen:["color"],tokens:["tokens","token","perStep","tokMode","tokDir","tokKind"],steps:["count","pics","names"],
+ firstthen:["color","ftTimer"],tokens:["tokens","token","perStep","tokMode","tokDir","tokKind"],steps:["count","pics","names"],
  hourglass:["color"],traffic:[],race:["racer","goal","color"],candle:["color"],flower:["color"],sunset:[],
  pizza:["slices"],dots:["dots","dot"],reveal:["revealPic","tiles"]
 };
@@ -211,7 +213,12 @@ const DRAW={
  battery(M,O){const n=Math.max(2,Math.min(10,+O.cells||5)),on=M.cur?Math.ceil(frac(M)*n):0,c=on<=1&&M.cur?O.warnColor:O.color;
   return `<div class="tt-batt"><div class="tt-bcase">${Array.from({length:n},(_,k)=>`<i style="background:${n-k<=on?c:"transparent"}"></i>`).join("")}</div><span class="tt-bcap"></span></div>`},
  firstthen(M,O){if(!M.cur&&!M.next)return empty(M.after?"All done!":"Nothing yet.");const f=frac(M);
-  return `<div class="tt-ft"><div class="tt-c on" data-ed="${M.idx}"><small>${esc(O.w1||"First")}</small>${M.cur?pic(M.cur.pic)+`<b>${esc(M.cur.what)}</b><span class="tt-mini"><i style="width:${(f*100).toFixed(1)}%;background:${colorNow(M,O)}"></i></span>`:`<b>Not yet</b>`}</div><div class="tt-arr">➜</div><div class="tt-c" data-ed="${M.next?M.idx+1:""}"><small>${esc(O.w2||"Then")}</small>${M.next?pic(M.next.pic)+`<b>${esc(M.next.what)}</b>`:`${pic("🎉")}<b>All done!</b>`}</div></div>`},
+  /* the timer that goes with the First card: a bar, or a small version of another look */
+  const k=O.ftTimer||"bar",under=O.ftWhere==="below";
+  const tm=!M.cur||k==="none"?"":k==="bar"?`<span class="tt-mini"><i style="width:${(f*100).toFixed(1)}%;background:${colorNow(M,O)}"></i></span>`
+   :`<div class="tt-ftt ${under?"big":""} tt-s-${k}">${(DRAW[k]||DRAW.wedge)(M,Object.assign({},O,{label:false}))}</div>`;
+  const body=`<div class="tt-ft ${under?"under":""}"><div class="tt-c on" data-ed="${M.idx}"><small>${esc(O.w1||"First")}</small>${M.cur?pic(M.cur.pic)+`<b>${esc(M.cur.what)}</b>${under&&k!=="bar"?"":tm}`:`<b>Not yet</b>`}</div><div class="tt-arr">➜</div><div class="tt-c" data-ed="${M.next?M.idx+1:""}"><small>${esc(O.w2||"Then")}</small>${M.next?pic(M.next.pic)+`<b>${esc(M.next.what)}</b>`:`${pic("🎉")}<b>All done!</b>`}</div></div>`;
+  return under&&k!=="bar"&&tm?`<div class="tt-ftwrap">${body}${tm}</div>`:body},
  tokens(M,O){let n,lit,per=false;const word=O.tokKind==="word"?String(O.tokWord||"").replace(/\s+/g,"").slice(0,30):"";
   if(O.perStep&&M.segs.length>1){n=M.segs.length;lit=Math.min(n,M.idx);per=true}else{n=word?Math.max(1,word.length):Math.max(1,Math.min(30,+O.tokens||5));lit=M.after?n:(M.cur?Math.floor((1-frac(M))*n+1e-6):0)}
   const rm=O.tokDir==="remove",full=lit>=n,rw=O.reward||O.rewardText,tot=n+(rw?1:0),rows=Math.ceil(tot/8),cols=Math.ceil(tot/rows);
@@ -281,7 +288,7 @@ const FONTS={round:["Rounded","Fredoka,Nunito,sans-serif",""],easy:["Easy to rea
  plain:["Plain","Nunito,Arial,Helvetica,sans-serif",""],block:["Big block","'Arial Black','Archivo Black',Impact,sans-serif","Archivo+Black"],
  hand:["Handwriting","'Patrick Hand','Chalkboard SE','Comic Sans MS',cursive","Patrick+Hand"],dyslexia:["Extra spaced","'Atkinson Hyperlegible',Verdana,sans-serif","Atkinson+Hyperlegible:wght@400;700"]};
 const loadedF={};function loadFont(k){const f=FONTS[k];if(!f||!f[2]||loadedF[k])return;loadedF[k]=1;const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+f[2]+"&display=swap";document.head.appendChild(l)}
-function wordStyle(el,O){const f=FONTS[O.textFont]||FONTS.round;loadFont(O.textFont);el.style.setProperty("--tt-font",f[1]);el.style.setProperty("--tt-ts",+O.textSize||1);
+function wordStyle(el,O){const f=FONTS[O.textFont]||FONTS.round;loadFont(O.textFont);el.style.setProperty("--tt-font",f[1]);el.style.setProperty("--tt-ts",+O.textSize||1);el.style.setProperty("--tt-ts-top",+O.textSizeTop||1);el.style.setProperty("--tt-ts-time",+O.textSizeTime||1);
  if(O.textColor)el.style.setProperty("--tt-tc",O.textColor);else el.style.removeProperty("--tt-tc");
  el.style.setProperty("--tt-case",O.textCase==="upper"?"uppercase":O.textCase==="lower"?"lowercase":"none");
  el.style.setProperty("--tt-ls",O.textFont==="dyslexia"?".06em":"normal")}
@@ -370,16 +377,25 @@ const css=document.createElement("style");css.textContent=`
 .tt b,.tt .tt-lbl b,.tt .tt-next,.tt .tt-words,.tt .tt-tw,.tt .tt-tlb span,.tt .tt-dig,.tt .tt-c small,.tt .tt-empty{font-family:var(--tt-font,Fredoka,Nunito,sans-serif);letter-spacing:var(--tt-ls,normal)}
 .tt b,.tt .tt-next,.tt .tt-words,.tt .tt-tlb span,.tt .tt-c small{color:var(--tt-tc,inherit)}
 .tt b,.tt .tt-next,.tt .tt-words,.tt .tt-tlb span{text-transform:var(--tt-case,none)}
-.tt b,.tt .tt-next,.tt .tt-words,.tt .tt-tlb span,.tt .tt-c small{zoom:var(--tt-ts,1)}
+.tt b,.tt .tt-words,.tt .tt-tlb span{zoom:var(--tt-ts,1)}
+.tt .tt-c small,.tt .tt-lbl b{zoom:var(--tt-ts-top,1)}
+.tt .tt-dig,.tt .tt-next,.tt .tt-digital,.tt .tt-ringmid{zoom:var(--tt-ts-time,1)}
 .tt-tokw{display:flex;flex-direction:column;align-items:center;gap:1.2cqmin;width:100%}
 .tt-tok>span.tk-outline,.tt-tok>span.tk-number{opacity:1;filter:none}.tt-tok>span.tk-number em{font:700 46cqi Fredoka,Nunito,sans-serif;font-style:normal;opacity:.45}
 .tt-tok>span.on{border-style:solid}
 .tt-rw{aspect-ratio:1;min-width:0;border:4px solid currentColor;border-radius:18%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqi;container-type:inline-size;overflow:hidden;padding:4cqi;background:#fff4c2;color:#1d1626;opacity:.55;filter:grayscale(.6)}
 .tt-rw .tdpic{font-size:44cqi;width:56cqi;height:56cqi;line-height:1}.tt-rw b{font-size:max(12px,20cqi);line-height:1.05;text-align:center;overflow-wrap:anywhere}.tt-rw.on{opacity:1;filter:none;box-shadow:0 0 0 6px #ffcf3f;animation:ttpop .6s ease 2}
 @keyframes ttpop{50%{transform:scale(1.08)}}
-.tt-tokcap{font-weight:900;font-size:clamp(13px,3.6cqmin,26px);zoom:var(--tt-ts,1)}
+.tt-tokcap{font-weight:900;font-size:clamp(13px,3.6cqmin,26px);zoom:var(--tt-ts-time,1)}
 .tt-tok .tk-l{font:700 62cqi/1 Fredoka,Nunito,sans-serif;font-family:var(--tt-font,Fredoka,Nunito,sans-serif);font-style:normal;color:var(--tt-tc,inherit);text-transform:var(--tt-case,none)}
 .tt-tok>span.tk-outline:not(.on),.tt-tok>span.tk-number:not(.on){border-style:dashed}
+.tt-ftt{width:min(70%,26cqh);aspect-ratio:1;container-type:size;display:grid;place-items:center;flex:none}
+.tt-ftt.tt-s-digital,.tt-ftt.tt-s-words,.tt-ftt.tt-s-traffic{aspect-ratio:auto;height:18cqh;width:90%}
+.tt-ftt.tt-s-tokens,.tt-ftt.tt-s-dots,.tt-ftt.tt-s-battery{aspect-ratio:auto;height:22cqh;width:96%}
+.tt-ftt .tt-svg{width:100%;height:100%}.tt-ftt .tt-tok{max-width:min(100%,calc(var(--n) * 90cqh))}.tt-ftt .tt-tokw{height:100%;justify-content:center}.tt-ftt .tt-tokcap{display:none}
+.tt-ftwrap{display:flex;flex-direction:column;align-items:center;gap:2cqh;width:100%;height:100%}.tt-ftwrap .tt-ft{height:auto;flex:1;min-height:0}
+.tt-ftt.big{width:min(60%,34cqh)}.tt-ftt.big.tt-s-digital,.tt-ftt.big.tt-s-words,.tt-ftt.big.tt-s-tokens,.tt-ftt.big.tt-s-battery,.tt-ftt.big.tt-s-traffic,.tt-ftt.big.tt-s-race{width:80%;height:22cqh}
+
 `;document.head.appendChild(css);
 
 window.TDTimer={FONTS,loadFont,mount,presets,savePresets,find,STYLES,USES,OPT_DEF,COLORS,STARTERS,BANK,fromBank,publish,download,gh,uid,model,steps,newRun};
