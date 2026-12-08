@@ -170,7 +170,7 @@ body.cbmode #vPv,body.cbmode #ed,body.cbmode #visSide{display:none}#cbSide,#cbPv
   <div class="pub" id="pub"></div></div>
  </section>
  <section class="box pv" id="vPv"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="pvName">Preview</h2><span class="row" style="gap:6px"><button class="btn sm" id="edMode" aria-pressed="true">✏️ Tap to edit: On</button><a class="btn yel sm" id="run" target="_blank" rel="noopener">⛶ Full screen</a><button class="btn sm" id="copy">🔗 Student link</button><button class="btn sm" id="printBtn">🖨️ Print</button></span></div>
-  <div class="stage" id="stage"></div><p class="note" id="copied" style="min-height:1.2em"><span class="edhint">✏️ Tap any picture or word in the preview to change it.</span> Use the buttons under it to try the timer.</p>
+  <div class="stage" id="stage"></div><p class="note" id="copied" style="min-height:1.2em"><span class="edhint">✏️ Tap any picture or word in the preview to change it.</span> Drag the timer to set the time. Use the buttons under it to try it.</p>
  </section>
  <section class="box" id="ed"></section>
  <section class="box pv" id="cbPv"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="cbName">Choice board</h2><span class="row" style="gap:6px"><button class="btn sm" id="cbClear">🧹 Start over</button><button class="btn pri sm" id="cbPrint">🖨️ Print</button></span></div>
@@ -199,7 +199,7 @@ if(q.get("run")){
  let P=null;try{const m=/[#&]t=([^&]+)/.exec(location.hash);if(m){const b=m[1].replace(/-/g,"+").replace(/_/g,"/");P=JSON.parse(decodeURIComponent(escape(atob(b))))}}catch(e){P=null}
  if(!P)P=T.find(q.get("run"));$("#runName").textContent=P?P.emoji+" "+P.name:"";document.title=(P?P.name:"Timer")+" · Timer";
  document.body.dataset.rb=q.get("bg")||(P&&P.runBg)||"";
- T.mount($("#runT"),P||q.get("run"));
+ T.mount($("#runT"),P||q.get("run"),{drag:!q.get("lock")});
  $("#fs").onclick=()=>{document.fullscreenElement?document.exitFullscreen().catch(()=>{}):document.documentElement.requestFullscreen?.().catch(()=>{})};
  return;
 }
@@ -387,6 +387,8 @@ function pubNote(s){const g=T.gh();const el=$("#pub");
  else el.innerHTML=g.on?"Saved. Publishing to every device by itself.":`Saved on <b>this device</b>. To use them on every device, connect GitHub once in Teacher Dash → Settings, or <a href="#" id="dl">download the timers file</a> and upload it into your repository's settings folder.`;
  const dl=$("#dl");if(dl)dl.onclick=e=>{e.preventDefault();T.download()}}
 document.addEventListener("tdtimer:publish",e=>pubNote(e.detail));
+/* dragging the preview timer sets its minutes: keep it */
+$("#stage").addEventListener("tdtimer:set",()=>{const p=P();if(!p||!live)return;save();drawList();drawEd();updLinks()});
 /* ---------- tap a picture or word in the preview to change it ---------- */
 let edMode=true;document.body.classList.add("edon");
 $("#edMode").onclick=()=>{edMode=!edMode;document.body.classList.toggle("edon",edMode);$("#edMode").setAttribute("aria-pressed",edMode);$("#edMode").textContent="✏️ Tap to edit: "+(edMode?"On":"Off");closePop()};
@@ -397,7 +399,7 @@ function partOf(p,k){/* k = segment number on the timer → the thing to edit */
  if(p.source==="routine"){const live2=(p.steps||[]).map((s,i)=>[s,i]).filter(([s])=>+s.min>0);const e=live2[k];if(!e)return null;const s=e[0];
   return {get:()=>({what:s.what||"",pic:s.pic||"",min:s.min}),set:(f,v)=>{if(f==="min")s.min=Math.max(.25,+v||1);else s[f]=v},title:"Step "+(e[1]+1)}}
  return null}
-$("#stage").addEventListener("click",e=>{if(!edMode)return;const t=e.target.closest("[data-ed]");if(!t)return;e.stopPropagation();e.preventDefault();
+$("#stage").addEventListener("click",e=>{if(!edMode||Date.now()-(window.__ttDragAt||0)<400)return;const t=e.target.closest("[data-ed]");if(!t)return;e.stopPropagation();e.preventDefault();
  const p=P();if(!p)return;if(p.source==="day"){$("#copied").textContent="This one follows your school day. Change its parts on the Today tab (✏️ Edit day).";return}
  const k=t.dataset.ed===""?-1:+t.dataset.ed,part=partOf(p,k);if(!part)return;closePop();const v=part.get();
  const d=document.createElement("div");d.className="edpop";d.id="edpop";d.setAttribute("role","dialog");d.setAttribute("aria-label","Change "+part.title);

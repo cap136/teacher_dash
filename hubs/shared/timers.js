@@ -328,6 +328,26 @@ function mount(el,P0,mo){mo=mo||{};let P=typeof P0==="string"?find(P0):P0;let r=
   const v=el.querySelector(".tt-view");if(v){v.innerHTML=view(P,M,O);const tw=v.querySelector(".tt-tokw");if(tw){const l=+tw.dataset.lit;if(O.tokChime!==false&&el._lit!=null&&l>el._lit&&r.at)ding();el._lit=l}else el._lit=null}
   const g=el.querySelector('[data-t="go"]');if(g){const S=steps(P);g.textContent=r.at?"⏸ Pause":r.idx>=S.length?"↺ Again":(r.acc>0||r.idx>0)?"▶ Keep going":"▶ Start";g.classList.toggle("on",!r.at)}
   const nb=el.querySelector('[data-t="next"]');if(nb)nb.classList.toggle("hot",!!r.held)};
+ /* click and drag on the timer to set the time (quick timers and routine steps, not "by the clock") */
+ const DIAL=["wedge","ring","pie","pizza"],FTDIAL=["wedge","ring","pie","ringpic"];
+ let dg=null;
+ const curMin=()=>{if(P.source==="manual")return +P.min||5;const L=(P.steps||[]).filter(s=>+s.min>0),s=L[Math.min(r.idx,L.length-1)];return s?+s.min:0};
+ const setMin=m=>{m=m<5?Math.round(m*2)/2:Math.round(m);m=Math.max(.5,Math.min(P.source==="manual"?180:120,m));
+  if(P.source==="manual")P.min=m;else{const L=(P.steps||[]).filter(s=>+s.min>0),s=L[Math.min(r.idx,L.length-1)];if(!s)return;s.min=m}
+  r.at=0;r.acc=0;r.held=false;if(r.idx>=steps(P).length)r=newRun();tick(true)};
+ el.addEventListener("pointerdown",e=>{if(mo.drag===false||!P||P.source==="day"||e.button>0)return;const v=e.target.closest(".tt-view");if(!v||e.target.closest("button,input,select,a"))return;
+  const O=opts(P),dial=DIAL.includes(P.style)||(P.style==="firstthen"&&FTDIAL.includes(O.ftTimer||"bar"));const svg=dial?(e.target.closest("svg")||v.querySelector("svg")):null;
+  dg={x:e.clientX,y:e.clientY,m0:curMin(),on:false,svg,ccw:P.style==="wedge"||(P.style==="firstthen"&&O.ftTimer==="wedge"),id:e.pointerId,v}});
+ el.addEventListener("pointermove",e=>{if(!dg||e.pointerId!==dg.id)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;
+  if(!dg.on){if(Math.hypot(dx,dy)<8)return;dg.on=true;try{dg.v.setPointerCapture(e.pointerId)}catch(x){}el.classList.add("tt-drag")}
+  e.preventDefault();
+  if(dg.svg&&dg.svg.isConnected){const R=dg.svg.getBoundingClientRect(),cx=R.left+R.width/2,cy=R.top+R.height/2;let a=Math.atan2(e.clientX-cx,-(e.clientY-cy));if(dg.ccw)a=-a;if(a<0)a+=Math.PI*2;setMin(a/(Math.PI*2)*60||.5)}
+  else if(dg.svg){const s2=el.querySelector(".tt-view svg");if(s2)dg.svg=s2}
+  else setMin(dg.m0+(dx-dy)/14)});
+ const endDrag=e=>{if(!dg)return;const was=dg.on;dg=null;el.classList.remove("tt-drag");
+  if(was){window.__ttDragAt=Date.now();const stop=ev=>{ev.stopPropagation();ev.preventDefault()};el.addEventListener("click",stop,{capture:true,once:true});setTimeout(()=>el.removeEventListener("click",stop,{capture:true}),50);
+   el.dispatchEvent(new CustomEvent("tdtimer:set",{bubbles:true,detail:{min:curMin()}}));mo.onSet&&mo.onSet(P)}};
+ el.addEventListener("pointerup",endDrag);el.addEventListener("pointercancel",endDrag);
  const iv=setInterval(()=>tick(),500);
  draw();
  return{set(p){P=typeof p==="string"?find(p):p;r=newRun();draw()},redraw:draw,destroy(){clearInterval(iv)},run:()=>r}}
@@ -346,6 +366,7 @@ const css=document.createElement("style");css.textContent=`
 .tt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em;min-height:0;height:100%;container-type:size;font-size:calc(16px * var(--tt-size,1));color:inherit;text-align:center}
 .tt[data-bg=white]{background:#fff;color:#1d1626;border-radius:18px;padding:10px}.tt[data-bg=dark]{background:#14182b;color:#f1f4ff;border-radius:18px;padding:10px}.tt[data-bg=soft]{background:#f6f1fb;color:#1d1626;border-radius:18px;padding:10px}
 .tt-view{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4em;cursor:default}
+.tt-view{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.tt.tt-drag .tt-view{cursor:grabbing}.tt.tt-drag *{user-select:none}
 .tt-main{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
 .tt-svg{height:100%;max-height:min(100cqh,100cqw);max-width:100%;aspect-ratio:1;display:block;overflow:visible}
 .tt .tdpic,.tt img.tdpic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle;display:inline-grid;place-items:center;line-height:1}
