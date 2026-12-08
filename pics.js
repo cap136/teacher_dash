@@ -182,17 +182,47 @@
         };
       } else {
         body.innerHTML = '<p>Paste a link to any picture on the web, Google Drive or your repository.</p><input type="url" id="tdpkL" placeholder="https://…">' +
-          '<p class="note">Google Drive: share the file as "Anyone with the link", then paste the share link. It is changed into a picture link for you.</p>' +
-          '<div style="margin-top:10px"><button class="btn" id="tdpkLgo">Use this picture</button></div>';
-        body.querySelector("#tdpkLgo").onclick = function () {
-          var v = body.querySelector("#tdpkL").value.trim();
-          var m = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/.exec(v);
-          if (m) v = "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w400";
-          if (/^https?:\/\//i.test(v)) done(v);
+          '<p class="note">Google Drive: share the file as "Anyone with the link", then paste the share link. Google Images: open the picture, right-click it and choose <b>Copy image address</b>.</p>' +
+          '<div style="margin-top:10px"><button class="btn" id="tdpkLgo">Use this picture</button></div><p class="note" id="tdpkLm" role="status"></p>';
+        var lm = body.querySelector("#tdpkLm"), lgo = body.querySelector("#tdpkLgo");
+        body.querySelector("#tdpkL").onkeydown = function (e) { if (e.key === "Enter") lgo.onclick(); };
+        lgo.onclick = function () {
+          var r = fixLink(body.querySelector("#tdpkL").value);
+          if (r.err) { lm.textContent = r.err; return; }
+          lm.textContent = "Checking the picture…";
+          var im = new Image(), t = setTimeout(function () { im.onload = im.onerror = null; lm.textContent = "That picture is taking too long to load. Check the link and try again."; }, 12000);
+          im.onload = function () { clearTimeout(t); lm.textContent = ""; done(r.url); };
+          im.onerror = function () { clearTimeout(t); lm.textContent = r.drive
+            ? "Google Drive won't show that file. In Drive, click Share → General access → \"Anyone with the link\", then paste the link again. (It also has to be a picture file, not a Doc or Slides.)"
+            : "That link opened, but not as a picture. It may be a web page with a picture on it. Right-click the picture itself → Copy image address, and paste that instead."; };
+          im.src = r.url;
         };
       }
     }
     show("sym");
+  }
+
+  /* Turns the links people usually paste into a direct picture address. */
+  function fixLink(v) {
+    v = String(v || "").trim();
+    if (!v) return { err: "Paste a link first." };
+    if (/^data:image\//i.test(v)) return { url: v };
+    if (!/^https?:\/\//i.test(v)) v = "https://" + v;
+    var u; try { u = new URL(v); } catch (e) { return { err: "That doesn't look like a link." }; }
+    var h = u.hostname.replace(/^www\./, "");
+    /* Google Images result page: the real picture is in ?imgurl= */
+    if (/^google\./.test(h) && u.searchParams.get("imgurl")) return { url: u.searchParams.get("imgurl") };
+    if (/^google\./.test(h) && /\/(search|imgres)/.test(u.pathname)) return { err: "That's a Google search page, not the picture. Click the picture to open it, then right-click it → Copy image address." };
+    /* Google Drive / Docs file links */
+    if (/(^|\.)(drive|docs)\.google\.com$/.test(h)) {
+      if (/\/drive\/(u\/\d+\/)?folders\//.test(u.pathname)) return { err: "That's a Drive folder. Open one picture in it and copy that file's share link (or use the 🗂️ Drive folder tab)." };
+      if (/\/(document|presentation|spreadsheets)\//.test(u.pathname)) return { err: "That's a Google Doc/Slides/Sheet, not a picture file. Download the picture, upload it to Drive, and share that file." };
+      var m = /\/d\/([\w-]{10,})/.exec(u.pathname), id = m ? m[1] : u.searchParams.get("id");
+      if (id) return { url: "https://drive.google.com/thumbnail?id=" + id + "&sz=w400", drive: true };
+    }
+    /* Google Photos share links are album pages, not pictures */
+    if (/^(photos\.app\.goo\.gl|photos\.google\.com)$/.test(h)) return { err: "Google Photos share links open a page, not the picture. Open the photo, right-click it → Copy image address, or download it and use 📷 My photo." };
+    return { url: u.toString() };
   }
 
   /* ---------- 🗂️ Pictures from Google Drive folders ----------
