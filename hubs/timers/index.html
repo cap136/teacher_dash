@@ -93,6 +93,7 @@ body.run header,body.run main{display:none}
 #runBar{display:flex;gap:8px;justify-content:space-between;align-items:center}
 #runBar .btn{opacity:.6}#runBar .btn:hover{opacity:1}body.lock #runBar .ed{display:none}
 body[data-rb=dark]{--runbg:#14182b;color:#f1f4ff}body[data-rb=sky]{--runbg:linear-gradient(160deg,#8fd3ff,#d9f2ff)}body[data-rb=lavender]{--runbg:linear-gradient(160deg,#b9a6e0,#efe6f8)}body[data-rb=chalk]{--runbg:#24453a;color:#fff}body[data-rb=white]{--runbg:#fff}
+#listName{cursor:text;border-radius:6px;padding:0 4px;outline:none}#listName:hover,#listName:focus{background:rgba(0,0,0,.06)}#listName:hover::after{content:" ✏️";font-size:.7em}#listName:focus::after{content:""}
 </style>
 </head>
 <body>
@@ -103,7 +104,7 @@ body[data-rb=dark]{--runbg:#14182b;color:#f1f4ff}body[data-rb=sky]{--runbg:linea
  <span class="sp"></span>
 </header>
 <main>
- <section class="box side"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Mine</h2><span class="row" style="gap:6px"><button class="btn pri sm" id="new">＋ New</button><button class="btn yel sm" id="bankBtn">📚 Bank</button></span></div>
+ <section class="box side"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="listName" contenteditable="plaintext-only" spellcheck="false" title="Tap to name your list" aria-label="List name (tap to rename)">Mine</h2><span class="row" style="gap:6px"><button class="btn pri sm" id="new">＋ New</button><button class="btn yel sm" id="bankBtn">📚 Bank</button></span></div>
   <input type="search" id="find" placeholder="Search" aria-label="Search my timers and routines">
   <div class="kinds" id="kinds"></div>
   <div class="list" id="list"></div>
@@ -146,6 +147,12 @@ L.forEach(p=>{if(p.style==="dots"){const o=p.opts||{};p.style="tokens";p.opts=Ob
 const P=()=>L.find(p=>p.id===cur);
 let live=null,bankGroup="All",edTab="what",famF="All",kindF="all",findQ="";
 const save=()=>{T.savePresets(L);pubNote()};
+/* list name: whoever opens the page can name their own list (kept in this browser) */
+(function(){const h=$("#listName"),K="td_visuals_listName";if(!h)return;
+ try{const v=localStorage.getItem(K);if(v)h.textContent=v}catch(e){}
+ h.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();h.blur()}if(e.key==="Escape"){try{h.textContent=localStorage.getItem(K)||"Mine"}catch(x){h.textContent="Mine"}h.blur()}};
+ h.onblur=()=>{const v=h.textContent.replace(/\s+/g," ").trim().slice(0,40)||"Mine";h.textContent=v;try{v==="Mine"?localStorage.removeItem(K):localStorage.setItem(K,v)}catch(e){}};
+})();
 const SRC={day:["🕒","By the clock","Follows your school day (the Day wheel plan)."],manual:["⏱️","Quick timer","Pick minutes, then Start, Pause, +1 min."],routine:["🪜","Routine","A few steps, each with its own minutes."]};
 
 const KINDS=[["all","All"],["manual","⏱️ Timers"],["routine","🪜 Routines"],["day","🕒 Clock"]].filter(([k])=>!(SHARE&&k==="day"));
