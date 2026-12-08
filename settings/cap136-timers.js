@@ -44,29 +44,6 @@ window.TD_TIMERS = [
   ]
  },
  {
-  "id": "s-next3",
-  "name": "Next 3 activities",
-  "emoji": "📏",
-  "source": "day",
-  "style": "timeline",
-  "opts": {
-   "count": "3",
-   "names": true
-  }
- },
- {
-  "id": "s-ftday",
-  "name": "First, then (by the clock)",
-  "emoji": "1️⃣",
-  "source": "day",
-  "style": "firstthen",
-  "opts": {
-   "textSize": 1.4,
-   "ftTimer": "ring",
-   "ftWhere": "card"
-  }
- },
- {
   "id": "s-5",
   "name": "5-minute timer",
   "emoji": "🔴",
@@ -225,5 +202,16 @@ window.TD_TIMERS = [
    "autoNext": false,
    "names": true
   }
+ },
+ {
+  "id": "pycdpix",
+  "name": "New timer",
+  "emoji": "⏱️",
+  "source": "manual",
+  "min": 5,
+  "label": "",
+  "pic": "⏱️",
+  "style": "wedge",
+  "opts": {}
  }
 ];
