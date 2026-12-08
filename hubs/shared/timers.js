@@ -65,7 +65,8 @@ const STYLES={
 const COLORS=["#e2453c","#ff8a00","#f2c200","#2bb673","#1e88e5","#5b3c88","#d81b60","#1d1626"];
 const OPT_DEF={color:"#e2453c",warn:1,warnColor:"#f2c200",label:true,digits:true,next:true,chime:true,speak:false,dir:"empty",
  face:"fit",ticks:"auto",nums:true,count:"all",pics:true,names:false,hand:true,fade:true,tokens:5,token:"⭐",perStep:false,cells:5,size:1,bg:"none",controls:true,autoNext:true,
- racer:"🚗",goal:"🏁",revealPic:"🎉",tiles:12,dots:10,dot:"🔵",slices:8};
+ racer:"🚗",goal:"🏁",revealPic:"🎉",tiles:12,dots:10,dot:"🔵",slices:8,
+ textFont:"round",textSize:1,textColor:"",textCase:"none",w1:"First",w2:"Then"};
 /* which options each style uses (the Studio shows only these) */
 const USES={
  wedge:["face","ticks","nums","color"],ring:["color","dir"],pie:["count","pics","names","hand","fade"],clock:["color","nums"],
@@ -202,17 +203,17 @@ const DRAW={
  bar(M,O){const f=frac(M),w=O.dir==="fill"?1-f:f;return `<div class="tt-bar"><i style="width:${(w*100).toFixed(2)}%;background:${colorNow(M,O)}"></i></div>`},
  timeline(M,O){const W=windowSegs(M,O);if(!W.length)return empty("No activities yet.");const S=W[0].a,E=W[W.length-1].b,span=E-S||1;
   const pos=M.t>=S&&M.t<=E?(M.t-S)/span*100:null;
-  return `<div class="tt-tl">${W.map(x=>`<div class="tt-tlb ${M.cur===M.segs[x.i]?"on":""}" style="flex:${x.b-x.a} 0 0;--c:${PAL[x.i%PAL.length]};opacity:${O.fade&&M.t>=x.b?.45:1}">${O.pics?pic(x.pic):""}${O.names?`<span>${esc(x.what)}</span>`:""}</div>`).join("")}${pos!=null?`<i class="tt-now" style="left:${pos.toFixed(2)}%"></i>`:""}</div>`},
+  return `<div class="tt-tl">${W.map(x=>`<div class="tt-tlb ${M.cur===M.segs[x.i]?"on":""}" data-ed="${x.i}" style="flex:${x.b-x.a} 0 0;--c:${PAL[x.i%PAL.length]};opacity:${O.fade&&M.t>=x.b?.45:1}">${O.pics?pic(x.pic):""}${O.names?`<span>${esc(x.what)}</span>`:""}</div>`).join("")}${pos!=null?`<i class="tt-now" style="left:${pos.toFixed(2)}%"></i>`:""}</div>`},
  jar(M,O){const f=frac(M),lvl=O.dir==="fill"?1-f:f,c=colorNow(M,O);const top=30,bot=190,h=(bot-top)*lvl;
   return svgBox(`<defs><clipPath id="jarc"><path d="M55 30 h90 v12 q12 6 12 22 v112 q0 14 -14 14 h-86 q-14 0 -14 -14 v-112 q0 -16 12 -22z"/></clipPath></defs><g clip-path="url(#jarc)"><rect x="30" y="0" width="140" height="200" fill="#fff"/><rect x="30" y="${(bot-h).toFixed(1)}" width="140" height="${h.toFixed(1)}" fill="${c}" opacity=".85"/><path d="M30 ${(bot-h).toFixed(1)} q20 -6 35 0 t35 0 t35 0 t35 0" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/></g><path d="M55 30 h90 v12 q12 6 12 22 v112 q0 14 -14 14 h-86 q-14 0 -14 -14 v-112 q0 -16 12 -22z" fill="none" stroke="#333" stroke-width="4"/><rect x="50" y="18" width="100" height="14" rx="4" fill="#8a6d4b"/>`,4)},
  battery(M,O){const n=Math.max(2,Math.min(10,+O.cells||5)),on=M.cur?Math.ceil(frac(M)*n):0,c=on<=1&&M.cur?O.warnColor:O.color;
   return `<div class="tt-batt"><div class="tt-bcase">${Array.from({length:n},(_,k)=>`<i style="background:${n-k<=on?c:"transparent"}"></i>`).join("")}</div><span class="tt-bcap"></span></div>`},
  firstthen(M,O){if(!M.cur&&!M.next)return empty(M.after?"All done!":"Nothing yet.");const f=frac(M);
-  return `<div class="tt-ft"><div class="tt-c on"><small>First</small>${M.cur?pic(M.cur.pic)+`<b>${esc(M.cur.what)}</b><span class="tt-mini"><i style="width:${(f*100).toFixed(1)}%;background:${colorNow(M,O)}"></i></span>`:`<b>Not yet</b>`}</div><div class="tt-arr">➜</div><div class="tt-c"><small>Then</small>${M.next?pic(M.next.pic)+`<b>${esc(M.next.what)}</b>`:`${pic("🎉")}<b>All done!</b>`}</div></div>`},
+  return `<div class="tt-ft"><div class="tt-c on" data-ed="${M.idx}"><small>${esc(O.w1||"First")}</small>${M.cur?pic(M.cur.pic)+`<b>${esc(M.cur.what)}</b><span class="tt-mini"><i style="width:${(f*100).toFixed(1)}%;background:${colorNow(M,O)}"></i></span>`:`<b>Not yet</b>`}</div><div class="tt-arr">➜</div><div class="tt-c" data-ed="${M.next?M.idx+1:""}"><small>${esc(O.w2||"Then")}</small>${M.next?pic(M.next.pic)+`<b>${esc(M.next.what)}</b>`:`${pic("🎉")}<b>All done!</b>`}</div></div>`},
  tokens(M,O){let n,lit;if(O.perStep&&M.segs.length>1){n=M.segs.length;lit=Math.min(n,M.idx)}else{n=Math.max(1,Math.min(20,+O.tokens||5));lit=M.after?n:(M.cur?Math.floor((1-frac(M))*n+1e-6):0)}
   return `<div class="tt-tok" style="--n:${Math.min(n,10)}">${Array.from({length:n},(_,k)=>`<span class="${k<lit?"on":""}">${pic(O.token||"⭐")}</span>`).join("")}</div>`},
  steps(M,O){const W=windowSegs(M,O);if(!W.length)return empty("No steps yet.");
-  return `<div class="tt-steps">${W.map(x=>{const done=M.t>=x.b||M.idx>x.i,on=M.idx===x.i;return `<div class="tt-st ${on?"on":""} ${done?"done":""}">${O.pics?pic(x.pic):""}${O.names?`<b>${esc(x.what)}</b>`:""}${on?`<span class="tt-mini"><i style="width:${(frac(M)*100).toFixed(1)}%;background:${colorNow(M,O)}"></i></span>`:""}${done?`<span class="tt-ck">✓</span>`:""}</div>`}).join("")}</div>`},
+  return `<div class="tt-steps">${W.map(x=>{const done=M.t>=x.b||M.idx>x.i,on=M.idx===x.i;return `<div class="tt-st ${on?"on":""} ${done?"done":""}" data-ed="${x.i}">${O.pics?pic(x.pic):""}${O.names?`<b>${esc(x.what)}</b>`:""}${on?`<span class="tt-mini"><i style="width:${(frac(M)*100).toFixed(1)}%;background:${colorNow(M,O)}"></i></span>`:""}${done?`<span class="tt-ck">✓</span>`:""}</div>`}).join("")}</div>`},
 
  hourglass(M,O){const f=frac(M),c=O.color,run=M.cur&&M.run!==false&&f>0&&f<1;
   const top=f,bot=1-f;const tH=70*top,bH=70*bot;
@@ -259,11 +260,22 @@ function empty(t){return `<div class="tt-empty">${esc(t)}</div>`}
 
 function view(P,M,O){
  if(M.empty)return empty(P.source==="day"?"No school day yet. Add it with ✏️ Edit day on the Day wheel.":"No steps yet.");
- const top=O.label&&!["firstthen","steps"].includes(P.style)?(M.cur?`<div class="tt-lbl">${pic(M.cur.pic)}<b>${esc(M.cur.what)}</b></div>`:M.after?`<div class="tt-lbl">${pic("🎉")}<b>All done!</b></div>`:M.kind==="day"&&M.before&&M.next?`<div class="tt-lbl">${pic(M.next.pic)}<b>School starts at ${nice(M.next.a)}</b></div>`:""):"";
+ const top=O.label&&!["firstthen","steps"].includes(P.style)?(M.cur?`<div class="tt-lbl" data-ed="${M.idx}">${pic(M.cur.pic)}<b>${esc(M.cur.what)}</b></div>`:M.after?`<div class="tt-lbl">${pic("🎉")}<b>All done!</b></div>`:M.kind==="day"&&M.before&&M.next?`<div class="tt-lbl">${pic(M.next.pic)}<b>School starts at ${nice(M.next.a)}</b></div>`:""):"";
  const dig=O.digits&&!["digital","ring","words"].includes(P.style)&&M.cur?`<div class="tt-dig">${mmss(M.left)} <small>left</small></div>`:"";
  const nx=O.next&&!["firstthen","steps","timeline"].includes(P.style)&&M.next&&M.cur?`<div class="tt-next">Next: ${pic(M.next.pic)} ${esc(M.next.what)}${M.kind==="day"?" at "+nice(M.next.a):""}</div>`:"";
  const held=M.held?`<div class="tt-held">✅ Done? Tap <b>Next step</b>.</div>`:"";
  return `${top}<div class="tt-main tt-s-${P.style}">${(DRAW[P.style]||DRAW.wedge)(M,O)}</div>${dig}${held}${nx}`}
+
+/* ---------- words: font, size, color, capitals ---------- */
+const FONTS={round:["Rounded","Fredoka,Nunito,sans-serif",""],easy:["Easy to read","Lexend,Nunito,sans-serif","Lexend:wght@500;700"],
+ print:["School print","Andika,'Comic Neue','Comic Sans MS',sans-serif","Andika:wght@400;700"],comic:["Comic","'Comic Neue','Comic Sans MS','Chalkboard SE',cursive","Comic+Neue:wght@700"],
+ plain:["Plain","Nunito,Arial,Helvetica,sans-serif",""],block:["Big block","'Arial Black','Archivo Black',Impact,sans-serif","Archivo+Black"],
+ hand:["Handwriting","'Patrick Hand','Chalkboard SE','Comic Sans MS',cursive","Patrick+Hand"],dyslexia:["Extra spaced","'Atkinson Hyperlegible',Verdana,sans-serif","Atkinson+Hyperlegible:wght@400;700"]};
+const loadedF={};function loadFont(k){const f=FONTS[k];if(!f||!f[2]||loadedF[k])return;loadedF[k]=1;const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+f[2]+"&display=swap";document.head.appendChild(l)}
+function wordStyle(el,O){const f=FONTS[O.textFont]||FONTS.round;loadFont(O.textFont);el.style.setProperty("--tt-font",f[1]);el.style.setProperty("--tt-ts",+O.textSize||1);
+ if(O.textColor)el.style.setProperty("--tt-tc",O.textColor);else el.style.removeProperty("--tt-tc");
+ el.style.setProperty("--tt-case",O.textCase==="upper"?"uppercase":O.textCase==="lower"?"lowercase":"none");
+ el.style.setProperty("--tt-ls",O.textFont==="dyslexia"?".06em":"normal")}
 
 /* ---------- sounds ---------- */
 let AC=null;function chime(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const c=AC;[0,.3,.6].forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=[660,880,990][i];o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.22,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.5);o.start(c.currentTime+t);o.stop(c.currentTime+t+.55)})}catch(e){}}
@@ -273,7 +285,7 @@ function say(t){try{if(t&&window.speechSynthesis){const u=new SpeechSynthesisUtt
 function mount(el,P0,mo){mo=mo||{};let P=typeof P0==="string"?find(P0):P0;let r=newRun();let lastIdx=null,lastDayCur=null;
  el.classList.add("tt");
  const draw=()=>{if(!P){el.innerHTML=empty("This timer was deleted. Pick another one.");return}
-  const O=opts(P);el.style.setProperty("--tt-size",O.size||1);el.dataset.bg=O.bg||"none";
+  const O=opts(P);el.style.setProperty("--tt-size",O.size||1);el.dataset.bg=O.bg||"none";wordStyle(el,O);
   const ctl=P.source!=="day"&&mo.controls!==false&&O.controls!==false;
   el.innerHTML=`<div class="tt-view"></div>${ctl?`<div class="tt-ctl"><button type="button" data-t="go"></button><button type="button" data-t="plus">+1 min</button>${P.source==="routine"?`<button type="button" data-t="next">Next step ▶</button>`:""}<button type="button" data-t="reset">↺ Reset</button></div>`:""}`;
   el.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>act(b.dataset.t));
@@ -345,7 +357,11 @@ const css=document.createElement("style");css.textContent=`
 .tt-reveal{position:relative;height:100%;max-height:min(100cqh,100cqw);aspect-ratio:1;max-width:100%;border:4px solid currentColor;border-radius:18px;overflow:hidden;background:#fff}
 .tt-rpic{position:absolute;inset:0;display:grid;place-items:center;font-size:min(70cqh,70cqw)}.tt-rpic .tdpic,.tt-rpic img.tdpic{width:100%;height:100%;font-size:1em;object-fit:cover}
 .tt-rgrid{position:absolute;inset:0;display:grid}.tt-rgrid i{background:hsl(var(--h) 60% 72%);border:2px solid #fff;transition:opacity .6s,transform .6s}.tt-rgrid i.off{opacity:0;transform:scale(.4) rotate(20deg)}
+.tt b,.tt .tt-lbl b,.tt .tt-next,.tt .tt-words,.tt .tt-tw,.tt .tt-tlb span,.tt .tt-dig,.tt .tt-c small,.tt .tt-empty{font-family:var(--tt-font,Fredoka,Nunito,sans-serif);letter-spacing:var(--tt-ls,normal)}
+.tt b,.tt .tt-next,.tt .tt-words,.tt .tt-tlb span,.tt .tt-c small{color:var(--tt-tc,inherit)}
+.tt b,.tt .tt-next,.tt .tt-words,.tt .tt-tlb span{text-transform:var(--tt-case,none)}
+.tt b,.tt .tt-next,.tt .tt-words,.tt .tt-tlb span,.tt .tt-c small{zoom:var(--tt-ts,1)}
 `;document.head.appendChild(css);
 
-window.TDTimer={mount,presets,savePresets,find,STYLES,USES,OPT_DEF,COLORS,STARTERS,BANK,fromBank,publish,download,gh,uid,model,steps,newRun};
+window.TDTimer={FONTS,loadFont,mount,presets,savePresets,find,STYLES,USES,OPT_DEF,COLORS,STARTERS,BANK,fromBank,publish,download,gh,uid,model,steps,newRun};
 })();

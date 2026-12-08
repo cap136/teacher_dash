@@ -43,6 +43,13 @@ main{display:grid;grid-template-columns:250px minmax(0,1fr) 400px;gap:16px;paddi
 .more{margin-top:12px}.more summary{cursor:pointer;font-weight:900;color:var(--accent);padding:6px 0}
 .pv .stage{height:min(58vh,560px)}
 .modal[hidden]{display:none}
+.picb.big{width:64px;height:72px;flex-direction:column;gap:0;font-size:30px;line-height:1}.picb.big em{font:900 11px Nunito,sans-serif;font-style:normal;color:var(--accent)}.picb.big .tdpic{width:40px;height:40px;font-size:32px}
+.fonts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fonts button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 8px;text-align:left;min-height:54px;display:flex;flex-direction:column}.fonts button b{font-size:12px;font-family:Nunito,sans-serif;color:var(--mute)}.fonts button span{font-size:18px}.fonts button[aria-pressed=true]{border-color:var(--ink);background:#fff4c2}
+.edon #stage [data-ed]{outline:3px dashed transparent;outline-offset:3px;cursor:pointer;border-radius:12px;transition:outline-color .15s}
+.edon #stage [data-ed]:hover,.edon #stage [data-ed]:focus-visible{outline-color:var(--accent)}
+.edhint{font-size:13px;font-weight:800;color:var(--accent)}
+.edpop{position:fixed;z-index:700;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px;width:280px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.edpop h3{margin:0 0 8px;font-size:15px}.edpop .row{gap:8px}.edpop input{width:100%}
 .modal{position:fixed;inset:0;background:rgba(20,14,30,.5);z-index:600;display:grid;place-items:center;padding:14px}
 .modal .box{width:min(980px,100%);max-height:90vh;overflow:auto}
 .box{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:14px}
@@ -97,8 +104,8 @@ body[data-rb=dark]{--runbg:#14182b;color:#f1f4ff}body[data-rb=sky]{--runbg:linea
   <div class="list" id="list"></div>
   <div class="pub" id="pub"></div>
  </section>
- <section class="box pv"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="pvName">Preview</h2><span class="row" style="gap:6px"><a class="btn yel sm" id="run" target="_blank" rel="noopener">⛶ Full screen</a><button class="btn sm" id="copy">🔗 Student link</button></span></div>
-  <div class="stage" id="stage"></div><p class="note" id="copied" style="min-height:1.2em">Quick timers and routines: tap Start to try them.</p>
+ <section class="box pv"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="pvName">Preview</h2><span class="row" style="gap:6px"><button class="btn sm" id="edMode" aria-pressed="true">✏️ Tap to edit: On</button><a class="btn yel sm" id="run" target="_blank" rel="noopener">⛶ Full screen</a><button class="btn sm" id="copy">🔗 Student link</button></span></div>
+  <div class="stage" id="stage"></div><p class="note" id="copied" style="min-height:1.2em"><span class="edhint">✏️ Tap any picture or word in the preview to change it.</span> Use the buttons under it to try the timer.</p>
  </section>
  <section class="box" id="ed"></section>
 </main>
@@ -168,15 +175,15 @@ function drawEd(){
  const sel=(k,l,opts)=>`<label class="f">${l}<select data-sel="${k}">${opts.map(([v,t])=>`<option value="${v}" ${String(O[k])===String(v)?"selected":""}>${t}</option>`).join("")}</select></label>`;
  let src="";
  if(p.source==="day")src=`<p class="note">Uses your school day from the Day wheel (✏️ Edit day on the Today tab). It moves by itself with the clock.</p>`;
- if(p.source==="manual")src=`<div class="row"><button class="picb" data-pk="main">${pic(p.pic||"⏱️")}</button><label class="f" style="flex:1">What it's for<input type="text" data-f="label" value="${esc(p.label||"")}" placeholder="Work time"></label><label class="f">Minutes<input type="number" min="0.25" step="0.25" max="600" data-f="min" value="${esc(p.min||5)}" style="width:90px"></label></div>
-  <div class="row" style="margin-top:6px"><button class="picb" data-pk="then">${p.then&&p.then.pic?pic(p.then.pic):"➕"}</button><label class="f" style="flex:1">Then… (optional, like a break)<input type="text" data-f="then" value="${esc((p.then||{}).what||"")}" placeholder="Break"></label></div>
+ if(p.source==="manual")src=`<div class="row"><button class="picb big" data-pk="main" aria-label="Change the ${esc(O.w1||"First")} picture">${pic(p.pic||"⏱️")}<em>Change</em></button><label class="f" style="flex:1">${esc(O.w1||"First")} (what it's for)<input type="text" data-f="label" value="${esc(p.label||"")}" placeholder="Work time"></label><label class="f">Minutes<input type="number" min="0.25" step="0.25" max="600" data-f="min" value="${esc(p.min||5)}" style="width:90px"></label></div>
+  <div class="row" style="margin-top:6px"><button class="picb big" data-pk="then" aria-label="Change the ${esc(O.w2||"Then")} picture">${p.then&&p.then.pic?pic(p.then.pic):"➕"}<em>${p.then&&p.then.pic?"Change":"Add"}</em></button><label class="f" style="flex:1">${esc(O.w2||"Then")} (optional, like a break)<input type="text" data-f="then" value="${esc((p.then||{}).what||"")}" placeholder="Break"></label></div>
   <div class="row" style="margin-top:6px">${[1,2,3,5,10,15,20,30].map(m=>`<button class="btn sm gh" data-qm="${m}">${m} min</button>`).join("")}</div>`;
  if(p.source==="routine")src=`<div id="steps">${(p.steps||[]).map((s,i)=>`<div class="stp" data-i="${i}"><button class="picb" data-pk="s${i}">${pic(s.pic||"⭐")}</button><input type="text" data-sf="what" value="${esc(s.what||"")}" placeholder="Step"><label class="row" style="gap:4px;font-weight:800"><input type="number" min="0.25" step="0.25" max="240" data-sf="min" value="${esc(s.min)}"> min</label><button class="btn sm gh" data-sa="up">↑</button><button class="btn sm gh" data-sa="dn">↓</button><button class="btn sm gh" data-sa="del">✕</button></div>`).join("")}</div>
   <div class="row"><button class="btn sm" id="addStep">＋ Add step</button><button class="btn sm" id="autoPics">✨ Picture symbols for every step</button><span class="note">Total: ${Math.round((p.steps||[]).reduce((a,s)=>a+(+s.min||0),0)*10)/10} min</span></div>
   ${chk("autoNext","Move to the next step by itself when time is up (off = wait for Next step)")}`;
  const ST=T.STYLES[p.style]||{};const FAMS=["All",...new Set(Object.values(T.STYLES).map(x=>x.fam))];
  const looks=Object.entries(T.STYLES).filter(([k,x])=>famF==="All"||x.fam===famF);
- const TABS=[["what","1 · What"],["look","2 · Look"],["extra","3 · Extras"]];
+ const TABS=[["what","What"],["look","Look"],["words","Aa Words"],["extra","Extras"]];
  const OPTS=` ${uses.includes("face")?sel("face","Wedge size",[["fit","Whole circle = this activity"],["60","60-minute face (like a Time Timer)"]]):""}
  ${uses.includes("ticks")?sel("ticks","Ticks",[["auto","Show ticks"],["none","No ticks"]]):""}
  ${uses.includes("count")?sel("count","How many activities/steps to show",[["all","All of them"],["1","1 (now)"],["2","2"],["3","3"],["4","4"],["5","5"],["6","6"]]):""}
@@ -196,6 +203,13 @@ function drawEd(){
   <div class="famchips">${FAMS.map(f=>`<button data-fam="${esc(f)}" aria-pressed="${famF===f}">${esc(f)}</button>`).join("")}</div>
   <div class="styles">${looks.map(([k,x])=>`<button class="sty" data-sty="${k}" aria-pressed="${p.style===k}" title="${esc(x.d)}"><span>${x.e}</span>${esc(x.n)}</button>`).join("")}</div>
   ${OPTS.trim()?`<div class="grp" style="margin-top:12px"><h4>Options for ${esc(ST.n||"this look")}</h4>${OPTS}</div>`:""}`;
+ if(edTab==="words")body=`<div class="grp"><h4>Font</h4><div class="fonts">${Object.entries(T.FONTS).map(([k,[n,f]])=>`<button data-font="${k}" aria-pressed="${O.textFont===k}" style="font-family:${esc(f)}"><b>${esc(n)}</b><span>Work, then break</span></button>`).join("")}</div></div>
+  <div class="grp"><h4>Size</h4><div class="row"><span style="font-size:13px;font-weight:900">A</span><input type="range" min="0.6" max="2" step="0.1" data-num="textSize" value="${O.textSize}" style="flex:1" aria-label="Word size"><span style="font-size:24px;font-weight:900">A</span><button class="btn sm gh" data-tsz="1">Reset</button></div></div>
+  <div class="grp"><h4>Color</h4><div class="sw"><button data-tcol="" aria-pressed="${!O.textColor}" style="background:linear-gradient(135deg,#fff 45%,#1d1626 55%)" aria-label="Same as the page"></button>${["#1d1626","#5b3c88","#1e88e5","#2b8a4f","#e2453c","#f57c00","#d81b60","#ffffff"].map(c=>`<button data-tcol="${c}" aria-pressed="${O.textColor===c}" style="background:${c}" aria-label="${c}"></button>`).join("")}<input type="color" data-tcolc value="${esc(O.textColor||"#1d1626")}" aria-label="Own color" style="width:34px;height:30px;border:none;background:none"></div></div>
+  <div class="grp"><h4>Capitals</h4><div class="seg">${[["none","Aa As typed"],["upper","AA ALL CAPS"],["lower","aa lowercase"]].map(([v,t])=>`<button data-tcase="${v}" aria-pressed="${O.textCase===v}">${t}</button>`).join("")}</div></div>
+  ${p.style==="firstthen"?`<div class="grp"><h4>Card titles</h4><div class="row"><label class="f" style="flex:1">Left card<input type="text" data-wtxt="w1" value="${esc(O.w1)}" placeholder="First"></label><label class="f" style="flex:1">Right card<input type="text" data-wtxt="w2" value="${esc(O.w2)}" placeholder="Then"></label></div><div class="row" style="margin-top:6px">${[["First","Then"],["Now","Next"],["Work","Break"],["Primero","Después"]].map(([a,b])=>`<button class="btn sm gh" data-wpair="${a}|${b}">${a} / ${b}</button>`).join("")}</div></div>`:""}
+  ${uses.includes("names")?`<div class="grp"><h4>Show</h4>${chk("names","Words under the pictures")}${chk("pics","Pictures")}</div>`:""}
+  <p class="note">Change the words themselves on the <b>What</b> tab, or tap them in the preview.</p>`;
  if(edTab==="extra")body=`<div class="grp"><h4>Show around the timer</h4>${chk("label","What it's for (picture and words) on top")}${chk("digits","Minutes:seconds left")}${chk("next","What's next")}${p.source!=="day"?chk("controls","Start / Pause buttons"):""}</div>
   <div class="grp"><h4>Sounds</h4>${chk("chime","Chime when time is up")}${chk("speak","Say the next step out loud")}</div>
   <div class="grp"><h4>Size and background</h4><div class="row">${sel("bg","Background",[["none","None"],["white","White"],["soft","Soft purple"],["dark","Dark"]])}<label class="f">Size<input type="range" min="0.7" max="1.8" step="0.1" data-num="size" value="${O.size}"></label></div>
@@ -211,6 +225,13 @@ function drawEd(){
 function bindEd(){const p=P();const ed=$("#ed");
  $("#nm").oninput=e=>{p.name=e.target.value;save();drawList();$("#pvName").textContent=p.name||"Preview"};
  ed.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{edTab=b.dataset.tab;drawEd()});
+ ed.querySelectorAll("[data-font]").forEach(b=>{T.loadFont(b.dataset.font);b.onclick=()=>setOpt("textFont",b.dataset.font,true)});
+ ed.querySelectorAll("[data-tcol]").forEach(b=>b.onclick=()=>setOpt("textColor",b.dataset.tcol,true));
+ const tcc=ed.querySelector("[data-tcolc]");if(tcc)tcc.oninput=()=>setOpt("textColor",tcc.value,false);
+ ed.querySelectorAll("[data-tcase]").forEach(b=>b.onclick=()=>setOpt("textCase",b.dataset.tcase,true));
+ ed.querySelectorAll("[data-tsz]").forEach(b=>b.onclick=()=>setOpt("textSize",1,true));
+ ed.querySelectorAll("[data-wtxt]").forEach(i=>i.oninput=()=>setOpt(i.dataset.wtxt,i.value,false));
+ ed.querySelectorAll("[data-wpair]").forEach(b=>b.onclick=()=>{const [a,c]=b.dataset.wpair.split("|");const pp=P();pp.opts=pp.opts||{};pp.opts.w1=a;pp.opts.w2=c;save();refresh(true)});
  ed.querySelectorAll("[data-fam]").forEach(b=>b.onclick=()=>{famF=b.dataset.fam;drawEd()});
  $("#emo").onclick=()=>pick("Timer icon",p.emoji,v=>{p.emoji=v&&!/^(https?:|data:)/.test(v)?v:(p.emoji||"⏱️");save();refresh(true)},true);
  ed.querySelectorAll("[data-src]").forEach(b=>b.onclick=()=>{p.source=b.dataset.src;if(p.source==="routine"&&!(p.steps||[]).length)p.steps=[{what:"Step 1",pic:"1️⃣",min:2},{what:"Step 2",pic:"2️⃣",min:2}];if(p.source==="manual"&&!p.min)p.min=5;save();refresh(true)});
@@ -248,6 +269,33 @@ function pubNote(s){const g=T.gh();const el=$("#pub");
  else el.innerHTML=g.on?"Saved. Publishing to every device by itself.":`Saved on <b>this device</b>. To use them on every device, connect GitHub once in Teacher Dash → Settings, or <a href="#" id="dl">download the timers file</a> and upload it into your repository's settings folder.`;
  const dl=$("#dl");if(dl)dl.onclick=e=>{e.preventDefault();T.download()}}
 document.addEventListener("tdtimer:publish",e=>pubNote(e.detail));
+/* ---------- tap a picture or word in the preview to change it ---------- */
+let edMode=true;document.body.classList.add("edon");
+$("#edMode").onclick=()=>{edMode=!edMode;document.body.classList.toggle("edon",edMode);$("#edMode").setAttribute("aria-pressed",edMode);$("#edMode").textContent="✏️ Tap to edit: "+(edMode?"On":"Off");closePop()};
+function closePop(){const x=$("#edpop");if(x)x.remove()}
+function partOf(p,k){/* k = segment number on the timer → the thing to edit */
+ if(p.source==="manual")return k===0?{get:()=>({what:p.label||"",pic:p.pic||"",min:p.min}),set:(f,v)=>{if(f==="what")p.label=v;else if(f==="pic")p.pic=v;else p.min=Math.max(.25,+v||5)},title:opt("w1")||"First"}
+  :k===1?{get:()=>({what:(p.then||{}).what||"",pic:(p.then||{}).pic||""}),set:(f,v)=>{p.then=Object.assign({},p.then||{},{[f]:v})},title:opt("w2")||"Then"}:null;
+ if(p.source==="routine"){const live2=(p.steps||[]).map((s,i)=>[s,i]).filter(([s])=>+s.min>0);const e=live2[k];if(!e)return null;const s=e[0];
+  return {get:()=>({what:s.what||"",pic:s.pic||"",min:s.min}),set:(f,v)=>{if(f==="min")s.min=Math.max(.25,+v||1);else s[f]=v},title:"Step "+(e[1]+1)}}
+ return null}
+$("#stage").addEventListener("click",e=>{if(!edMode)return;const t=e.target.closest("[data-ed]");if(!t)return;e.stopPropagation();e.preventDefault();
+ const p=P();if(!p)return;if(p.source==="day"){$("#copied").textContent="This one follows your school day. Change its parts on the Today tab (✏️ Edit day).";return}
+ const k=t.dataset.ed===""?-1:+t.dataset.ed,part=partOf(p,k);if(!part)return;closePop();const v=part.get();
+ const d=document.createElement("div");d.className="edpop";d.id="edpop";d.setAttribute("role","dialog");d.setAttribute("aria-label","Change "+part.title);
+ d.innerHTML=`<div class="row" style="justify-content:space-between"><h3>✏️ ${esc(part.title)}</h3><button class="btn sm gh" data-x aria-label="Close">✕</button></div>
+  <div class="row" style="flex-wrap:nowrap;align-items:flex-start"><button class="picb big" data-pp>${v.pic?pic(v.pic):"➕"}<em>${v.pic?"Change":"Add"}</em></button>
+  <div style="flex:1;min-width:0"><label class="f">Words<input type="text" data-pw value="${esc(v.what)}"></label>${v.min!==undefined?`<label class="f" style="margin-top:6px">Minutes<input type="number" min="0.25" step="0.25" data-pm value="${esc(v.min)}"></label>`:""}</div></div>
+  <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn pri sm" data-x>Done</button></div>`;
+ document.body.appendChild(d);const R=t.getBoundingClientRect();d.style.left=Math.max(8,Math.min(innerWidth-296,R.left+R.width/2-140))+"px";d.style.top=Math.max(8,Math.min(innerHeight-d.offsetHeight-8,R.bottom+8))+"px";
+ const put=(f,val,full)=>{part.set(f,val);save();refresh(full)};
+ d.querySelector("[data-pw]").oninput=e2=>put("what",e2.target.value,false);d.querySelector("[data-pw]").onchange=()=>refresh(true);
+ const pm=d.querySelector("[data-pm]");if(pm)pm.onchange=()=>put("min",pm.value,true);
+ d.querySelector("[data-pp]").onclick=()=>pick(part.get().what,part.get().pic,val=>{put("pic",val,true);const b=d.querySelector("[data-pp]");if(b)b.innerHTML=(val?pic(val):"➕")+`<em>${val?"Change":"Add"}</em>`});
+ d.querySelectorAll("[data-x]").forEach(b=>b.onclick=closePop);d.querySelector("[data-pw]").focus();d.querySelector("[data-pw]").select();
+},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePop()});
+document.addEventListener("mousedown",e=>{const x=$("#edpop");if(x&&!x.contains(e.target)&&!e.target.closest("#stage [data-ed]")&&!e.target.closest("#tdpk,.tdpk,[class*=tdpk]"))closePop()});
 function drawAll(){drawList();drawEd();$("#pvName").textContent=P()?P().name||"Preview":"Preview";if(P()){if(!live)live=T.mount($("#stage"),P());else live.set(P())}else $("#stage").innerHTML="";updLinks()}
 drawAll();pubNote();
 })();
