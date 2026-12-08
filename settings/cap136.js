@@ -367,12 +367,6 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
       "opt": {}
     },
     {
-      "id": "mxckzzwpwj2u",
-      "type": "screens",
-      "wide": false,
-      "opt": {}
-    },
-    {
       "id": "mxckzzwpj8du",
       "type": "homenotes",
       "wide": false,
