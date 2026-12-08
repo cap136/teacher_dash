@@ -17,7 +17,10 @@ window.TD_TIMERS = [
    "token": "https://static.wikia.nocookie.net/minecraft_gamepedia/images/9/99/Lucy_Axolotl_JE2.png/revision/latest?cb=20240729213943",
    "tokDir": "earn"
   },
-  "min": 2.5
+  "min": 2.5,
+  "then": {
+   "pic": "https://static.wikia.nocookie.net/minecraft_gamepedia/images/9/99/Lucy_Axolotl_JE2.png/revision/latest?cb=20240729213943"
+  }
  },
  {
   "id": "s-day",
