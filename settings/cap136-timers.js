@@ -60,7 +60,9 @@ window.TD_TIMERS = [
   "emoji": "1️⃣",
   "source": "day",
   "style": "firstthen",
-  "opts": {}
+  "opts": {
+   "textSize": 1.7
+  }
  },
  {
   "id": "s-5",
