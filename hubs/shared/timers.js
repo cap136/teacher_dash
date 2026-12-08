@@ -214,13 +214,13 @@ const DRAW={
   return `<div class="tt-ft"><div class="tt-c on" data-ed="${M.idx}"><small>${esc(O.w1||"First")}</small>${M.cur?pic(M.cur.pic)+`<b>${esc(M.cur.what)}</b><span class="tt-mini"><i style="width:${(f*100).toFixed(1)}%;background:${colorNow(M,O)}"></i></span>`:`<b>Not yet</b>`}</div><div class="tt-arr">➜</div><div class="tt-c" data-ed="${M.next?M.idx+1:""}"><small>${esc(O.w2||"Then")}</small>${M.next?pic(M.next.pic)+`<b>${esc(M.next.what)}</b>`:`${pic("🎉")}<b>All done!</b>`}</div></div>`},
  tokens(M,O){let n,lit,per=false;const word=O.tokKind==="word"?String(O.tokWord||"").replace(/\s+/g,"").slice(0,30):"";
   if(O.perStep&&M.segs.length>1){n=M.segs.length;lit=Math.min(n,M.idx);per=true}else{n=word?Math.max(1,word.length):Math.max(1,Math.min(30,+O.tokens||5));lit=M.after?n:(M.cur?Math.floor((1-frac(M))*n+1e-6):0)}
-  const rm=O.tokDir==="remove",full=lit>=n,rw=O.reward||O.rewardText,cols=Math.min(n+(rw?1:0),10);
+  const rm=O.tokDir==="remove",full=lit>=n,rw=O.reward||O.rewardText,tot=n+(rw?1:0),rows=Math.ceil(tot/8),cols=Math.ceil(tot/rows);
   const every=per?"":(()=>{const sec=M.total/n;return sec>=60?`${Math.round(sec/6)/10} min`:`${Math.round(sec)} sec`})();
   const face=k=>word?`<i class="tk-l">${esc(word[k]||"")}</i>`:pic(O.token||"⭐");
   /* earn: fill in from the left. remove: all there at the start, go away from the right */
   const box=k=>{const on=rm?k<n-lit:k<lit;return `<span class="${on?"on":""} tk-${O.tokEmpty||"faded"}">${on||O.tokEmpty==="faded"?face(k):O.tokEmpty==="number"?`<em>${k+1}</em>`:""}</span>`};
   const cap=full?(rw?`🎉 ${rm?"Time for":"You earned"} ${esc(O.rewardText||"it")}!`:rm?"⏰ All gone. Time's up!":"🎉 All tokens earned!"):rm?`${n-lit} left${every?` · 1 goes every ${every}`:""}`:`${lit} of ${n} earned${every?` · 1 every ${every}`:""}`;
-  return `<div class="tt-tokw" data-lit="${lit}"><div class="tt-tok" style="--n:${cols}">${Array.from({length:n},(_,k)=>box(k)).join("")}${rw?`<span class="tt-rw ${full?"on":""}">${O.reward?pic(O.reward):""}${O.rewardText?`<b>${esc(O.rewardText)}</b>`:""}</span>`:""}</div>
+  return `<div class="tt-tokw" data-lit="${lit}"><div class="tt-tok" style="--n:${cols};--r:${rows}">${Array.from({length:n},(_,k)=>box(k)).join("")}${rw?`<span class="tt-rw ${full?"on":""}">${O.reward?pic(O.reward):""}${O.rewardText&&(cols<=6||!O.reward)?`<b>${esc(O.rewardText)}</b>`:""}</span>`:""}</div>
    ${O.tokCap!==false?`<div class="tt-tokcap">${cap}</div>`:""}</div>`},
  dots(M,O){return DRAW.tokens(M,Object.assign({},O,{tokDir:"remove",tokens:O.dots,token:O.dot,tokKind:"pic",tokEmpty:"outline"}))},
  steps(M,O){const W=windowSegs(M,O);if(!W.length)return empty("No steps yet.");
@@ -356,7 +356,7 @@ const css=document.createElement("style");css.textContent=`
 .tt-ft{display:flex;align-items:stretch;gap:3cqw;width:100%;height:100%;justify-content:center}.tt-c{flex:1;max-width:46%;border:4px solid currentColor;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;padding:.6em;background:rgba(255,255,255,.6);color:#1d1626}.tt-c.on{background:#fff;box-shadow:0 0 0 6px #ffcf3f}
 .tt-c small{font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:clamp(12px,3cqmin,22px)}.tt-c .tdpic{font-size:clamp(40px,22cqmin,180px)}.tt-c b{font:600 clamp(18px,6cqmin,48px) Fredoka,Nunito,sans-serif}.tt-arr{align-self:center;font-size:clamp(24px,8cqmin,64px)}
 .tt-mini{display:block;width:90%;height:.7em;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden}.tt-mini i{display:block;height:100%}
-.tt-tok{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2cqmin;width:96%;max-width:calc(var(--n) * 26cqh)}.tt-tok>span{aspect-ratio:1;min-width:0;border:3px dashed currentColor;border-radius:18%;display:grid;place-items:center;font-size:calc(min(60cqw / var(--n),22cqh));opacity:.35;filter:grayscale(1)}.tt-tok span .tdpic{font-size:1em}.tt-tok>span.on{opacity:1;filter:none;border-style:solid;background:#fff8d6}
+.tt-tok{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2cqmin;width:96%;max-width:calc(var(--n) * min(36cqh, 64cqh / var(--r,1)))}.tt-tok>span{aspect-ratio:1;min-width:0;border:3px dashed currentColor;border-radius:18%;display:grid;place-items:center;container-type:inline-size;overflow:hidden;opacity:.35;filter:grayscale(1)}.tt-tok>span .tdpic{font-size:60cqi;width:78cqi;height:78cqi;line-height:1}.tt-tok>span.on{opacity:1;filter:none;border-style:solid;background:#fff8d6}
 .tt-steps{display:flex;gap:1.5cqmin;width:98%;justify-content:center}.tt-st{position:relative;flex:1 1 0;min-width:0;max-width:12em;border:3px solid currentColor;border-radius:16px;padding:.4em;display:flex;flex-direction:column;align-items:center;gap:.25em;background:rgba(255,255,255,.55);color:#1d1626}
 .tt-st .tdpic{font-size:clamp(28px,12cqmin,110px)}.tt-st b{font-size:clamp(12px,3.4cqmin,26px)}.tt-st.on{background:#fff;box-shadow:0 0 0 5px #ffcf3f;transform:scale(1.05)}.tt-st.done{opacity:.5}.tt-ck{position:absolute;top:-.4em;right:-.3em;background:#2bb673;color:#fff;border-radius:50%;width:1.4em;height:1.4em;display:grid;place-items:center;font-weight:900}
 .tt-ctl{display:flex;gap:.5em;flex-wrap:wrap;justify-content:center}.tt-ctl button{font:inherit;font-weight:900;font-size:clamp(14px,3cqmin,20px);border:2px solid currentColor;background:rgba(255,255,255,.85);color:#1d1626;border-radius:12px;padding:.35em .9em;min-height:44px;cursor:pointer}.tt-ctl button.on{background:#ffcf3f}.tt-ctl button.hot{background:#2bb673;color:#fff}
@@ -372,13 +372,13 @@ const css=document.createElement("style");css.textContent=`
 .tt b,.tt .tt-next,.tt .tt-words,.tt .tt-tlb span{text-transform:var(--tt-case,none)}
 .tt b,.tt .tt-next,.tt .tt-words,.tt .tt-tlb span,.tt .tt-c small{zoom:var(--tt-ts,1)}
 .tt-tokw{display:flex;flex-direction:column;align-items:center;gap:1.2cqmin;width:100%}
-.tt-tok>span.tk-outline,.tt-tok>span.tk-number{opacity:1;filter:none}.tt-tok>span.tk-number em{font:700 calc(min(30cqw / var(--n),11cqh)) Fredoka,Nunito,sans-serif;font-style:normal;opacity:.45}
+.tt-tok>span.tk-outline,.tt-tok>span.tk-number{opacity:1;filter:none}.tt-tok>span.tk-number em{font:700 46cqi Fredoka,Nunito,sans-serif;font-style:normal;opacity:.45}
 .tt-tok>span.on{border-style:solid}
-.tt-rw{aspect-ratio:1;border:4px solid currentColor;border-radius:18%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em;font-size:calc(min(50cqw / var(--n),18cqh));background:#fff4c2;color:#1d1626;opacity:.55;filter:grayscale(.6)}
-.tt-rw .tdpic{font-size:1em}.tt-rw b{font-size:max(11px,.28em);line-height:1.1;text-align:center}.tt-rw.on{opacity:1;filter:none;box-shadow:0 0 0 6px #ffcf3f;animation:ttpop .6s ease 2}
+.tt-rw{aspect-ratio:1;min-width:0;border:4px solid currentColor;border-radius:18%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqi;container-type:inline-size;overflow:hidden;padding:4cqi;background:#fff4c2;color:#1d1626;opacity:.55;filter:grayscale(.6)}
+.tt-rw .tdpic{font-size:44cqi;width:56cqi;height:56cqi;line-height:1}.tt-rw b{font-size:max(12px,20cqi);line-height:1.05;text-align:center;overflow-wrap:anywhere}.tt-rw.on{opacity:1;filter:none;box-shadow:0 0 0 6px #ffcf3f;animation:ttpop .6s ease 2}
 @keyframes ttpop{50%{transform:scale(1.08)}}
 .tt-tokcap{font-weight:900;font-size:clamp(13px,3.6cqmin,26px);zoom:var(--tt-ts,1)}
-.tt-tok .tk-l{font:700 calc(min(42cqw / var(--n),16cqh))/1 Fredoka,Nunito,sans-serif;font-family:var(--tt-font,Fredoka,Nunito,sans-serif);font-style:normal;color:var(--tt-tc,inherit);text-transform:var(--tt-case,none)}
+.tt-tok .tk-l{font:700 62cqi/1 Fredoka,Nunito,sans-serif;font-family:var(--tt-font,Fredoka,Nunito,sans-serif);font-style:normal;color:var(--tt-tc,inherit);text-transform:var(--tt-case,none)}
 .tt-tok>span.tk-outline:not(.on),.tt-tok>span.tk-number:not(.on){border-style:dashed}
 `;document.head.appendChild(css);
 
