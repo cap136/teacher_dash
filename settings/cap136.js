@@ -341,12 +341,6 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
   },
   "home": [
     {
-      "id": "mxckzzwpwnpf",
-      "type": "nownext",
-      "wide": true,
-      "opt": {}
-    },
-    {
       "id": "mxckzzwp480o",
       "type": "apps",
       "wide": true,
