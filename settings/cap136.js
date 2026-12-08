@@ -353,14 +353,6 @@ window.TEACHER_DASH = Object.assign(window.TEACHER_DASH || {}, {
       "opt": {}
     },
     {
-      "id": "mxckzzwp0xmm",
-      "type": "daywheel",
-      "wide": true,
-      "opt": {
-        "view": "left"
-      }
-    },
-    {
       "id": "mxckzzwplx3e",
       "type": "schedule",
       "wide": false,
