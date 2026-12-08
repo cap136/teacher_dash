@@ -61,7 +61,8 @@ window.TD_TIMERS = [
   "source": "day",
   "style": "firstthen",
   "opts": {
-   "textSize": 1.4
+   "textSize": 1.4,
+   "ftTimer": "ring"
   }
  },
  {
