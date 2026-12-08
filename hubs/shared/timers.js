@@ -62,6 +62,22 @@ const STYLES={
  dots:{n:"Disappearing dots",e:"🔵",fam:"Count-down pictures",d:"Now part of Token board (Disappear).",hidden:true},
  reveal:{n:"Picture reveal",e:"🧩",fam:"Count-down pictures",d:"Squares come off a picture as time passes. The whole picture shows when time is up."}
 };
+/* wallpapers for behind the timer (CSS only, nothing to download). [name, emoji, css, dark?] */
+const WALLS={space:["Space","🌌","radial-gradient(circle at 20% 30%,#fff 1px,transparent 2px) 0 0/60px 60px,radial-gradient(circle at 70% 80%,#ffe9a8 1.5px,transparent 2.5px) 0 0/90px 90px,linear-gradient(160deg,#0b1030,#2a1a5e)",1],
+ ocean:["Ocean","🌊","linear-gradient(180deg,#bfe9ff 0%,#5cc4f0 55%,#1f7fbf 100%)",0],
+ beach:["Beach","🏖️","linear-gradient(180deg,#8fd3ff 0 45%,#4fb3e6 45% 60%,#f3dca2 60%)",0],
+ forest:["Forest","🌲","linear-gradient(180deg,#d9f5d0,#7cc576 70%,#3f8f4a)",0],
+ clouds:["Clouds","☁️","radial-gradient(ellipse at 20% 30%,#fff 0 12%,transparent 13%),radial-gradient(ellipse at 70% 20%,#fff 0 10%,transparent 11%),radial-gradient(ellipse at 50% 78%,#fff 0 14%,transparent 15%),linear-gradient(#9fd8ff,#dff3ff)",0],
+ sunset:["Sunset","🌅","linear-gradient(180deg,#ffd38a,#ff9a76 50%,#a46bb8)",0],
+ rainbow:["Rainbow","🌈","linear-gradient(135deg,#ffd6d6,#ffeec2,#e0f7c8,#cdeefe,#e6d9ff)",0],
+ dots:["Polka dots","🔵","radial-gradient(#ffcf3f 18%,transparent 20%) 0 0/48px 48px,radial-gradient(#ff9fb2 18%,transparent 20%) 24px 24px/48px 48px,#fff8ec",0],
+ stripes:["Candy stripes","🍬","repeating-linear-gradient(45deg,#ffe3ec 0 22px,#fff 22px 44px)",0],
+ grid:["Graph paper","📐","linear-gradient(#cfe3f5 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,#cfe3f5 1px,transparent 1px) 0 0/28px 28px,#fff",0],
+ calm:["Calm","🫧","linear-gradient(160deg,#e8f6f3,#efe6f8)",0],
+ chalk:["Chalkboard","🟩","radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px) 0 0/6px 6px,#24453a",1],
+ night:["Night","🌙","linear-gradient(160deg,#14182b,#2b2f55)",1]};
+function wall(O){if(O.bg==="pic"&&O.bgPic&&/^(https?:|data:image)/.test(O.bgPic))return{css:`linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2)),url("${String(O.bgPic).replace(/["\\\n]/g,encodeURIComponent)}") center/cover no-repeat`,dark:false};const w=WALLS[O.bg];return w?{css:w[2],dark:!!w[3]}:null}
+function applyBg(el,O){const w=wall(O);el.classList.toggle("tt-dk",!!(w&&w.dark));if(w){el.dataset.bg="wall";el.style.background=w.css;el.style.color=w.dark?"#f1f4ff":"#1d1626"}else{el.dataset.bg=O.bg||"none";el.style.background="";el.style.color=""}}
 const COLORS=["#e2453c","#ff8a00","#f2c200","#2bb673","#1e88e5","#5b3c88","#d81b60","#1d1626"];
 const OPT_DEF={color:"#e2453c",warn:1,warnColor:"#f2c200",label:true,digits:true,next:true,chime:true,speak:false,dir:"empty",
  face:"fit",ticks:"auto",nums:true,count:"all",pics:true,names:false,hand:true,fade:true,tokens:5,token:"⭐",perStep:false,cells:5,size:1,bg:"none",controls:true,autoNext:true,
@@ -308,7 +324,7 @@ function say(t){try{if(t&&window.speechSynthesis){const u=new SpeechSynthesisUtt
 function mount(el,P0,mo){mo=mo||{};let P=typeof P0==="string"?find(P0):P0;let r=newRun();let lastIdx=null,lastDayCur=null;
  el.classList.add("tt");
  const draw=()=>{if(!P){el.innerHTML=empty("This timer was deleted. Pick another one.");return}
-  const O=opts(P);el.style.setProperty("--tt-size",O.size||1);el.dataset.bg=O.bg||"none";wordStyle(el,O);
+  const O=opts(P);el.style.setProperty("--tt-size",O.size||1);applyBg(el,O);wordStyle(el,O);
   const ctl=P.source!=="day"&&mo.controls!==false&&O.controls!==false;
   el.innerHTML=`<div class="tt-view"></div>${ctl?`<div class="tt-ctl"><button type="button" data-t="go"></button><button type="button" data-t="plus">+1 min</button>${P.source==="routine"?`<button type="button" data-t="next">Next step ▶</button>`:""}<button type="button" data-t="reset">↺ Reset</button></div>`:""}`;
   el.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>act(b.dataset.t));
@@ -364,6 +380,7 @@ function download(){const a=document.createElement("a");a.href=URL.createObjectU
 /* ---------- styles ---------- */
 const css=document.createElement("style");css.textContent=`
 .tt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em;min-height:0;height:100%;container-type:size;font-size:calc(16px * var(--tt-size,1));color:inherit;text-align:center}
+.tt[data-bg=wall]{border-radius:18px;padding:10px}.tt.tt-dk .tt-view{text-shadow:0 1px 3px rgba(0,0,0,.55)}.tt[data-bg=wall]:not(.tt-dk) .tt-view{text-shadow:0 1px 2px rgba(255,255,255,.85)}
 .tt[data-bg=white]{background:#fff;color:#1d1626;border-radius:18px;padding:10px}.tt[data-bg=dark]{background:#14182b;color:#f1f4ff;border-radius:18px;padding:10px}.tt[data-bg=soft]{background:#f6f1fb;color:#1d1626;border-radius:18px;padding:10px}
 .tt-view{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4em;cursor:default}
 .tt-view{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.tt.tt-drag .tt-view{cursor:grabbing}.tt.tt-drag *{user-select:none}
@@ -433,5 +450,5 @@ const css=document.createElement("style");css.textContent=`
 .tt-c .tt-rp .tdpic{font-size:44cqi}
 `;document.head.appendChild(css);
 
-window.TDTimer={FONTS,loadFont,mount,presets,savePresets,find,STYLES,USES,OPT_DEF,COLORS,STARTERS,BANK,fromBank,publish,download,gh,uid,model,steps,newRun};
+window.TDTimer={WALLS,wall,FONTS,loadFont,mount,presets,savePresets,find,STYLES,USES,OPT_DEF,COLORS,STARTERS,BANK,fromBank,publish,download,gh,uid,model,steps,newRun};
 })();
