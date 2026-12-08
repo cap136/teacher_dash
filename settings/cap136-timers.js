@@ -14,7 +14,8 @@ window.TD_TIMERS = [
    "tokKind": "pic",
    "tokMode": "each",
    "tokMin": 0.5,
-   "token": "❤️"
+   "token": "❤️",
+   "tokDir": "earn"
   },
   "min": 2.5
  },
