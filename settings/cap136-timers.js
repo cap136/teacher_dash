@@ -7,11 +7,12 @@ window.TD_TIMERS = [
   "id": "s-left",
   "name": "Time left in this activity",
   "emoji": "⏳",
-  "source": "day",
+  "source": "manual",
   "style": "wedge",
   "opts": {
    "face": "fit"
-  }
+  },
+  "min": 5
  },
  {
   "id": "s-day",
