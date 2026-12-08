@@ -85,7 +85,7 @@ window.TD_TIMERS = [
   "source": "manual",
   "min": 10,
   "label": "Work",
-  "pic": "✏️",
+  "pic": "https://static.arasaac.org/pictograms/22147/22147_300.png",
   "then": {
    "what": "Break",
    "pic": "🧸"
