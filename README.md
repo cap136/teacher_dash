@@ -5,6 +5,8 @@ A free classroom control panel any teacher can copy and make their own. No codin
 **What's inside**
 
 - **Today**: a greeting, your daily schedule (highlights what's happening now), a timer, a to-do list, a sticky note, and big buttons for the things you use most.
+- **🧑‍🏫 Teacher Today**: your plan for one day: meetings, IEPs, duties and repeating reminders, staff and student changes, home notes and data to take, and who's where on the schedule (it flags blocks that need coverage when someone's out). Flip to any day, or print it for a sub.
+- **📺 Class Today**: the board display for your class: date and weather (with what to wear), today's special and lunch, picture schedule with now and next, who's here (students tap in), class jobs, and something new today. Press Present for full screen.
 - **Students**: a profile for each student. Type ABLLS-R area scores (%) or just pick a level for each area (Priority, Emerging, Developing, Strength). Add other test scores too.
 - **Find for a student**: pick a student, type what you need ("counting", "colors", "feelings"), and Teacher Dash matches made4u worksheets at the right level, IEP goal levels, and your own tools and links.
 - **My tools**: everything in the `hubs` folder (see below).
@@ -25,7 +27,7 @@ Student profiles, to-dos and notes are saved only in your own web browser. They 
    - **Today:** click **Edit** on the schedule to add your day and pictures, and **⚙️ Customize** to choose the cards on your dash.
 7. In Settings, under **Make your changes permanent**, either connect GitHub once (then every change publishes by itself) or download your settings file and upload it to the `settings` folder. Every device gets your changes in about a minute.
 
-Your copy starts blank. Your own settings are saved in `settings/YOUR-GITHUB-NAME.js`, which only your site reads, so anyone who copies your dash starts fresh too. Students, home notes, to-dos and sticky notes are never uploaded: they stay in your browser.
+Your copy starts blank. Your own settings are saved in `settings/YOUR-GITHUB-NAME.js`, which only your site reads, so anyone who copies your dash starts fresh too. Choose what Teacher Today and Class Today show in **Settings → Teacher Today and Class Today**. Students, staff names, home notes, to-dos and sticky notes are never uploaded: they stay in your browser.
 
 ## My Home (private teacher page)
 
