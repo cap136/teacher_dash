@@ -239,7 +239,7 @@ details.bank .chips{margin-top:6px}
   <div><h1 id="dashTitle">Teacher <span>Dash</span></h1><p id="tagline"></p></div>
   <div class="who" id="who"></div>
  </div>
- <nav class="tabs" id="tabs"><a href="#today">Today</a><a href="#students">Students</a><a href="#notes">Home notes</a><a href="hubs/adapt/index.html">✂️ Adapt</a><a href="#find">Find for a student</a><a href="#tools">My tools</a><a href="#links">School links</a><a href="#setup">Settings</a></nav>
+ <nav class="tabs" id="tabs"><a href="#today">Today</a><a href="#teacher">🧑‍🏫 Teacher Today</a><a href="#class">📺 Class Today</a><a href="#students">Students</a><a href="#notes">Home notes</a><a href="hubs/adapt/index.html">✂️ Adapt</a><a href="#find">Find for a student</a><a href="#tools">My tools</a><a href="#links">School links</a><a href="#setup">Settings</a></nav>
 </header>
 <main class="wrap" id="view"></main>
 
@@ -947,8 +947,9 @@ function setupView(){
  $("#cTools").onclick=$("#cLinks").onclick=e=>{const b=e.target.closest(".ed-pic");if(!b)return;const name=b.closest(".ed-row")?.querySelector(".tN,.lN")?.value||"";TDPics.open({query:name,title:"Icon for "+(name||"this item"),onPick:p=>{p=p||"🔗";b.dataset.pic=p;b.innerHTML=icon(p)}})};
  $("#addTGroup").onclick=()=>{const G=readTools();G.push({title:"New group",tools:[{name:"",url:"",emoji:"🧰",show:true,_i:-1}]});drawToolEditor(G)};
  $("#addGroup").onclick=()=>{const G=readLinks();G.push({title:"New group",links:[{name:"",url:"",emoji:"🔗"}]});drawLinkEditor(G)};
- $("#cSave").onclick=()=>{const c=readSetup();store.set("cfg",c);CFG=Object.assign({},FILE_CFG,c);header();$("#cMsg").textContent=GH.on()?"Saved. Publishing to every device…":"Saved on this computer. To keep it on every device, see Make your changes permanent below.";changed();drawPubCard()};
+ $("#cSave").onclick=()=>{const c=Object.assign({},store.get("cfg",{}),readSetup());store.set("cfg",c);CFG=Object.assign({},FILE_CFG,c);header();$("#cMsg").textContent=GH.on()?"Saved. Publishing to every device…":"Saved on this computer. To keep it on every device, see Make your changes permanent below.";changed();drawPubCard()};
  drawPubCard();
+ if(window.TodayScreens)TodayScreens.settings();
  $("#cReset").onclick=()=>{store.set("cfg",{});localStorage.removeItem("td:cfg");CFG=Object.assign({},FILE_CFG);CFG.schedule=CFG.schedule||[];CFG.tools=CFG.tools||[];CFG.linkGroups=CFG.linkGroups||[];CFG.pinned=CFG.pinned||[];CFG.toolGroups=CFG.toolGroups||[];CFG.removedTools=CFG.removedTools||[];header();setupView()};
  $("#bkDl").onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("td:"))o[k]=localStorage.getItem(k)}download("teacher-dash-backup.json",JSON.stringify(o,null,1),"application/json");$("#bkMsg").textContent="Backup downloaded."};
  $("#bkUp").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());Object.entries(o).forEach(([k,v])=>{if(k.startsWith("td:"))localStorage.setItem(k,v)});$("#bkMsg").textContent="Restored. Reloading...";setTimeout(()=>location.reload(),600)}catch(err){$("#bkMsg").textContent="That file didn't look like a Teacher Dash backup."}};
@@ -1057,7 +1058,7 @@ function readSetup(){
  return {homeNotes,title1:$("#cT1").value.trim(),title2:$("#cT2").value.trim(),logo:LOGO,headerTextColor:col("cHT"),titleColor:col("cTC"),textColor:col("cPT"),teacherName:$("#cName").value.trim(),school:$("#cSchool").value.trim(),room:$("#cRoom").value.trim(),accentColor:$("#cColor").value,tagline:$("#cTag").value.trim(),
   schedule:sched,tools,toolGroups,removedTools,linkGroups:readLinks(),pinned:[...document.querySelectorAll("#cPins [aria-pressed=true]")].map(b=>b.dataset.pin)};
 }
-const SETTINGS_KEYS=["title1","title2","logo","teacherName","school","room","tagline","accentColor","headerTextColor","titleColor","textColor","schedule","tools","toolGroups","removedTools","resourceSheetCsv","resourceLibraryName","homeNotes","home","linkGroups","pinned"];
+const SETTINGS_KEYS=["title1","title2","logo","teacherName","school","room","tagline","accentColor","headerTextColor","titleColor","textColor","schedule","tools","toolGroups","removedTools","resourceSheetCsv","resourceLibraryName","homeNotes","home","linkGroups","pinned","today"];
 function myName(){const r=GH.repo()||guessRepo();return (r.split("/")[0]||"my").toLowerCase()}
 function configFile(c){
  const keep={};SETTINGS_KEYS.forEach(k=>{const v=k==="home"?(store.get("home",null)||c.home):c[k];if(v!==undefined)keep[k]=v});
@@ -1086,5 +1087,7 @@ document.addEventListener("click",e=>{
 
 header();go();pubBanner();
 </script>
+<!-- Teacher Today and Class Today tabs -->
+<script src="today.js"></script>
 </body>
 </html>
