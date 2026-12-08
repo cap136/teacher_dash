@@ -11,9 +11,12 @@ window.TD_TIMERS = [
   "style": "tokens",
   "opts": {
    "face": "fit",
-   "tokKind": "pic"
+   "tokKind": "pic",
+   "tokMode": "each",
+   "tokMin": 0.5,
+   "token": "❤️"
   },
-  "min": 2
+  "min": 2.5
  },
  {
   "id": "s-day",
