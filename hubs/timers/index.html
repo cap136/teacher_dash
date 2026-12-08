@@ -43,6 +43,7 @@ main{display:grid;grid-template-columns:250px minmax(0,1fr) 400px;gap:16px;paddi
 .more{margin-top:12px}.more summary{cursor:pointer;font-weight:900;color:var(--accent);padding:6px 0}
 .pv .stage{height:min(58vh,560px)}
 .modal[hidden]{display:none}
+.shonly{display:none}body.share .shonly{display:inline}body.share .nosh,body.share #pub{display:none!important}
 .szr{display:grid;grid-template-columns:1fr auto minmax(80px,1.2fr) auto 44px;gap:6px;align-items:center;margin:6px 0}.szl b{display:block;font-size:13px}.szl small{display:block;font-size:11px;color:var(--mute);font-weight:700;line-height:1.2}.szr output{font-size:12px;font-weight:900;text-align:right}
 .ftl{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}.ftl button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 4px;font-weight:900;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px}.ftl button span{font-size:22px}.ftl button[aria-pressed=true]{border-color:var(--ink);background:#fff4c2}
 .optsfirst{background:#fbf8ff;border:2px solid var(--line)!important;border-radius:14px;padding:10px!important;margin:4px 0 12px!important}
@@ -96,9 +97,9 @@ body[data-rb=dark]{--runbg:#14182b;color:#f1f4ff}body[data-rb=sky]{--runbg:linea
 </head>
 <body>
 <header>
- <a class="btn gh sm" href="../../index.html">← Teacher Dash</a>
+ <a class="btn gh sm nosh" href="../../index.html">← Teacher Dash</a>
  <h1>🎨 Visuals Studio</h1>
- <span class="note">Make timers and routines once. Use them on Today, Screens, My Home and student devices.</span>
+ <span class="note nosh">Make timers and routines once. Use them on Today, Screens, My Home and student devices.</span><span class="note shonly">Make visual timers and routines. Show them full screen, or send a link to a student's device. Everything you make stays in this browser.</span>
  <span class="sp"></span>
 </header>
 <main>
@@ -122,11 +123,16 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const pic=p=>window.TDPics?TDPics.html(p||"⭐","tdpic"):esc(p||"⭐");
 const T=window.TDTimer;
 const q=new URLSearchParams(location.search);
+/* Share version (?share=1 or /studio/): no link to Teacher Dash, and none of the owner's timers, schedule or picture folders */
+const SHARE=q.has("share")||document.documentElement.dataset.share==="1";
+if(SHARE){document.body.classList.add("share");window.TD_TIMERS=null;if(window.TEACHER_DASH){delete window.TEACHER_DASH.drivePics;window.TEACHER_DASH.schedule=[]}}
 
 /* ---------- run mode: one timer full screen ---------- */
 if(q.get("run")){
  document.body.classList.add("run");if(q.get("lock"))document.body.classList.add("lock");
- const P=T.find(q.get("run"));$("#runName").textContent=P?P.emoji+" "+P.name:"";document.title=(P?P.name:"Timer")+" · Timer";
+ /* a link can carry the timer itself (#t=…), so it works on any device */
+ let P=null;try{const m=/[#&]t=([^&]+)/.exec(location.hash);if(m){const b=m[1].replace(/-/g,"+").replace(/_/g,"/");P=JSON.parse(decodeURIComponent(escape(atob(b))))}}catch(e){P=null}
+ if(!P)P=T.find(q.get("run"));$("#runName").textContent=P?P.emoji+" "+P.name:"";document.title=(P?P.name:"Timer")+" · Timer";
  document.body.dataset.rb=q.get("bg")||(P&&P.runBg)||"";
  T.mount($("#runT"),P||q.get("run"));
  $("#fs").onclick=()=>{document.fullscreenElement?document.exitFullscreen().catch(()=>{}):document.documentElement.requestFullscreen?.().catch(()=>{})};
@@ -134,7 +140,7 @@ if(q.get("run")){
 }
 
 /* ---------- studio ---------- */
-let L=T.presets();
+let L=T.presets();if(SHARE)L=L.filter(p=>p.source!=="day");
 /* Disappearing dots is now part of Token board (Disappear) */
 L.forEach(p=>{if(p.style==="dots"){const o=p.opts||{};p.style="tokens";p.opts=Object.assign({},o,{tokens:o.dots||10,token:o.dot||"🔵",tokDir:"remove",tokEmpty:"outline"});p._moved=1}});let cur=(q.get("id")&&L.find(p=>p.id===q.get("id")))?q.get("id"):(L[0]&&L[0].id);
 const P=()=>L.find(p=>p.id===cur);
@@ -142,7 +148,7 @@ let live=null,bankGroup="All",edTab="what",famF="All",kindF="all",findQ="";
 const save=()=>{T.savePresets(L);pubNote()};
 const SRC={day:["🕒","By the clock","Follows your school day (the Day wheel plan)."],manual:["⏱️","Quick timer","Pick minutes, then Start, Pause, +1 min."],routine:["🪜","Routine","A few steps, each with its own minutes."]};
 
-const KINDS=[["all","All"],["manual","⏱️ Timers"],["routine","🪜 Routines"],["day","🕒 Clock"]];
+const KINDS=[["all","All"],["manual","⏱️ Timers"],["routine","🪜 Routines"],["day","🕒 Clock"]].filter(([k])=>!(SHARE&&k==="day"));
 function drawList(){
  $("#kinds").innerHTML=KINDS.map(([k,n])=>`<button data-kind="${k}" aria-pressed="${kindF===k}">${n}</button>`).join("");
  document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{kindF=b.dataset.kind;drawList()});
@@ -160,7 +166,7 @@ function closeBank(){$("#bankM").hidden=true;$("#bankBtn").focus()}
 $("#bankM").onclick=e=>{if(e.target.id==="bankM")closeBank()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#bankM").hidden)closeBank()});
 function drawBank(){
- const G=["All",...new Set(T.BANK.map(b=>b.g))],have=new Set(L.map(p=>p.name));const items=T.BANK.filter(b=>bankGroup==="All"||b.g===bankGroup);
+ const G=["All",...new Set(T.BANK.map(b=>b.g))],have=new Set(L.map(p=>p.name));const items=T.BANK.filter(b=>(bankGroup==="All"||b.g===bankGroup)&&!(SHARE&&b.source==="day"));
  $("#bankBox").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">📚 Bank</h2><button class="btn sm gh" id="bankX">✕ Close</button></div>
   <p class="note">Ready-made timers and routines. Tap ＋ Add, then change anything: pictures, minutes, how it looks. Tap a card's picture or name to try it in the preview.</p>
   <div class="chips">${G.map(g=>`<button data-bg="${esc(g)}" aria-pressed="${g===bankGroup}">${esc(g)}</button>`).join("")}</div>
@@ -217,7 +223,7 @@ ${uses.includes("tokens")?`<div class="tokbox">
  ${uses.includes("nums")?chk("nums","Numbers on the face"):""}${uses.includes("pics")?chk("pics","Pictures"):""}${uses.includes("names")?chk("names","Names"):""}${uses.includes("hand")?chk("hand","Now hand"):""}${uses.includes("fade")?chk("fade","Fade what's done"):""}
  ${uses.includes("color")?`<label class="f">Color</label>${sw("color")}`:""}`;
  let body="";
- if(edTab==="what")body=`<div class="grp"><h4>What it times</h4><div class="seg">${Object.entries(SRC).map(([k,[e,n]])=>`<button data-src="${k}" aria-pressed="${p.source===k}">${e} ${n}</button>`).join("")}</div><p class="note">${SRC[p.source][2]}</p></div>
+ if(edTab==="what")body=`<div class="grp"><h4>What it times</h4><div class="seg">${Object.entries(SRC).filter(([k])=>!(SHARE&&k==="day")).map(([k,[e,n]])=>`<button data-src="${k}" aria-pressed="${p.source===k}">${e} ${n}</button>`).join("")}</div><p class="note">${SRC[p.source][2]}</p></div>
   <div class="grp">${src}</div>`;
  if(edTab==="look")body=`<div class="cur"><span>${ST.e||"⏱️"}</span><div><b>${esc(ST.n||"")}</b><small>${esc(ST.d||"")}</small></div></div>
   ${OPTS.trim()?`<div class="grp optsfirst"><h4>Options for ${esc(ST.n||"this look")}</h4>${OPTS}</div>`:""}
@@ -295,8 +301,9 @@ function bindEd(){const p=P();const ed=$("#ed");
  if($("#del"))$("#del").onclick=()=>{if(!confirm(`Delete the "${p.name}" timer? Screens and cards that use it will ask you to pick another.`))return;L=L.filter(x=>x!==p);cur=L[0]&&L[0].id;save();drawAll()};
 }
 function pick(q,curv,done,emojiOnly){if(window.TDPics&&TDPics.open)TDPics.open({query:q||"",title:"Pick a picture",allowNone:!emojiOnly,onPick:v=>done(v||"")});else{const v=prompt("Type or paste an emoji or picture link:",curv||"");if(v!==null)done(v.trim())}}
-function updLinks(){const p=P();if(!p)return;const u=new URL(location.href.split("?")[0]);u.searchParams.set("run",p.id);$("#run").href=u.toString();
- const s=new URL(location.href.split("?")[0]);s.searchParams.set("run",p.id);s.searchParams.set("lock","1");$("#copy").dataset.url=s.toString()}
+function packT(p){try{const b=btoa(unescape(encodeURIComponent(JSON.stringify(p)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");return b.length<7000?"#t="+b:""}catch(e){return ""}}
+function updLinks(){const p=P();if(!p)return;const base=location.href.split(/[?#]/)[0],pk=packT(p);const u=new URL(base);u.searchParams.set("run",p.id);if(SHARE)u.searchParams.set("share","1");$("#run").href=u.toString()+pk;
+ const s=new URL(base);s.searchParams.set("run",p.id);s.searchParams.set("lock","1");if(SHARE)s.searchParams.set("share","1");$("#copy").dataset.url=s.toString()+pk}
 $("#copy").onclick=()=>{const u=$("#copy").dataset.url;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#copied").textContent="✓ Student link copied. Students only see the timer, not the Studio."}).catch(()=>prompt("Copy this link:",u))};
 $("#bankBtn").onclick=openBank;
 $("#new").onclick=()=>{edTab="what";const p={id:T.uid(),name:"New timer",emoji:"⏱️",source:"manual",min:5,label:"",pic:"⏱️",style:"wedge",opts:{}};L.push(p);cur=p.id;save();drawAll();$("#nm").select()};
