@@ -14,7 +14,7 @@ window.TD_TIMERS = [
    "tokKind": "pic",
    "tokMode": "each",
    "tokMin": 0.5,
-   "token": "❤️",
+   "token": "https://minecraft.fandom.com/wiki/Axolotl",
    "tokDir": "earn"
   },
   "min": 2.5
