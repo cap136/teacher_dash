@@ -62,7 +62,8 @@ window.TD_TIMERS = [
   "style": "firstthen",
   "opts": {
    "textSize": 1.4,
-   "ftTimer": "ring"
+   "ftTimer": "ring",
+   "ftWhere": "card"
   }
  },
  {
