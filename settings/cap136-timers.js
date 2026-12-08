@@ -22,12 +22,25 @@ window.TD_TIMERS = [
   "id": "s-day",
   "name": "Our day wheel",
   "emoji": "🎡",
-  "source": "day",
+  "source": "routine",
   "style": "pie",
   "opts": {
    "pics": true,
    "digits": false
-  }
+  },
+  "min": 5,
+  "steps": [
+   {
+    "what": "Step 1",
+    "pic": "1️⃣",
+    "min": 2
+   },
+   {
+    "what": "Step 2",
+    "pic": "2️⃣",
+    "min": 2
+   }
+  ]
  },
  {
   "id": "s-next3",
