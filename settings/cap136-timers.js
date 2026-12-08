@@ -121,7 +121,8 @@ window.TD_TIMERS = [
    "color": "#f2c200",
    "textColor": "#1e88e5",
    "names": false,
-   "pics": true
+   "pics": true,
+   "bg": "dark"
   }
  },
  {
