@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="../../swap.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Timer Studio · Teacher Dash</title>
+<title>Visuals Studio · Teacher Dash</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <script src="../../config.js"></script>
@@ -12,7 +12,7 @@
 <script src="../shared/daywheel.js"></script>
 <script src="../shared/timers.js"></script>
 <style>
-/* Timer Studio: build visual timers once, use them everywhere.
+/* Visuals Studio (was Timer Studio): build visual timers and routines once, use them everywhere.
    ?run=ID opens one timer full screen (add &lock=1 to hide the Studio link). */
 :root{--ink:#1d1626;--soft:#efe6f8;--accent:#5b3c88;--yel:#ffcf3f;--mute:#5d5269;--line:#d8cfe6}
 *{box-sizing:border-box}
@@ -52,6 +52,11 @@ input[type=text],input[type=number],select{border:2px solid var(--ink);border-ra
 .stage>.tt{flex:1}
 .note{color:var(--mute);font-size:13px;margin:4px 0}
 .pub{font-size:13px;margin-top:8px;color:var(--mute)}
+.bank{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bk{border:2px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:3px;background:#fff;text-align:left}
+.bk .e{font-size:30px}.bk b{font-size:14px;line-height:1.2}.bk small{color:var(--mute);font-size:12px;font-weight:700}.bk .btn{margin-top:auto;justify-content:center}
+.bk.have{background:#f3fbf6;border-color:#2bb673}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.chips button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:3px 11px;font-weight:900;font-size:13px;min-height:34px}.chips button[aria-pressed=true]{background:var(--yel);border-color:var(--ink)}
 /* run mode */
 body.run{background:var(--runbg,#fdf6e3);height:100vh;overflow:hidden;display:flex;flex-direction:column}
 body.run header,body.run main{display:none}
@@ -65,13 +70,13 @@ body[data-rb=dark]{--runbg:#14182b;color:#f1f4ff}body[data-rb=sky]{--runbg:linea
 <body>
 <header>
  <a class="btn gh sm" href="../../index.html">← Teacher Dash</a>
- <h1>⏱️ Timer Studio</h1>
- <span class="note">Build a visual timer once, then use it on Today, Screens, My Home and student devices.</span>
+ <h1>🎨 Visuals Studio</h1>
+ <span class="note">Build visual timers and routines once, then use them on Today, Screens, My Home and student devices.</span>
  <span class="sp"></span>
 </header>
 <main>
- <section class="box"><h2>My timers</h2><div class="list" id="list"></div>
-  <div class="row" style="margin-top:10px"><button class="btn pri" id="new">＋ New timer</button></div>
+ <section class="box"><h2>My timers &amp; routines</h2><div class="row" style="margin-bottom:10px"><button class="btn pri" id="new">＋ New</button><button class="btn yel" id="bankBtn">📚 Bank</button></div><div class="list" id="list"></div>
+  <p class="note" style="margin-top:10px">🗂️ Pictures from a Google Drive folder: tap any picture box, then the <b>Drive folder</b> tab.</p>
   <div class="pub" id="pub"></div>
  </section>
  <section class="box" id="ed"></section>
@@ -80,7 +85,7 @@ body[data-rb=dark]{--runbg:#14182b;color:#f1f4ff}body[data-rb=sky]{--runbg:linea
   <div class="row" style="margin-top:10px"><a class="btn yel" id="run" target="_blank" rel="noopener">⛶ Run full screen</a><button class="btn" id="copy">🔗 Copy student link</button><span class="note" id="copied"></span></div>
  </section>
 </main>
-<div id="runBox"><div id="runBar"><a class="btn sm ed" href="./">⏱️ Timer Studio</a><span id="runName" style="font:600 22px Fredoka,Nunito,sans-serif"></span><button class="btn sm" id="fs">⛶</button></div><div class="rt" id="runT"></div></div>
+<div id="runBox"><div id="runBar"><a class="btn sm ed" href="./">🎨 Visuals Studio</a><span id="runName" style="font:600 22px Fredoka,Nunito,sans-serif"></span><button class="btn sm" id="fs">⛶</button></div><div class="rt" id="runT"></div></div>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -102,19 +107,33 @@ if(q.get("run")){
 /* ---------- studio ---------- */
 let L=T.presets();let cur=(q.get("id")&&L.find(p=>p.id===q.get("id")))?q.get("id"):(L[0]&&L[0].id);
 const P=()=>L.find(p=>p.id===cur);
-let live=null;
+let live=null,bankOpen=false,bankGroup="All";
 const save=()=>{T.savePresets(L);pubNote()};
 const SRC={day:["🕒","By the clock","Follows your school day (the Day wheel plan)."],manual:["⏱️","Quick timer","Pick minutes, then Start, Pause, +1 min."],routine:["🪜","Routine","A few steps, each with its own minutes."]};
 
 function drawList(){
  $("#list").innerHTML=L.map(p=>`<button class="li" data-id="${p.id}" aria-current="${p.id===cur}"><span class="e">${esc(p.emoji||"⏱️")}</span><span><b>${esc(p.name||"Untitled")}</b><small>${SRC[p.source][1]} · ${esc((T.STYLES[p.style]||{}).n||"")}</small></span></button>`).join("")||`<p class="note">No timers yet.</p>`;
- document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{cur=b.dataset.id;drawAll()});
+ document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{cur=b.dataset.id;bankOpen=false;drawAll()});
 }
 function opt(k){const p=P();return Object.assign({},T.OPT_DEF,p.opts||{})[k]}
 function setOpt(k,v,redraw){const p=P();p.opts=p.opts||{};p.opts[k]=v;save();refresh(redraw)}
 function refresh(full){drawList();if(full)drawEd();if(live)live.set(P());updLinks()}
 
+function drawBank(){
+ const G=["All",...new Set(T.BANK.map(b=>b.g))],have=new Set(L.map(p=>p.name));const items=T.BANK.filter(b=>bankGroup==="All"||b.g===bankGroup);
+ $("#ed").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">📚 Bank</h2><button class="btn sm gh" id="bankX">✕ Close</button></div>
+  <p class="note">Ready-made timers and routines. Tap ＋ Add, then change anything: pictures, minutes, how it looks. Tap a card's name to try it in the preview first.</p>
+  <div class="chips">${G.map(g=>`<button data-bg="${esc(g)}" aria-pressed="${g===bankGroup}">${esc(g)}</button>`).join("")}</div>
+  <div class="bank">${items.map(b=>{const i=T.BANK.indexOf(b);return `<div class="bk ${have.has(b.name)?"have":""}"><button class="e" data-try="${i}" style="border:none;background:none;text-align:left;padding:0" title="Try it">${esc(b.emoji)}</button><button data-try="${i}" style="border:none;background:none;text-align:left;padding:0"><b>${esc(b.name)}</b></button><small>${SRC[b.source][1]} · ${esc((T.STYLES[b.style]||{}).n||"")}${b.source==="routine"?" · "+b.steps.length+" steps":b.min?" · "+b.min+" min":""}</small><button class="btn sm ${have.has(b.name)?"gh":"pri"}" data-add="${i}">${have.has(b.name)?"✓ Added · add again":"＋ Add"}</button></div>`}).join("")}</div>
+  <div class="row" style="margin-top:10px"><button class="btn sm" id="bankAll">＋ Add all ${items.length} ${bankGroup==="All"?"":esc(bankGroup)}</button></div>`;
+ $("#bankX").onclick=()=>{bankOpen=false;drawAll()};
+ document.querySelectorAll("[data-bg]").forEach(b=>b.onclick=()=>{bankGroup=b.dataset.bg;drawBank()});
+ document.querySelectorAll("[data-try]").forEach(b=>b.onclick=()=>{const t=T.fromBank(T.BANK[+b.dataset.try]);if(!live)live=T.mount($("#stage"),t);else live.set(t)});
+ document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const t=T.fromBank(T.BANK[+b.dataset.add]);L.push(t);cur=t.id;save();bankOpen=false;drawAll()});
+ $("#bankAll").onclick=()=>{items.forEach(b=>{if(!have.has(b.name))L.push(T.fromBank(b))});save();drawList();drawBank()};
+}
 function drawEd(){
+ if(bankOpen)return drawBank();
  const p=P();if(!p){$("#ed").innerHTML=`<p class="note">Make a timer with ＋ New timer.</p>`;return}
  const O=Object.assign({},T.OPT_DEF,p.opts||{});const uses=T.USES[p.style]||[];
  const fams={};Object.entries(T.STYLES).forEach(([k,s])=>{(fams[s.fam]=fams[s.fam]||[]).push([k,s])});
@@ -127,7 +146,7 @@ function drawEd(){
   <div class="row" style="margin-top:6px"><button class="picb" data-pk="then">${p.then&&p.then.pic?pic(p.then.pic):"➕"}</button><label class="f" style="flex:1">Then… (optional, like a break)<input type="text" data-f="then" value="${esc((p.then||{}).what||"")}" placeholder="Break"></label></div>
   <div class="row" style="margin-top:6px">${[1,2,3,5,10,15,20,30].map(m=>`<button class="btn sm gh" data-qm="${m}">${m} min</button>`).join("")}</div>`;
  if(p.source==="routine")src=`<div id="steps">${(p.steps||[]).map((s,i)=>`<div class="stp" data-i="${i}"><button class="picb" data-pk="s${i}">${pic(s.pic||"⭐")}</button><input type="text" data-sf="what" value="${esc(s.what||"")}" placeholder="Step"><label class="row" style="gap:4px;font-weight:800"><input type="number" min="0.25" step="0.25" max="240" data-sf="min" value="${esc(s.min)}"> min</label><button class="btn sm gh" data-sa="up">↑</button><button class="btn sm gh" data-sa="dn">↓</button><button class="btn sm gh" data-sa="del">✕</button></div>`).join("")}</div>
-  <div class="row"><button class="btn sm" id="addStep">＋ Add step</button><span class="note">Total: ${Math.round((p.steps||[]).reduce((a,s)=>a+(+s.min||0),0)*10)/10} min</span></div>
+  <div class="row"><button class="btn sm" id="addStep">＋ Add step</button><button class="btn sm" id="autoPics">✨ Picture symbols for every step</button><span class="note">Total: ${Math.round((p.steps||[]).reduce((a,s)=>a+(+s.min||0),0)*10)/10} min</span></div>
   ${chk("autoNext","Move to the next step by itself when time is up (off = wait for Next step)")}`;
  $("#ed").innerHTML=`<div class="row"><button class="picb" id="emo" title="Timer icon">${esc(p.emoji||"⏱️")}</button><label class="f" style="flex:1">Name<input type="text" id="nm" value="${esc(p.name||"")}"></label></div>
  <h3>What it times</h3><div class="seg">${Object.entries(SRC).map(([k,[e,n]])=>`<button data-src="${k}" aria-pressed="${p.source===k}">${e} ${n}</button>`).join("")}</div><p class="note">${SRC[p.source][2]}</p>${src}
@@ -140,6 +159,10 @@ function drawEd(){
  ${uses.includes("dir")?sel("dir","Direction",[["empty","Empties as time goes"],["fill","Fills up as time goes"]]):""}
  ${uses.includes("cells")?`<label class="f">Battery bars<input type="number" min="2" max="10" data-num="cells" value="${O.cells}" style="width:80px"></label>`:""}
  ${uses.includes("tokens")?`<div class="row"><label class="f">How many tokens<input type="number" min="1" max="20" data-num="tokens" value="${O.tokens}" style="width:80px"></label><label class="f">Token<button class="picb" data-pk="token">${pic(O.token)}</button></label></div>${chk("perStep","One token per finished step (routines)")}`:""}
+ ${uses.includes("racer")?`<div class="row"><label class="f">Traveler<button class="picb" data-pk="racer">${pic(O.racer)}</button></label><label class="f">Finish<button class="picb" data-pk="goal">${pic(O.goal)}</button></label><span class="note">Try 🚀 to 🌙, 🚌 to 🏫, 🐢 to 🥬.</span></div>`:""}
+ ${uses.includes("revealPic")?`<div class="row"><label class="f">Hidden picture<button class="picb" data-pk="revealPic">${pic(O.revealPic)}</button></label><label class="f">Squares<input type="number" min="4" max="36" data-num="tiles" value="${O.tiles}" style="width:80px"></label><span class="note">Use a photo of the reward, a favorite character or the next activity.</span></div>`:""}
+ ${uses.includes("dots")?`<div class="row"><label class="f">How many<input type="number" min="2" max="30" data-num="dots" value="${O.dots}" style="width:80px"></label><label class="f">Picture<button class="picb" data-pk="dot">${pic(O.dot)}</button></label></div>`:""}
+ ${uses.includes("slices")?`<label class="f">Slices<input type="number" min="2" max="16" data-num="slices" value="${O.slices}" style="width:80px"></label>`:""}
  ${uses.includes("nums")?chk("nums","Numbers on the face"):""}${uses.includes("pics")?chk("pics","Pictures"):""}${uses.includes("names")?chk("names","Names"):""}${uses.includes("hand")?chk("hand","Now hand"):""}${uses.includes("fade")?chk("fade","Fade what's done"):""}
  ${uses.includes("color")?`<label class="f">Color</label>${sw("color")}`:""}
  <h3>Around the timer</h3>
@@ -170,9 +193,11 @@ function bindEd(){const p=P();const ed=$("#ed");
   if(k==="main")pick(p.label||"timer",p.pic,v=>{p.pic=v;save();refresh(true)});
   else if(k==="then")pick((p.then||{}).what||"break",(p.then||{}).pic,v=>{p.then=Object.assign({},p.then||{},{pic:v});save();refresh(true)});
   else if(k==="token")pick("star",opt("token"),v=>setOpt("token",v||"⭐",true));
+  else if(["racer","goal","revealPic","dot"].includes(k))pick({racer:"car",goal:"finish",revealPic:"reward",dot:"circle"}[k],opt(k),v=>setOpt(k,v||T.OPT_DEF[k],true));
   else{const i=+k.slice(1);pick(p.steps[i].what,p.steps[i].pic,v=>{p.steps[i].pic=v;save();refresh(true)})}});
  const st=$("#steps");if(st){st.oninput=e=>{const r=e.target.closest("[data-i]");if(!r||!e.target.dataset.sf)return;const s=p.steps[+r.dataset.i];if(e.target.dataset.sf==="min")s.min=Math.max(.25,+e.target.value||1);else s.what=e.target.value;save();refresh(false)};
   st.onclick=e=>{const b=e.target.closest("[data-sa]");if(!b)return;const i=+b.closest("[data-i]").dataset.i,A=p.steps,a=b.dataset.sa;if(a==="del")A.splice(i,1);if(a==="up"&&i>0)[A[i-1],A[i]]=[A[i],A[i-1]];if(a==="dn"&&i<A.length-1)[A[i+1],A[i]]=[A[i],A[i+1]];save();refresh(true)}}
+ const ap=$("#autoPics");if(ap)ap.onclick=async()=>{if(!window.TDPics||!TDPics.autoFind)return;ap.disabled=true;let n=0;for(const s of p.steps||[]){if(!s.what)continue;ap.textContent=`Finding… ${++n}`;const u=await TDPics.autoFind(s.what);if(u)s.pic=u}save();refresh(true)};
  const as=$("#addStep");if(as)as.onclick=()=>{p.steps=p.steps||[];p.steps.push({what:"",pic:"",min:2});save();refresh(true);const I=document.querySelectorAll('[data-sf="what"]');I[I.length-1]?.focus()};
  $("#dup").onclick=()=>{const c=JSON.parse(JSON.stringify(p));c.id=T.uid();c.name=(p.name||"Timer")+" (copy)";L.splice(L.indexOf(p)+1,0,c);cur=c.id;save();drawAll()};
  $("#del").onclick=()=>{if(!confirm(`Delete the "${p.name}" timer? Screens and cards that use it will ask you to pick another.`))return;L=L.filter(x=>x!==p);cur=L[0]&&L[0].id;save();drawAll()};
@@ -181,7 +206,8 @@ function pick(q,curv,done,emojiOnly){if(window.TDPics&&TDPics.open)TDPics.open({
 function updLinks(){const p=P();if(!p)return;const u=new URL(location.href.split("?")[0]);u.searchParams.set("run",p.id);$("#run").href=u.toString();
  const s=new URL(location.href.split("?")[0]);s.searchParams.set("run",p.id);s.searchParams.set("lock","1");$("#copy").dataset.url=s.toString()}
 $("#copy").onclick=()=>{const u=$("#copy").dataset.url;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$("#copied").textContent="✓ Copied. Students only see the timer."}).catch(()=>prompt("Copy this link:",u))};
-$("#new").onclick=()=>{const p={id:T.uid(),name:"New timer",emoji:"⏱️",source:"manual",min:5,label:"",pic:"⏱️",style:"wedge",opts:{}};L.push(p);cur=p.id;save();drawAll();$("#nm").select()};
+$("#bankBtn").onclick=()=>{bankOpen=true;drawEd();$("#ed").scrollIntoView({behavior:"smooth",block:"start"})};
+$("#new").onclick=()=>{bankOpen=false;const p={id:T.uid(),name:"New timer",emoji:"⏱️",source:"manual",min:5,label:"",pic:"⏱️",style:"wedge",opts:{}};L.push(p);cur=p.id;save();drawAll();$("#nm").select()};
 function pubNote(s){const g=T.gh();const el=$("#pub");
  if(s==="busy")el.textContent="⏳ Publishing to every device…";
  else if(s==="ok")el.textContent="✅ Published. Every device gets your timers in a minute or two.";
