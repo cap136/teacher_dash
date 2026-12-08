@@ -110,6 +110,10 @@ window.TEACHER_DASH = {
   pinned: ["Screens", "Adapt", "made4u", "IEP Goal Bank", "Resource Library", "Brain Games", "PATHS Extended", "Google Drive"]
 };
 
+/* The built-in tools, kept before your settings file loads, so tools added to the
+   template later (like Visuals Studio) still show up for you. */
+window.TD_DEFAULT_TOOLS = (window.TEACHER_DASH.tools || []).slice();
+
 /* Loads your own settings file (settings/YOUR-GITHUB-NAME.js) if your site has one.
    Copies of the template have no file yet, so they start with the settings above. */
 (function () {

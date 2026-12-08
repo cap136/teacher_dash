@@ -303,7 +303,7 @@ let CFG=Object.assign({},FILE_CFG,store.get("cfg",{}));
 CFG.schedule=CFG.schedule||[];CFG.tools=CFG.tools||[];CFG.linkGroups=CFG.linkGroups||[];CFG.pinned=CFG.pinned||[];
 /* New tools added to your settings file show up even if this computer saved an older list. */
 CFG.removedTools=CFG.removedTools||[];CFG.toolGroups=CFG.toolGroups||[];
-(FILE_CFG.tools||[]).forEach(t=>{if(!CFG.tools.some(x=>x.url===t.url)&&!CFG.removedTools.includes(t.url))CFG.tools.push(t)});
+[...(FILE_CFG.tools||[]),...(window.TD_DEFAULT_TOOLS||[])].forEach(t=>{if(!CFG.tools.some(x=>x.url===t.url)&&!CFG.removedTools.includes(t.url))CFG.tools.push(t)});
 /* Tools sit in groups, like School links. Tools with no group go in the first group. */
 function toolGroupsOf(tools,order){const names=[...new Set(order||[])];tools.forEach(t=>{if(t.group&&!names.includes(t.group))names.push(t.group)});if(!names.length)names.push("My tools");return names.map((title,i)=>({title,tools:tools.filter(t=>(t.group&&names.includes(t.group)?t.group:names[0])===title)}))}
 
