@@ -118,7 +118,7 @@ window.TD_TIMERS = [
   "pic": "🚶",
   "style": "digital",
   "opts": {
-   "color": "#1d1626"
+   "color": "#f2c200"
   }
  },
  {
