@@ -66,7 +66,7 @@ const COLORS=["#e2453c","#ff8a00","#f2c200","#2bb673","#1e88e5","#5b3c88","#d81b
 const OPT_DEF={color:"#e2453c",warn:1,warnColor:"#f2c200",label:true,digits:true,next:true,chime:true,speak:false,dir:"empty",
  face:"fit",ticks:"auto",nums:true,count:"all",pics:true,names:false,hand:true,fade:true,tokens:5,token:"⭐",perStep:false,cells:5,size:1,bg:"none",controls:true,autoNext:true,
  racer:"🚗",goal:"🏁",revealPic:"🎉",tiles:12,dots:10,dot:"🔵",slices:8,
- textFont:"round",textSize:1,textColor:"",textCase:"none",w1:"First",w2:"Then",
+ textFont:"round",textSize:1,picSize:1,textColor:"",textCase:"none",w1:"First",w2:"Then",
  tokMode:"spread",tokMin:2,tokEmpty:"faded",reward:"",rewardText:"",tokChime:true,tokCap:true,
  tokDir:"earn",tokKind:"pic",tokWord:"BREAK",
  ftTimer:"bar",ftWhere:"card",
@@ -294,7 +294,7 @@ const FONTS={round:["Rounded","Fredoka,Nunito,sans-serif",""],easy:["Easy to rea
  plain:["Plain","Nunito,Arial,Helvetica,sans-serif",""],block:["Big block","'Arial Black','Archivo Black',Impact,sans-serif","Archivo+Black"],
  hand:["Handwriting","'Patrick Hand','Chalkboard SE','Comic Sans MS',cursive","Patrick+Hand"],dyslexia:["Extra spaced","'Atkinson Hyperlegible',Verdana,sans-serif","Atkinson+Hyperlegible:wght@400;700"]};
 const loadedF={};function loadFont(k){const f=FONTS[k];if(!f||!f[2]||loadedF[k])return;loadedF[k]=1;const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+f[2]+"&display=swap";document.head.appendChild(l)}
-function wordStyle(el,O){const f=FONTS[O.textFont]||FONTS.round;loadFont(O.textFont);el.style.setProperty("--tt-font",f[1]);el.style.setProperty("--tt-ts",+O.textSize||1);el.style.setProperty("--tt-ts-top",+O.textSizeTop||1);el.style.setProperty("--tt-ts-time",+O.textSizeTime||1);
+function wordStyle(el,O){const f=FONTS[O.textFont]||FONTS.round;loadFont(O.textFont);el.style.setProperty("--tt-font",f[1]);el.style.setProperty("--tt-ts",+O.textSize||1);el.style.setProperty("--tt-ts-top",+O.textSizeTop||1);el.style.setProperty("--tt-ts-time",+O.textSizeTime||1);el.style.setProperty("--tt-ps",+O.picSize||1);
  if(O.textColor)el.style.setProperty("--tt-tc",O.textColor);else el.style.removeProperty("--tt-tc");
  el.style.setProperty("--tt-case",O.textCase==="upper"?"uppercase":O.textCase==="lower"?"lowercase":"none");
  el.style.setProperty("--tt-ls",O.textFont==="dyslexia"?".06em":"normal")}
@@ -369,7 +369,9 @@ const css=document.createElement("style");css.textContent=`
 .tt-view{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.tt.tt-drag .tt-view{cursor:grabbing}.tt.tt-drag *{user-select:none}
 .tt-main{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
 .tt-svg{height:100%;max-height:min(100cqh,100cqw);max-width:100%;aspect-ratio:1;display:block;overflow:visible}
-.tt .tdpic,.tt img.tdpic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle;display:inline-grid;place-items:center;line-height:1}
+.tt .tdpic,.tt img.tdpic{width:1.4em;height:1.4em;object-fit:contain;vertical-align:middle;display:inline-grid;place-items:center;line-height:1;zoom:var(--tt-ps,1)}
+.tt-rpic .tdpic,.tt-rpic img.tdpic{zoom:1}
+.tt-st .tdpic{max-width:calc(100% / var(--tt-ps,1))}
 .tt-lbl{display:flex;align-items:center;gap:.4em;font:600 clamp(18px,6cqmin,46px) Fredoka,Nunito,sans-serif}.tt-lbl .tdpic{font-size:1.1em}
 .tt-dig{font:700 clamp(16px,6cqmin,44px) Fredoka,Nunito,sans-serif}.tt-dig small{font-size:.6em;opacity:.7}
 .tt-next{font-weight:800;font-size:clamp(13px,3.6cqmin,26px);opacity:.85}
