@@ -11,7 +11,7 @@ window.TD_TIMERS = [
   "style": "tokens",
   "opts": {
    "face": "fit",
-   "tokKind": "word"
+   "tokKind": "pic"
   },
   "min": 2
  },
