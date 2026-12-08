@@ -26,7 +26,8 @@ window.TD_TIMERS = [
   "style": "pie",
   "opts": {
    "pics": true,
-   "digits": false
+   "digits": false,
+   "textFont": "block"
   },
   "min": 5,
   "steps": [
