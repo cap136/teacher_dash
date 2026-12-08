@@ -94,7 +94,9 @@ window.TD_TIMERS = [
   },
   "style": "firstthen",
   "opts": {
-   "ftTimer": "ring"
+   "ftTimer": "ring",
+   "bg": "soft",
+   "size": 1.6
   }
  },
  {
