@@ -70,10 +70,11 @@ const OPT_DEF={color:"#e2453c",warn:1,warnColor:"#f2c200",label:true,digits:true
  tokMode:"spread",tokMin:2,tokEmpty:"faded",reward:"",rewardText:"",tokChime:true,tokCap:true,
  tokDir:"earn",tokKind:"pic",tokWord:"BREAK",
  ftTimer:"bar",ftWhere:"card",
- textSizeTop:1,textSizeTime:1};
+ textSizeTop:1,textSizeTime:1,
+ ringMid:"time"};
 /* which options each style uses (the Studio shows only these) */
 const USES={
- wedge:["face","ticks","nums","color"],ring:["color","dir"],pie:["count","pics","names","hand","fade"],clock:["color","nums"],
+ wedge:["face","ticks","nums","color"],ring:["color","dir","ringMid"],pie:["count","pics","names","hand","fade"],clock:["color","nums"],
  digital:["color"],words:[],bar:["dir","color"],timeline:["count","pics","names","fade"],jar:["dir","color"],battery:["cells","color"],
  firstthen:["color","ftTimer"],tokens:["tokens","token","perStep","tokMode","tokDir","tokKind"],steps:["count","pics","names"],
  hourglass:["color"],traffic:[],race:["racer","goal","color"],candle:["color"],flower:["color"],sunset:[],
@@ -189,7 +190,9 @@ const DRAW={
   /* the wedge runs counterclockwise from 12, like a Time Timer */
   const wedge=f<=0?"":f>=0.999?`<circle cx="100" cy="100" r="${R}" fill="${c}"/>`:(()=>{const a=-f*Math.PI*2;const[x,y]=polar(100,100,R,a);return `<path d="M100 100 L100 ${100-R} A${R} ${R} 0 ${f>.5?1:0} 0 ${x.toFixed(2)} ${y.toFixed(2)} Z" fill="${c}"/>`})();
   return svgBox(`<circle cx="100" cy="100" r="${R+3}" fill="#fff" stroke="#333" stroke-width="2"/>${wedge}${ticks}${nums}<circle cx="100" cy="100" r="8" fill="#333"/>`,O.nums&&sixty?22:6)},
- ring(M,O){const R=80,f=frac(M),c=colorNow(M,O),C=2*Math.PI*R,shown=O.dir==="fill"?1-f:f;
+ ring(M,O){const mid=O.ringMid||"time";
+  if(mid!=="time")return ringAround(M,O,M.cur?pic(M.cur.pic):M.after?pic("🎉"):"",mid==="both"?(M.cur?mmss(M.left):""):"","big");
+  const R=80,f=frac(M),c=colorNow(M,O),C=2*Math.PI*R,shown=O.dir==="fill"?1-f:f;
   return `<div class="tt-ringwrap">${svgBox(`<circle cx="100" cy="100" r="${R}" fill="none" stroke="rgba(127,127,127,.22)" stroke-width="20"/><circle cx="100" cy="100" r="${R}" fill="none" stroke="${c}" stroke-width="20" stroke-linecap="round" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C*(1-shown)).toFixed(2)}" transform="rotate(-90 100 100)"/>`,6)}<div class="tt-ringmid">${M.cur?`<b>${mmss(M.left)}</b>`:""}</div></div>`},
  pie(M,O){const W=windowSegs(M,O);if(!W.length)return empty("No activities yet.");const S=W[0].a,E=W[W.length-1].b,span=E-S||1,R=94;const ang=s=>(s-S)/span*Math.PI*2;
   let svg=W.map(x=>`<path d="${arcPath(100,100,R,ang(x.a),ang(x.b))}" fill="${PAL[x.i%PAL.length]}" stroke="#fff" stroke-width="1.5" opacity="${O.fade&&M.t>=x.b?.35:1}"/>`).join("");
@@ -215,9 +218,9 @@ const DRAW={
  firstthen(M,O){if(!M.cur&&!M.next)return empty(M.after?"All done!":"Nothing yet.");const f=frac(M);
   /* the timer that goes with the First card: a bar, or a small version of another look */
   const k=O.ftTimer||"bar",under=O.ftWhere==="below";
-  const tm=!M.cur||k==="none"?"":k==="bar"?`<span class="tt-mini"><i style="width:${(f*100).toFixed(1)}%;background:${colorNow(M,O)}"></i></span>`
+  const tm=!M.cur||k==="none"||k==="ringpic"?"":k==="bar"?`<span class="tt-mini"><i style="width:${(f*100).toFixed(1)}%;background:${colorNow(M,O)}"></i></span>`
    :`<div class="tt-ftt ${under?"big":""} tt-s-${k}">${(DRAW[k]||DRAW.wedge)(M,Object.assign({},O,{label:false}))}</div>`;
-  const body=`<div class="tt-ft ${under?"under":""}"><div class="tt-c on" data-ed="${M.idx}"><small>${esc(O.w1||"First")}</small>${M.cur?pic(M.cur.pic)+`<b>${esc(M.cur.what)}</b>${under&&k!=="bar"?"":tm}`:`<b>Not yet</b>`}</div><div class="tt-arr">➜</div><div class="tt-c" data-ed="${M.next?M.idx+1:""}"><small>${esc(O.w2||"Then")}</small>${M.next?pic(M.next.pic)+`<b>${esc(M.next.what)}</b>`:`${pic("🎉")}<b>All done!</b>`}</div></div>`;
+  const body=`<div class="tt-ft ${under?"under":""}"><div class="tt-c on" data-ed="${M.idx}"><small>${esc(O.w1||"First")}</small>${M.cur?(k==="ringpic"&&M.cur?ringAround(M,O,pic(M.cur.pic),"","card"):pic(M.cur.pic))+`<b>${esc(M.cur.what)}</b>${under&&k!=="bar"?"":tm}`:`<b>Not yet</b>`}</div><div class="tt-arr">➜</div><div class="tt-c" data-ed="${M.next?M.idx+1:""}"><small>${esc(O.w2||"Then")}</small>${M.next?pic(M.next.pic)+`<b>${esc(M.next.what)}</b>`:`${pic("🎉")}<b>All done!</b>`}</div></div>`;
   return under&&k!=="bar"&&tm?`<div class="tt-ftwrap">${body}${tm}</div>`:body},
  tokens(M,O){let n,lit,per=false;const word=O.tokKind==="word"?String(O.tokWord||"").replace(/\s+/g,"").slice(0,30):"";
   if(O.perStep&&M.segs.length>1){n=M.segs.length;lit=Math.min(n,M.idx);per=true}else{n=word?Math.max(1,word.length):Math.max(1,Math.min(30,+O.tokens||5));lit=M.after?n:(M.cur?Math.floor((1-frac(M))*n+1e-6):0)}
@@ -271,6 +274,9 @@ const DRAW={
   const ord=Array.from({length:cols*rows},(_,k)=>k).sort((a,b)=>((a*37+11)%97)-((b*37+11)%97));const gone=new Set(ord.slice(0,off));
   return `<div class="tt-reveal"><div class="tt-rpic">${pic(O.revealPic||"🎉")}</div><div class="tt-rgrid" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${Array.from({length:cols*rows},(_,k)=>`<i class="${gone.has(k)?"off":""}" style="--h:${(k*47)%360}"></i>`).join("")}</div></div>`}
 };
+/* a ring timer drawn around a picture */
+function ringAround(M,O,picHtml,time,size){const R=88,f=frac(M),c=colorNow(M,O),C=2*Math.PI*R,shown=O.dir==="fill"?1-f:f;
+ return `<div class="tt-rp ${size||""}">${svgBox(`<circle cx="100" cy="100" r="${R}" fill="#fff" stroke="rgba(127,127,127,.22)" stroke-width="14"/><circle cx="100" cy="100" r="${R}" fill="none" stroke="${c}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C*(1-shown)).toFixed(2)}" transform="rotate(-90 100 100)"/>`,4)}<div class="tt-rpin">${picHtml}${time?`<b class="tt-rpt">${time}</b>`:""}</div></div>`}
 function svgBox(inner,pad){return `<svg class="tt-svg" viewBox="${-pad} ${-pad} ${200+pad*2} ${200+pad*2}" aria-hidden="true">${inner}</svg>`}
 function empty(t){return `<div class="tt-empty">${esc(t)}</div>`}
 
@@ -396,6 +402,12 @@ const css=document.createElement("style");css.textContent=`
 .tt-ftwrap{display:flex;flex-direction:column;align-items:center;gap:2cqh;width:100%;height:100%}.tt-ftwrap .tt-ft{height:auto;flex:1;min-height:0}
 .tt-ftt.big{width:min(60%,34cqh)}.tt-ftt.big.tt-s-digital,.tt-ftt.big.tt-s-words,.tt-ftt.big.tt-s-tokens,.tt-ftt.big.tt-s-battery,.tt-ftt.big.tt-s-traffic,.tt-ftt.big.tt-s-race{width:80%;height:22cqh}
 
+.tt-rp{position:relative;aspect-ratio:1;container-type:inline-size;flex:none;color:#1d1626}.tt-rp .tt-svg{position:absolute;inset:0;width:100%;height:100%}
+.tt-rp.card{width:min(78%,36cqh)}.tt-rp.big{height:min(100%,78cqh);max-width:100%}
+.tt-rpin{position:absolute;inset:14%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqi;border-radius:50%;overflow:hidden}
+.tt-rpin .tdpic{font-size:44cqi;width:58cqi;height:58cqi;line-height:1;object-fit:contain}
+.tt-rp .tt-rpin .tt-rpt{font:700 13cqi Fredoka,Nunito,sans-serif;zoom:var(--tt-ts-time,1)}.tt-rp.big .tt-rpin .tdpic{font-size:36cqi;width:48cqi;height:48cqi}
+.tt-c .tt-rp .tdpic{font-size:44cqi}
 `;document.head.appendChild(css);
 
 window.TDTimer={FONTS,loadFont,mount,presets,savePresets,find,STYLES,USES,OPT_DEF,COLORS,STARTERS,BANK,fromBank,publish,download,gh,uid,model,steps,newRun};
