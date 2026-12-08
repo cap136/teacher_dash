@@ -96,7 +96,8 @@ window.TD_TIMERS = [
   "opts": {
    "ftTimer": "ring",
    "bg": "soft",
-   "size": 0.8
+   "size": 0.8,
+   "speak": true
   }
  },
  {
