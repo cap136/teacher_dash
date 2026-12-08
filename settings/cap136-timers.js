@@ -115,7 +115,7 @@ window.TD_TIMERS = [
   "source": "manual",
   "min": 2,
   "label": "Line up",
-  "pic": "🚶",
+  "pic": "🏃",
   "style": "timeline",
   "opts": {
    "color": "#f2c200"
