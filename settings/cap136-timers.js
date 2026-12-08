@@ -91,7 +91,9 @@ window.TD_TIMERS = [
    "pic": "https://static.arasaac.org/pictograms/27339/27339_300.png"
   },
   "style": "firstthen",
-  "opts": {}
+  "opts": {
+   "ftTimer": "ring"
+  }
  },
  {
   "id": "s-clean",
