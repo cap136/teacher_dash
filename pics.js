@@ -36,12 +36,38 @@
     try { localStorage.setItem(KEY, JSON.stringify(r.slice(0, 24))); } catch (e) {}
   }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function isImg(p) { return /^(https?:|data:image)/i.test(p || ""); }
+  function isImg(p) { return /^(https?:|data:image|album:)/i.test(p || ""); }
+
+  /* "album:<id>" points at a picture in this device's Visuals Album. Only the id is
+     saved (and published), so private pictures never leave the device. On a device
+     without that picture it shows the backup text after the "|", or nothing. */
+  var BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", albT = 0;
+  function fillAlbum() {
+    albT = 0;
+    var els = document.querySelectorAll("img[data-tdalb]:not([data-tdok])");
+    if (!els.length) return;
+    withAlbum(function (err) {
+      if (err || !window.TDAlbum) return;
+      Array.prototype.forEach.call(els, function (im) {
+        im.setAttribute("data-tdok", "1");
+        TDAlbum.get(im.getAttribute("data-tdalb")).then(function (r) {
+          if (r) { im.src = im.classList.contains("ph") ? r.img : r.sm; return; }
+          var t = im.getAttribute("data-tdalt"); var sp = document.createElement("span");
+          sp.className = im.className + " tdpic-emoji"; sp.textContent = t || "⭐"; im.replaceWith(sp);
+        }).catch(function () {});
+      });
+    });
+  }
+  function albumSoon() { if (!albT) albT = setTimeout(fillAlbum, 0); setTimeout(fillAlbum, 400); }
 
   /* Returns HTML for a pic. cls lets each page size it. */
   function html(p, cls, alt) {
     cls = cls || "tdpic";
     if (!p) return "";
+    if (/^album:/i.test(p)) {
+      var bits = p.slice(6).split("|"); albumSoon();
+      return '<img class="' + cls + '" src="' + BLANK + '" data-tdalb="' + esc(bits[0]) + '" data-tdalt="' + esc(bits[1] || "") + '" alt="' + esc(alt || "") + '">';
+    }
     if (isImg(p)) return '<img class="' + cls + '" src="' + esc(p) + '" alt="' + esc(alt || "") + '" loading="lazy">';
     return '<span class="' + cls + ' tdpic-emoji" aria-hidden="true">' + esc(p) + "</span>";
   }
