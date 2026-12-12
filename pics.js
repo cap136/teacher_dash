@@ -40,7 +40,7 @@
 
   /* "album:<id>" points at a picture in this device's Visuals Album. Only the id is
      saved (and published), so private pictures never leave the device. On a device
-     without that picture it shows the backup text after the "|", or nothing. */
+     without that picture it shows the backup after the "|" (a picture link or an emoji). */
   var BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", albT = 0;
   function fillAlbum() {
     albT = 0;
@@ -52,7 +52,9 @@
         im.setAttribute("data-tdok", "1");
         TDAlbum.get(im.getAttribute("data-tdalb")).then(function (r) {
           if (r) { im.src = im.classList.contains("ph") ? r.img : r.sm; return; }
-          var t = im.getAttribute("data-tdalt"); var sp = document.createElement("span");
+          var t = im.getAttribute("data-tdalt");
+          if (/^(https?:|data:image)/i.test(t || "")) { im.src = t; return; }
+          var sp = document.createElement("span");
           sp.className = im.className + " tdpic-emoji"; sp.textContent = t || "⭐"; im.replaceWith(sp);
         }).catch(function () {});
       });
